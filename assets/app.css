@@ -18,7 +18,7 @@ button{line-height:21px}
 .ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
 .ic i{width:25px;height:25px;background:url(icons.png) 0 0/585px 25px no-repeat}
 .acct{border-top:1px solid var(--g200);margin:0 16px;padding:16px 8px 24px;position:relative}
-.acct>button{display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left;width:100%}
+.acct>button>span:not(.av){min-width:0;flex:1;overflow-wrap:anywhere}.acct .av,.acct svg{flex:none}.acct>button{display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left;width:100%}
 .acct small{display:block;font-size:14px;line-height:20px;color:var(--g700)}.acct svg{margin-left:20px}
 .av{width:40px;height:40px;border-radius:50%;background:var(--g100);color:var(--g500);display:inline-flex;align-items:center;justify-content:center;font-weight:500;flex:none}
 .acct .av{background:var(--pri-50);color:var(--pri)}

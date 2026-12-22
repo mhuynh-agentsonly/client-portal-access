@@ -73,6 +73,8 @@ function perms(){
   if(st.project === 2) return (role(st.gone && st.gone.role) || role('Client Observer') || {p:[1,1,2,1,0,1,0,1,0,0,1,0,0,0,0,0]}).p;
   const m = active(); return m ? (role(m.role)||{p:Array(16).fill(0)}).p : null;
 }
+/* The person's role in the open project, shown under their name. Empty if they have no access to it. */
+const myRole = () => st.project === 2 ? (role(st.gone && st.gone.role) ? st.gone.role : 'Client Observer') : active() ? active().role : '';
 const isOwner = () => st.project === 1 && !!active() && active().role === PO;
 const canNav = (n, p) => n[1] === SET ? p[SET] || p[MEM] : p[n[1]];
 const first = p => (NAV.find(n => n && canNav(n, p)) || [null])[0];
@@ -93,7 +95,7 @@ function shell(cur, inner, p){
   if(active()) list.push('Project Name 1'); if(st.gone && st.gone.e === st.me && st.other || st.signed && st.signed.e === st.me && st.other) list.push('Project Name 2');
   return `<div class="app"><aside class="side"><div class="top"><img src="assets/logo.png" alt="Agents Only">${list.length?sel('proj', proj, 'Select a project', list, 'proj'):''}</div>
   <nav aria-label="Project">${p ? NAV.map(n => n ? (canNav(n,p) ? `<button data-k="${n[0]}" data-a="nav" data-v="${n[0]}" class="${cur===n[0]?'on'+(n[1]>=SET?' p':''):''}" ${cur===n[0]?'aria-current="page"':''}><span class="ic" style="background-color:${n[3]}"><i style="background-position:${-40*n[2]}px 0"></i></span>${n[0]}</button>`:'') : (NAV.slice(NAV.indexOf(null)+1).some(x=>canNav(x,p))?'<hr>':'')).join('') : ''}</nav>
-  <div class="acct" data-pop><button data-a="menu" data-v="acct" aria-expanded="${ui.menu==='acct'}"><span class="av">${esc(ini(me))}</span><span><b style="font-weight:500">${esc(full(me))}</b><small>Client</small></span>${ic('down')}</button>${ui.menu==='acct'?'<div class="pop" style="bottom:80px;left:0;right:0"><button data-a="signout">Sign out</button></div>':''}</div></aside>
+  <div class="acct" data-pop><button data-a="menu" data-v="acct" aria-expanded="${ui.menu==='acct'}"><span class="av">${esc(ini(me))}</span><span><b style="font-weight:500">${esc(full(me))}</b>${myRole()?`<small>${esc(myRole())}</small>`:''}</span>${ic('down')}</button>${ui.menu==='acct'?'<div class="pop" style="bottom:80px;left:0;right:0"><button data-a="signout">Sign out</button></div>':''}</div></aside>
   <main class="main"><div class="wrap">${inner}</div></main></div>`;
 }
 const empty = (t, d, b, a, v='') => `<div class="empty"><img src="assets/empty.png" alt=""><h2>${esc(t)}</h2><p>${esc(d)}</p><button class="btn s" data-a="${a}" data-v="${esc(v)}">${esc(b)}</button></div>`;
