@@ -532,8 +532,189 @@ const NOTES = {
 
 /* What a note is about, where the note alone doesn't say. Screen: {note position: label} */
 const NOTE_ABOUT = {
-  '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'Message at the top'},
+  '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
   '3':{0:'Role list'}, '10':{0:'New role list'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
   '19b':{0:'Project list',1:'This page',3:'Go to Project Name 2 button'}, '19c':{1:'This page',3:'Sign out button'}
 };
+
+Object.assign(NOTES, {
+ "ME1": [
+  "Project Metrics – Edit Access",
+  "",
+  [
+   "No design change. The layout follows the live site, with made-up data.",
+   "Create New and the edit pop-ups aren’t part of this prototype."
+  ]
+ ],
+ "ME2": [
+  "Project Metrics – View Only",
+  "",
+  [
+   "Hide Create New and the edit icons. The live site shows them but disables them.",
+   "No View only label, because this page has no locked fields.",
+   "The system must also reject changes sent by these roles, not only hide the buttons.",
+   "Viewer is an example custom role, made for this prototype. It has View Only on every page."
+  ]
+ ],
+ "SR1": [
+  "Star Rating – Edit Access",
+  "",
+  [
+   "No design change. The layout follows the live site, with made-up data.",
+   "The Details page is simplified. The live site has a page with 3 steps."
+  ]
+ ],
+ "SR2": [
+  "Star Rating – View Only",
+  "",
+  [
+   "Hide Create Algorithm. Show Default and Live or Off as labels, not controls. The live site shows the controls but disables them.",
+   "The list has no locked fields, so it has no View only label. The Details page has locked fields, so it has the label.",
+   "The system must also reject changes sent by these roles, not only hide the buttons.",
+   "Viewer is an example custom role, made for this prototype. It has View Only on every page."
+  ]
+ ],
+ "PX1": [
+  "Platform Experience – Edit Access",
+  "",
+  [
+   "No design change. The layout follows the live site, with made-up data.",
+   "The example pictures on the live site are left out."
+  ]
+ ],
+ "PX2": [
+  "Platform Experience – View Only",
+  "",
+  [
+   "Show the View only label, because this page has fields the person can see but can’t edit.",
+   "All lists are read only and Save Changes is hidden, on all 3 tabs.",
+   "The system must also reject changes sent by these roles, not only hide the buttons.",
+   "Viewer is an example custom role, made for this prototype. It has View Only on every page."
+  ]
+ ],
+ "SC1": [
+  "Schedule – Edit Access",
+  "",
+  [
+   "No design change. The layout follows the live site, with made-up data.",
+   "Bulk Schedule, shift and surge pop-ups aren’t part of this prototype."
+  ]
+ ],
+ "SC2": [
+  "Schedule – View Only",
+  "",
+  [
+   "Shifts: hide Bulk Schedule and adding or editing shifts. Export Data stays.",
+   "Surge: hide Create a Surge.",
+   "Preferred Agents: show the View only label next to the title, because only this tab has locked fields.",
+   "The system must also reject changes sent by these roles, not only hide the buttons.",
+   "Viewer is an example custom role, made for this prototype. It has View Only on every page."
+  ]
+ ],
+ "CO1": [
+  "Contacts – Edit Access",
+  "",
+  [
+   "No design change. The layout follows the live site, with made-up data.",
+   "The Email & Date search and the chat give example results only."
+  ]
+ ],
+ "CO2": [
+  "Contacts – View Only",
+  "",
+  [
+   "Search and contact details work the same as with Edit Access.",
+   "Assumption: hide the question field, so people can read the AI chat but not ask questions. The live site shows the field but locks it.",
+   "No View only label, because this page has no locked fields.",
+   "The system must also reject changes sent by these roles, not only hide the buttons.",
+   "Viewer is an example custom role, made for this prototype. It has View Only on every page."
+  ]
+ ],
+ "PI2": [
+  "Project Invoices",
+  "",
+  [
+   "No design change. This page has nothing to edit, so View Only and Edit Access look the same."
+  ]
+ ],
+ "AI2": [
+  "Agent Invoices",
+  "",
+  [
+   "No design change. This page has nothing to edit, so View Only and Edit Access look the same.",
+   "The invoice pop-up isn’t part of this prototype. On the live site, people with View Only can also download the invoice as a PDF."
+  ]
+ ],
+ "RQ1": [
+  "Agent Requirements – Edit Access",
+  "",
+  [
+   "No design change. The layout follows the live site, with made-up data."
+  ]
+ ],
+ "RQ2": [
+  "Agent Requirements – View Only",
+  "",
+  [
+   "Show the View only label, because this page has fields the person can see but can’t edit.",
+   "All fields are read only, Skill Test shows Required or Not required, and Save Changes is hidden.",
+   "The system must also reject changes sent by these roles, not only hide the buttons.",
+   "Viewer is an example custom role, made for this prototype. It has View Only on every page."
+  ]
+ ],
+ "TR1": [
+  "Training – Edit Access",
+  "",
+  [
+   "No design change. The layout follows the live site, with made-up data.",
+   "Uploading files and adding an LMS integration aren’t part of this prototype."
+  ]
+ ],
+ "TR2": [
+  "Training – View Only",
+  "",
+  [
+   "Show the View only label, because this page has fields the person can see but can’t edit.",
+   "People can still view the documents. Hide Remove, Add Document, Add LMS Integration and Save Changes.",
+   "The system must also reject changes sent by these roles, not only hide the buttons.",
+   "Viewer is an example custom role, made for this prototype. It has View Only on every page."
+  ]
+ ],
+ "LE1": [
+  "Legal – Edit Access",
+  "",
+  [
+   "No design change. The layout follows the live site, with made-up data.",
+   "Uploading a contract and taking one offline aren’t part of this prototype."
+  ]
+ ],
+ "LE2": [
+  "Legal – View Only",
+  "",
+  [
+   "Hide Upload Project Contract. The Actions menu only has View. The live site already works this way.",
+   "No View only label, because this page has no locked fields.",
+   "The system must also reject changes sent by these roles, not only hide the buttons.",
+   "Viewer is an example custom role, made for this prototype. It has View Only on every page."
+  ]
+ ],
+ "IG1": [
+  "Integrations – Edit Access",
+  "",
+  [
+   "No design change. The layout follows the live site, with made-up data.",
+   "The live site shows different fields for each system. This prototype shows the simplest one."
+  ]
+ ],
+ "IG2": [
+  "Integrations – View Only",
+  "",
+  [
+   "Show the View only label, because this page has fields the person can see but can’t edit.",
+   "Assumption: people with View Only can see the Instance ID, as on the live site. Check whether they should see any connection details.",
+   "The system must also reject changes sent by these roles, not only hide the buttons.",
+   "Viewer is an example custom role, made for this prototype. It has View Only on every page."
+  ]
+ ]
+});

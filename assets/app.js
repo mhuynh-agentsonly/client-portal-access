@@ -46,10 +46,10 @@ const PO = 'Project Owner', PM = 'Project Manager';
 /* label, permission it follows, icon number, icon background. Names and order match the live Client Portal. */
 const NAV = [['Dashboard',0,0,'#e9fef9'],['Project Metrics',1,1,'#f0f9ff'],['Star Rating',2,2,'#fffaeb'],['Pay Rates',3,3,'#e9fef9'],['Platform Experience',4,4,'#e0f2fe'],['Schedule',5,5,'#fffaeb'],['Contacts',6,6,'#e9fef9'],['Agents',7,7,'#e0f2fe'],['Project Invoices',8,9,'#e9fef9'],['Agent Invoices',9,10,'#f0f9ff'],null,['Project Settings',SET,11,'#f9f5ff'],['Agent Requirements',12,11,'#f9f5ff'],['Training',13,12,'#f9f5ff'],['Legal',14,13,'#f9f5ff'],['Integrations',15,14,'#f9f5ff']];
 const DAY = 864e5, days = n => Date.now() + n*DAY;
-const KEY = 'client-portal-access-prototype-v3';
+const KEY = 'client-portal-access-prototype-v4';
 function fresh(){
   const m = (f,l,e,role,s,exp) => ({f,l,e,role,s:s||'Active',exp});
-  return {me:'janet@example.com', project:1, invite:'john@example.net', link:'', gone:null, other:true, acct:false, notes:false, active:true, agents:newAgents(), pay:newPay(),
+  return {me:'janet@example.com', project:1, invite:'john@example.net', link:'', gone:null, other:true, acct:false, notes:false, active:true, agents:newAgents(), pay:newPay(), pg:newPg(), algs:newAlgs(), def:0,
     det:{name:'Data Labeling Project', desc:'Lorem ipsum dolor sit amet', url:'https://contacts.example.com/start', ver:false, contact:'Inbound', hiring:true},
     roles:[{n:PO,p:Array(16).fill(2)},{n:PM,p:[2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2]},{n:'Client Observer',p:[1,1,2,1,0,1,0,1,0,0,1,0,0,0,0,0]},{n:'QA',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0]},{n:'WFM',p:[1,1,0,0,0,2,0,1,0,0,0,0,0,0,0,0]}],
     members:[m('Janet','Doe','janet@example.com',PO),m('Joseph','Smith','joseph@example.com',PM),m('Sam','Doe','sam@example.com',PM),m('Jessica','Chow','jessica@example.com','Client Observer'),m('Jenny','Brown','jenny@example.com','QA'),m('Chris','Smith','chris@example.com','WFM'),m('Anna','Lee','anna@example.org','Client Observer','Expired',days(-2)),m('Sunny','Chang','sunny@example.com',PM),m('Dan','Lee','dan@example.com','Client Observer')]};
@@ -250,6 +250,7 @@ function screenKey(){
   if(ui.key) return ui.key;
   if(st.project === 2) return '';
   if(denied(p, q)) return '1d';
+  const mo = p.startsWith('page/') && MORE[p.slice(5)]; if(mo && q[mo[1]]) return mo[2] + (mo[3] && q[mo[1]] === 2 ? '1' : '2');
   if(p === 'page/Agents') return q[7] === 2 ? 'A1' : 'A2'; if(p === 'page/Pay Rates') return q[3] === 2 ? 'P1' : 'P2'; if(p === 'page/Dashboard' && q.every(v => v)) return 'D1';
   return p==='members'?(isOwner()?'1':'1b'):p==='details'?(q[SET]===2?'':'1e'):p==='roles'?'20':q.some(v=>!v)?'1c':'';
 }
@@ -264,7 +265,7 @@ function view(){
   if(!q) return shell('', st.gone && st.gone.e === st.me && st.other ? empty('You no longer have access to this project','You can still open your other projects. If you think this is a mistake, contact the Project Owner.','Go to Project Name 2','proj','Project Name 2') : empty('You don’t have access to any projects','If you think this is a mistake, contact the person who invited you.','Sign out','signout'), null);
   if(denied(p, q)) return shell('', empty('You don’t have access to this page','Ask the Project Owner if you need access.','Go to '+first(q),'nav',first(q)), q);
   if(st.project === 1){ if(p === 'members') return shell('Project Settings', membersPage(q), q); if(p === 'details') return shell('Project Settings', detailsPage(q), q); if(p === 'roles') return shell('Project Settings', rolesPage(), q); }
-  const n = p.startsWith('page/') ? p.slice(5) : 'Project Settings', own = {Dashboard:dashboardPage, Agents:agentsPage, 'Pay Rates':payPage}[n];
+  const n = p.startsWith('page/') ? p.slice(5) : 'Project Settings', own = {Dashboard:dashboardPage, Agents:agentsPage, 'Pay Rates':payPage}[n] || (MORE[n] && MORE[n][0]);
   if(own && st.project === 1) return shell(n, own(q), q);
   return shell(n, `<h1>${esc(n)}</h1><div class="box ph-page">Placeholder: the current ${esc(n)} page, no design change</div>`, q);
 }
@@ -277,7 +278,10 @@ function hint(){
   if(/^(invite\/login|login)$/.test(p) && !A.pw && (p==='login' || linkState()==='ok')) return f('fl','Any password works.','Fill in an example','fill');
   if(!M && p==='email/removed') return f('gr',`Next, see what ${st.gone.f} sees in the Client Portal.`,'Open the Client Portal','asgone');
   if(!M && ui.next) return ui.next;
-  return ui.tip || null;
+  if(ui.tip) return ui.tip;
+  if(!M && p === 'page/Contacts' && !ui.tb && !ui.cr) return f('ct','Any search works here.','Search an example','ctex');
+  if(!M && role('Viewer') && p.startsWith('page/')){ const r = (active()||{}).role, n = p.slice(5), same = n === 'Dashboard' || (MORE[n] && !MORE[n][3]); if(r === 'Viewer' && same) return f('ax','This page has nothing to edit, so it looks the same for every role.'); if(r === 'Viewer') return f('ax','This is the view-only version.','See the Edit Access version','axswap'); if(r === PM && !same) return f('ax','This is the Edit Access version.','See the view-only version','axswap'); }
+  return null;
 }
 /* Pop-ups: the header and buttons stay in place and only the middle scrolls.
    An open list floats over the pop-up, so the scrolling part can't cut it off. */
@@ -377,6 +381,7 @@ const gone = () => { const m = by('jessica@example.com'); st.gone = {...m}; st.m
 function start(id){
   const n = st.notes; st = fresh(); st.notes = n; clean(); protoOpen = false; let to = 'members', then = null; const jes = 'jessica@example.com';
   const inv = (first,last,email) => () => { M = {t:'invite',first,last,email,role:PM,seen:true}; };
+  if(VIEWFLOW[id]){ viewerRole(); to = 'page/'+VIEWFLOW[id]; }
   switch(id){
     case 'pm': st.me = 'joseph@example.com'; break; case 'pm-details': st.me = 'joseph@example.com'; to = 'details'; break; case 'pm-dashboard': st.me = 'joseph@example.com'; to = 'page/Dashboard'; break; case 'pm-agents': st.me = 'joseph@example.com'; to = 'page/Agents'; break; case 'pm-pay': st.me = 'joseph@example.com'; to = 'page/Pay Rates'; break;
     case 'view-agents': st.me = 'jessica@example.com'; to = 'page/Agents'; break; case 'view-pay': st.me = 'jessica@example.com'; to = 'page/Pay Rates'; break; case 'view-details': st.me = 'jessica@example.com'; to = 'details'; break;
@@ -416,7 +421,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => { e.preventDefault(); });
 document.addEventListener('input', e => {
-  const k = e.target.dataset.i; if(!k) return; const [o, f] = k.split('.'), t = {M, A, D, U:ui, R}[o]; let v = e.target.value; if(o === 'R') v = v.replace(/[^\d.]/g,'');
+  const k = e.target.dataset.i; if(!k) return; const [o, f] = k.split('.'), t = {M, A, D, U:ui, R, F}[o]; let v = e.target.value; if(o === 'R') v = v.replace(/[^\d.]/g,'');
   if(f === 'code'){ v = v.replace(/\D/g,'').slice(0,6); e.target.value = v; t.err = false; } if(o === 'M' && f === 'email') M.seen = false;
   t[f] = v; if(o === 'U'){ ui.page = 1; ui.menu = null; } render();
 });
