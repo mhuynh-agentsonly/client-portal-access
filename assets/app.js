@@ -270,6 +270,7 @@ function hint(){
 }
 function render(){
   document.documentElement.style.setProperty('--dock', st.notes ? '340px' : '0px');
+  document.body.classList.toggle('noted', !!st.notes);
   const had = !!document.querySelector('.dlg'), kind = document.querySelector('.dlg')?.dataset.k;
   morph($('app'), view()); morph($('modal'), modal());
   $('app').inert = !!M; document.body.style.overflow = M ? 'hidden' : '';
@@ -291,7 +292,7 @@ function tools(){
   ${FLOWS.map(g=>seg('Jump to: '+g[0],'flow',g[1],'')).join('')}
   <div class="pend"><a class="pb" href="index.html">All flows</a><button class="pb" data-a="reset">Start over</button></div></div>
   <div class="pp"><button class="ppill" data-a="notes" aria-pressed="${st.notes}">${st.notes?'Hide notes':'Design notes'}</button><button class="ppill" data-pill aria-expanded="${protoOpen}">Prototype</button></div></div>`);
-  morph($('notesbox'), st.notes ? `<aside id="notes" aria-label="Design notes"><button class="x" data-a="notes" aria-label="Hide notes">✕</button>${n?`<small>Screen ${k}</small><h2>${esc(n[0])}</h2><a href="https://www.figma.com/design/cTUxPtSg0v6qWErPceq6NF/?node-id=${n[1]}" target="_blank" rel="noopener">Open in Figma</a>${n[2].length?`<ul>${n[2].map(t=>{const a=/^Assumption: /.test(t); t=t.replace(/^Assumption: /,''); return `<li>${a?'<em>Assumption</em>':''}${esc(a?t[0].toUpperCase()+t.slice(1):t)}</li>`;}).join('')}</ul>`:'<p>No notes for this screen.</p>'}`:'<small>Design notes</small><h2>No notes for this screen</h2><p>This is an existing page, or isn’t in the Figma flow.</p>'}</aside>` : '');
+  morph($('notesbox'), st.notes ? `<aside id="notes" aria-label="Design notes"><button class="x" data-a="notes" aria-label="Hide notes">✕</button>${n?`<small>Screen ${k}</small><h2>${esc(n[0])}</h2><a href="https://www.figma.com/design/cTUxPtSg0v6qWErPceq6NF/?node-id=${n[1]}" target="_blank" rel="noopener">Open in Figma</a>${n[2].length?`<ul>${n[2].map((t,i)=>{const about=(NOTE_ABOUT[k]||{})[i], a=/^Assumption: /.test(t); t=t.replace(/^Assumption: /,''); return `<li>${a?'<em>Assumption</em>':''}${about?`<b>${about}</b>`:''}${esc(a?t[0].toUpperCase()+t.slice(1):t)}</li>`;}).join('')}</ul>`:'<p>No notes for this screen.</p>'}`:'<small>Design notes</small><h2>No notes for this screen</h2><p>This is an existing page, or isn’t in the Figma flow.</p>'}</aside>` : '');
 }
 function toast(t, d, key){
   ui.key = key || ''; clearTimeout(toastT);

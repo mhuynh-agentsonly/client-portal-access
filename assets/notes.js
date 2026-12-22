@@ -474,3 +474,11 @@ const NOTES = {
   ]
  ]
 };
+
+/* What a note is about, where the note alone doesn't say. Screen: {note position: label} */
+const NOTE_ABOUT = {
+  '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'Message at the top'},
+  '3':{0:'Role list'}, '10':{0:'New role list'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
+  '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
+  '19b':{0:'Project list',1:'This page',3:'Go to Project Name 2 button'}, '19c':{1:'This page',3:'Sign out button'}
+};
