@@ -274,7 +274,8 @@ const NOTES = {
   "Active member – options open",
   "17764-8137",
   [
-   "Only the Project Owner sees this menu, on every row except their own."
+   "Only the Project Owner sees this menu, on every row except their own.",
+   "Transfer ownership is separate from Change role, as the Miro board asks. Only show it for Active members, not for pending or expired invitations."
   ]
  ],
  "9": [
@@ -290,7 +291,7 @@ const NOTES = {
   "17769-9936",
   [
    "Don’t list the person’s current role.",
-   "Assumption: the Project Owner can give the Project Owner role to someone else from here.",
+   "Project Owner isn’t in this list. Use Transfer ownership in the options menu instead.",
    "Create New Role is the first item in the list. After the role is created, it’s selected here."
   ]
  ],
@@ -319,10 +320,12 @@ const NOTES = {
   ]
  ],
  "13": [
-  "Change role – Project Owner",
+  "Transfer ownership",
   "17769-12125",
   [
+   "Opened from the options menu on a member’s row. The new Project Owner doesn’t need to accept.",
    "Assumption: the current Project Owner becomes a Project Manager.",
+   "Assumption: if the Project Owner left the company or can’t be reached, AO ops handles the transfer manually. It isn’t part of the Client Portal.",
    "A project always has one Project Owner. Continue sends the email code; nothing changes yet. This always needs a new code, even if one was entered in the last 2 hours."
   ]
  ],
@@ -330,11 +333,11 @@ const NOTES = {
   "Email code – just opened",
   "17769-12681",
   [
-   "Shown before inviting someone, changing someone’s role, removing someone, editing a role, or deleting a role that people have. The text says which one it is.",
+   "Shown before inviting someone, changing someone’s role, transferring ownership, removing someone, editing a role, or deleting a role that people have. The text says which one it is.",
    "Assumption: after a correct code, don’t ask again for 2 hours. The time starts when the code is entered and doesn’t restart. Make the length easy to change.",
    "Assumption: the 2 hours only count in the browser where the code was entered. Signing out or resetting the password ends them.",
-   "Assumption: changing the Project Owner always needs a new code, so leave out “We won’t ask again for 2 hours.”",
-   "When inviting or removing someone, Back returns to the last pop-up and keeps the details.",
+   "Assumption: transferring ownership always needs a new code, so leave out “We won’t ask again for 2 hours.”",
+   "When inviting or removing someone, or transferring ownership, Back returns to the last pop-up and keeps the details.",
    "Send the code to the signed-in Project Owner’s email.",
    "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one.",
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
