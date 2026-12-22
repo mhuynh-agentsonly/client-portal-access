@@ -42,8 +42,8 @@ const i16 = n => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" st
 const PAGES = ['Dashboard','Project Metrics','Star Rating','Pay Rates','Platform Experience','Schedule','Contacts','Agents','Project Invoices','Agent Invoices','Project Settings','Project Members','Agent Requirements','Training','Legal','Integrations'];
 const SET = 10, MEM = 11, LV = ['No Access','View Only','Edit Access'];
 const PO = 'Project Owner', PM = 'Project Manager';
-/* label, permission it follows, icon number, icon background. Chats has no permission yet, so it follows Contacts. */
-const NAV = [['Dashboard',0,0,'#e9fef9'],['Project Metrics',1,1,'#f0f9ff'],['Star Rating',2,2,'#fffaeb'],['Pay Rates',3,3,'#e9fef9'],['Agents Experience',4,4,'#e0f2fe'],['Schedule',5,5,'#fffaeb'],['Contacts',6,6,'#e9fef9'],['Agents',7,7,'#e0f2fe'],['Chats',6,8,'#fffaeb'],['Project Invoices',8,9,'#e9fef9'],['Agent Invoices',9,10,'#f0f9ff'],null,['Project Settings',SET,11,'#f9f5ff'],['Training',13,12,'#f9f5ff'],['Legal',14,13,'#f9f5ff'],['Integrations',15,14,'#f9f5ff']];
+/* label, permission it follows, icon number, icon background. Names and order match the live Client Portal. */
+const NAV = [['Dashboard',0,0,'#e9fef9'],['Project Metrics',1,1,'#f0f9ff'],['Star Rating',2,2,'#fffaeb'],['Pay Rates',3,3,'#e9fef9'],['Platform Experience',4,4,'#e0f2fe'],['Schedule',5,5,'#fffaeb'],['Contacts',6,6,'#e9fef9'],['Agents',7,7,'#e0f2fe'],['Project Invoices',8,9,'#e9fef9'],['Agent Invoices',9,10,'#f0f9ff'],null,['Project Settings',SET,11,'#f9f5ff'],['Agent Requirements',12,11,'#f9f5ff'],['Training',13,12,'#f9f5ff'],['Legal',14,13,'#f9f5ff'],['Integrations',15,14,'#f9f5ff']];
 const DAY = 864e5, days = n => Date.now() + n*DAY;
 const KEY = 'client-portal-access-prototype-v1';
 function fresh(){
@@ -86,7 +86,7 @@ function shell(cur, inner, p){
   const me = person(), proj = p ? 'Project Name '+st.project : '', list = [];
   if(active()) list.push('Project Name 1'); if(st.gone && st.gone.e === st.me && st.other) list.push('Project Name 2');
   return `<div class="app"><aside class="side"><div class="top"><img src="assets/logo.png" alt="Agents Only">${list.length?sel('proj', proj, 'Select a project', list, 'proj'):''}</div>
-  <nav aria-label="Project">${p ? NAV.map(n => n ? (canNav(n,p) ? `<button data-k="${n[0]}" data-a="nav" data-v="${n[0]}" class="${cur===n[0]?'on'+(n[1]>=SET?' p':''):''}" ${cur===n[0]?'aria-current="page"':''}><span class="ic" style="background-color:${n[3]}"><i style="background-position:${-40*n[2]}px 0"></i></span>${n[0]}</button>`:'') : (NAV.slice(12).some(x=>canNav(x,p))?'<hr>':'')).join('') : ''}</nav>
+  <nav aria-label="Project">${p ? NAV.map(n => n ? (canNav(n,p) ? `<button data-k="${n[0]}" data-a="nav" data-v="${n[0]}" class="${cur===n[0]?'on'+(n[1]>=SET?' p':''):''}" ${cur===n[0]?'aria-current="page"':''}><span class="ic" style="background-color:${n[3]}"><i style="background-position:${-40*n[2]}px 0"></i></span>${n[0]}</button>`:'') : (NAV.slice(NAV.indexOf(null)+1).some(x=>canNav(x,p))?'<hr>':'')).join('') : ''}</nav>
   <div class="acct" data-pop><button data-a="menu" data-v="acct" aria-expanded="${ui.menu==='acct'}"><span class="av">${esc(ini(me))}</span><span><b style="font-weight:500">${esc(full(me))}</b><small>Client</small></span>${ic('down')}</button>${ui.menu==='acct'?'<div class="pop" style="bottom:80px;left:0;right:0"><button data-a="signout">Sign out</button></div>':''}</div></aside>
   <main class="main"><div class="wrap">${inner}</div></main></div>`;
 }
@@ -114,7 +114,7 @@ function detailsPage(p){
   <div class="secs">${sec(`<span>Details</span><label class="f"><span>Project name</span><input class="in" data-i="D.name" value="${esc(d.name)}" ${dis}></label><label class="f"><span>Description</span><textarea class="in" data-i="D.desc" ${dis}>${esc(d.desc)}</textarea></label><label class="f"><span>Project ID</span><input class="in" value="ExampleProjectId1234" disabled></label><label class="f"><span>Handle contacts link</span><input class="in" data-i="D.url" value="${esc(d.url)}" ${dis}></label>${own?`<div><span class="lb">Upload project image (optional)</span><button class="upl" data-a="np" data-v="Uploading an image">${ic('up','#667085')}<br><span class="lk">Click to upload</span> or drag and drop<br>SVG, PNG, JPG or GIF (max. 5MB/file)</button></div>`:''}`)}
   ${sec(row('Task Type','Data Labeling'))}${sec(row('Payout Timing','Real-time Pay'))}
   ${own?sec(`<span>Verification Required</span>${sw('ver','Full verification',d.ver)}`)+sec(`<span>Contact Type</span><div style="display:flex;gap:48px">${['Inbound','Outbound','Both'].map(c=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="radio" class="rad" name="ct" data-a="ct" data-v="${c}" ${d.contact===c?'checked':''} style="${d.contact===c?'border-color:#6938ef;background:radial-gradient(circle,#6938ef 0 5.5px,#fff 6px)':''}">${c}</label>`).join('')}</div>`)+sec(`<span>Hiring Status</span>${sw('hiring','Hiring',d.hiring)}`):sec(row('Full verification',d.ver?'Required':'Not required'))+sec(row('Contact Type',d.contact))+sec(row('Hiring Status',d.hiring?'Hiring':'Not hiring'))}
-  ${sec(row('Agent Location','Canada, Colombia, Egypt, India, Mexico, Philippines, US'))}
+  ${sec(row('Agent Location','Canada, Mexico, US'))}
   ${sec('<span>Times of Operation (PDT - PST)</span>'+['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((x,i)=>row(x,i<5?'9:00 am – 5:00 pm':'Closed')).join(''))}</div>
   ${own?`<div style="display:flex;justify-content:flex-end;gap:20px"><button class="btn do" data-a="np" data-v="Deleting a project">Delete Project</button><button class="btn p" data-a="savedet" ${JSON.stringify(D)===JSON.stringify(st.det)?'disabled':''}>Save Changes</button></div>`:''}</div></div>`;
 }
@@ -160,7 +160,7 @@ function loginPage(){
 }
 const mail = (t, b, foot='') => `<div class="app"><main class="mail"><article><img src="assets/logo.png" alt="Agents Only"><h1>${esc(t)}</h1>${b}<p class="cl">Cheers,\nYour Agents Only team</p>${foot}</article></main></div>`;
 function mailInvite(){
-  const m = by(st.invite) || {f:'John',l:'Doe',e:st.invite,role:PM,exp:days(7)}, o = full(owner()), u = 'https://clients.agentsonly.com/invitation/example-link';
+  const m = by(st.invite) || {f:'John',l:'Doe',e:st.invite,role:PM,exp:days(7)}, o = full(owner()), u = 'https://clients.example.com/invitation/example-link';
   return mail(o+' invited you to Project Name 1',`<p>Hi ${esc(m.f)},</p><p>${esc(o)} invited you to join Project Name 1 in the Client Portal as ${esc(an(m.role))}.</p><p>Accept the invitation by ${fmt(m.exp)}. The link only works for ${esc(m.e)}.</p><p>If you weren’t expecting this email, you can ignore it.</p><button class="btn p" data-a="openinv">View invitation</button>`,`<div class="fo">If the button doesn’t work, paste this link to your browser:<br><button class="lk" data-a="openinv">${u}</button></div>`);
 }
 const mailRemoved = () => mail('You were removed from Project Name 1',`<p>Hi ${esc((st.gone||{f:'Jessica'}).f)},</p><p>You can no longer open this project in the Client Portal. Your Agents Only account and any other projects haven’t changed.</p><p>If you think this is a mistake, contact the Project Owner.</p>`);
