@@ -120,7 +120,7 @@ const NOTES = {
   "Invite New – ready to send",
   "17764-4070",
   [
-   "The summary changes with the selected role and uses that role’s saved permissions.",
+   "The summary changes with the selected role and uses that role’s saved permissions. Hide a row if it has no pages.",
    "Assumption: a Project Manager has Edit Access to every page except Project Members, as on the live site. All other roles start at No Access for these 3 pages."
   ]
  ],
