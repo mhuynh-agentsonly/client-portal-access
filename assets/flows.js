@@ -1,36 +1,42 @@
-/* Every flow in the prototype. Used by the start page. */
+/* Every flow in the prototype, in the order to review them. Used by the start page.
+   Each step: [name, flows, matching Miro mockups]. Each flow: [id, label]. */
 const FLOWS = [
-  ['View members', [
+  ['Who sees what', [
     ['owner','Project Owner: can manage members'],
     ['pm','Project Manager: can only view members'],
     ['pm-details','Project Manager: can only view details'],
     ['qa-menu','QA: no Project Settings in the menu'],
-    ['qa-link','QA: opens a link without access']]],
-  ['Add members', [
+    ['qa-link','QA: opens a link without access']], '01 and 06'],
+  ['Invite someone', [
     ['invite','Invite someone'],
-    ['invite-invalid','Invite New: invalid email'],
-    ['invite-member','Invite New: already a member'],
-    ['invite-pending','Invite New: already invited'],
+    ['invite-invalid','Error: invalid email'],
+    ['invite-member','Error: already a member'],
+    ['invite-pending','Error: already invited'],
     ['pending','Pending invitation: resend or revoke'],
-    ['expired','Expired invitation: send again or remove'],
-    ['join-new','Invited person: new to Agents Only'],
-    ['join-account','Invited person: already has an account'],
-    ['link-expired','Invitation link: expired'],
-    ['link-revoked','Invitation link: revoked'],
-    ['link-other','Invitation link: different email'],
-    ['link-used','Invitation link: already accepted']]],
-  ['Manage members & roles', [
-    ['change-role','Change role: access increases'],
-    ['change-less','Change role: access decreases'],
+    ['expired','Expired invitation: send again or remove']], '02'],
+  ['Accept the invitation', [
+    ['join-new','New to Agents Only'],
+    ['join-account','Already has an account']], '04'],
+  ['Link problems', [
+    ['link-other','Signed in with a different email'],
+    ['link-expired','Expired link'],
+    ['link-revoked','Revoked link'],
+    ['link-used','Already accepted']], '05'],
+  ['Roles', [
+    ['roles','Manage Roles'],
+    ['create-role','Create a role'],
+    ['role-used','Error: role name in use']], '06 and 07'],
+  ['Change someone’s role', [
+    ['change-role','Access increases'],
+    ['change-less','Access decreases'],
     ['change-owner','Make someone else the Project Owner'],
-    ['code-wrong','Email code: wrong code'],
+    ['code-wrong','Error: wrong email code']], '08'],
+  ['Edit a role', [
+    ['edit-role','Edit a role and confirm with a code']], '09'],
+  ['Remove and delete', [
     ['remove','Remove from project'],
     ['removed-other','Removed person: has other projects'],
     ['removed-none','Removed person: no other projects'],
-    ['roles','Manage Roles'],
-    ['create-role','Create a role'],
-    ['role-used','Create a role: name in use'],
-    ['edit-role','Edit a role'],
     ['delete-used','Delete a role: role in use'],
-    ['delete-role','Delete a role']]]
+    ['delete-role','Delete a role: not in use']], '10']
 ];
