@@ -222,7 +222,7 @@ function modal(){
   if(M.t === 'change'){
     let a = '';
     if(M.role === PO) a = alertBox('You will no longer be the Project Owner', `${full(m)} will become the Project Owner. You will become ${an(pmRole())}.`);
-    else if(M.role){ const x = diff(m.role, M.role); a = x==='up' ? alertBox('Access will increase',`${full(m)} will be able to see and edit more of this project.`) : x==='down' ? alertBox('Access will decrease',`${full(m)} will lose access to some pages.`) : x==='mix' ? alertBox('Access will change',`${full(m)} will get more access to some pages and less to others.`) : ''; }
+    else if(M.role){ const x = diff(m.role, M.role); a = x==='up' ? alertBox('Access will increase',`${full(m)} will be able to see and edit more of this project.`) : x==='down' ? alertBox('Access will decrease',`${full(m)} will lose access to some pages.`) : x==='mix' ? alertBox('Access will change',`${full(m)} will get more access to some pages and less to others.`) : `<div class="al n" role="status">${ic('info')}<div><b>Access stays the same</b>${esc(m.role)} and ${esc(M.role)} have the same permissions.</div></div>`; }
     return dlg('Change role',`<p>The new role starts as soon as you change it.</p>${who(m)}${rolePick('New role','role',st.roles.map(r=>r.n).filter(n=>n!==m.role))}${a}${M.role?summary(M.role):''}`, foot('Cancel',M.role===PO?'Continue':'Change role','dochange'));
   }
   if(M.t === 'code'){

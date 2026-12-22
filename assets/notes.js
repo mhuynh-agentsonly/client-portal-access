@@ -297,7 +297,7 @@ const NOTES = {
   "Change role – access increases",
   "17769-10498",
   [
-   "Compare the new role with the current role and show if access will increase or decrease.",
+   "Compare the new role with the current role and show if access will increase or decrease. If both roles have the same permissions, show the grey “Access stays the same” message instead of a warning.",
    "The system must check that the signed-in person is the Project Owner before changing the role."
   ]
  ],
