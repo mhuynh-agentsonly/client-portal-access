@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Client Portal access and roles prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<link rel="stylesheet" href="assets/shared.css?v=1">
+<style>
+body{background:#f4f6f8;color:#101828;min-height:100vh}
+main{max-width:1160px;margin:0 auto;padding:56px 24px 80px}
+main>img{width:110px;display:block;margin-bottom:28px}
+h1{font-size:36px;line-height:44px;font-weight:700;color:#1d1d41;margin:0 0 8px}.lead{margin:0 0 20px;font-size:18px;line-height:26px;color:#344054;max-width:36em}
+.go{display:inline-block;background:#6938ef;color:#fff;text-decoration:none;font-weight:500;border-radius:8px;padding:12px 20px}.go:hover{background:#5028cd}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;align-items:start}
+section{background:#fff;border-radius:12px;padding:24px 12px 12px;border:1px solid #e4e7ec}h2{font-size:20px;line-height:28px;font-weight:600;margin:0 12px 10px;color:#1d1d41}
+section a{display:block;padding:9px 12px;border-radius:8px;color:#344054;text-decoration:none;line-height:21px}section a:hover{background:#f9f5ff;color:#5028cd}
+h3{font-size:18px;font-weight:600;margin:40px 0 8px}ul{margin:0;padding-left:20px;line-height:24px;color:#344054;max-width:50em}li+li{margin-top:6px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}main{padding-top:36px}}
+</style></head><body><main>
+<img src="assets/logo.png" alt="Agents Only">
+<h1>Client Portal access and roles</h1><p class="lead">Who can see, invite and manage people in a project. Start as the Project Owner, or open a flow below.</p>
+<a class="go" href="portal.html?flow=owner">Start as the Project Owner</a>
+<div class="cols" id="c"></div>
+<h3>How to use it</h3>
+<ul><li>Click through it like the real product. Fields, pop-ups and errors all work.</li><li>The dark buttons at the bottom right aren’t part of the design. “Design notes” shows the rules and assumptions for each screen, with a link to Figma. “Prototype” lets you sign in as someone else or jump to another flow.</li><li>For email codes, any 6 digits work. Enter 000000 to see the error.</li><li>Pages outside Project Settings are placeholders, because their design doesn’t change.</li><li>Best on a computer.</li></ul>
+</main><script src="assets/flows.js?v=1"></script><script>document.getElementById('c').innerHTML=FLOWS.map(g=>`<section><h2>${g[0].replace('&','&amp;')}</h2>${g[1].map(f=>`<a href="portal.html?flow=${f[0]}">${f[1]}</a>`).join('')}</section>`).join('')</script></body></html>

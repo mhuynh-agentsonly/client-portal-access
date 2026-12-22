@@ -1,0 +1,418 @@
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+/* Updates the page in place, so typing, focus and scrolling are kept. */
+function morph(el, html){ const t = el.cloneNode(false); t.innerHTML = html; walk(el, t); }
+function walk(a, b){
+  const x = [...a.childNodes], y = [...b.childNodes];
+  y.forEach((n, i) => {
+    const o = x[i];
+    if(!o) return a.appendChild(n);
+    if(o.nodeType !== n.nodeType || o.nodeName !== n.nodeName || (o.dataset && o.dataset.k !== n.dataset.k)) return o.replaceWith(n);
+    if(n.nodeType === 3){ if(o.data !== n.data) o.data = n.data; return; }
+    if(n.nodeType !== 1) return;
+    [...o.attributes].forEach(t => { if(!n.hasAttribute(t.name)) o.removeAttribute(t.name); });
+    [...n.attributes].forEach(t => { if(o.getAttribute(t.name) !== t.value) o.setAttribute(t.name, t.value); });
+    if(n.nodeName === 'TEXTAREA'){ if(o.value !== n.value) o.value = n.value; return; }
+    if(n.nodeName === 'INPUT'){ if(/radio|checkbox/.test(n.type)) o.checked = n.hasAttribute('checked'); else if(o.value !== n.value) o.value = n.value; return; }
+    walk(o, n);
+    if(n.nodeName === 'SELECT') o.value = n.value;
+  });
+  x.slice(y.length).forEach(n => n.remove());
+}
+const P = {
+  down:'<path d="m5 7.5 5 5 5-5"/>', left:'<path d="m12.5 15-5-5 5-5"/>', right:'<path d="m7.5 15 5-5-5-5"/>', plus:'<path d="M10 4.2v11.6M4.2 10h11.6"/>',
+  dots:'<path d="M10 10.8a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6ZM10 5a.8.8 0 1 0 0-1.7A.8.8 0 0 0 10 5ZM10 16.7a.8.8 0 1 0 0-1.7.8.8 0 0 0 0 1.7Z"/>',
+  check:'<path d="m5.5 10.5 3 3 6-6.5"/><circle cx="10" cy="10" r="8.3"/>', info:'<path d="M10 13.3V10m0-3.3h.01"/><circle cx="10" cy="10" r="8.3"/>',
+  err:'<path d="M10 6.7V10m0 3.3h.01"/><circle cx="10" cy="10" r="8.3"/>', warn:'<path d="M10 6.7V10m0 3.3h.01M8.6 2.4 1.5 14.2a1.7 1.7 0 0 0 1.4 2.5h14.1a1.7 1.7 0 0 0 1.5-2.5L11.4 2.4a1.7 1.7 0 0 0-2.8 0Z"/>',
+  back:'<path d="M17 10H3m6-6-6 6 6 6"/>', eye:'<path d="M1 10s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6Z"/><circle cx="10" cy="10" r="2.6"/>', up:'<path d="M13.3 13.3 10 10l-3.3 3.3M10 10v7.5m7-2.2a4.2 4.2 0 0 0-2-7.8h-1A6.7 6.7 0 1 0 2.500 13.600"/>'
+};
+const ic = (n, c='currentColor', s=20, w=1.7) => `<svg width="${s}" height="${s}" viewBox="0 0 20 20" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const LOCK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Can’t be changed"><path d="M17 10V8A5 5 0 0 0 7 8v2m5 4.500v2M8.800 21h6.400c1.680 0 2.520 0 3.160-.330a3 3 0 0 0 1.310-1.310C20 18.720 20 17.880 20 16.200v-1.400c0-1.690 0-2.530-.330-3.170a3 3 0 0 0-1.310-1.310C17.720 10 16.880 10 15.200 10H8.800c-1.690 0-2.530 0-3.170.320a3 3 0 0 0-1.310 1.310C4 12.270 4 13.110 4 14.800v1.400c0 1.680 0 2.520.320 3.160a3 3 0 0 0 1.310 1.310C6.270 21 7.110 21 8.800 21Z"/></svg>';
+const XC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#98a2b3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 9-6 6m0-6 6 6"/><circle cx="12" cy="12" r="10"/></svg>';
+const M16 = {
+  edit:'<path d="M11.330 2a1.890 1.890 0 0 1 2.670 2.660l-9 9-3.670 1 1-3.670 9-9Z"/>',
+  trash:'<path d="M2 4h12M3.330 4v9.330c0 .740.600 1.330 1.330 1.330h6.670c.730 0 1.330-.600 1.330-1.330V4M5.330 4V2.670c0-.740.600-1.340 1.330-1.340h2.670c.740 0 1.340.600 1.340 1.340V4M6.670 7.330v4m2.670-4v4"/>',
+  refresh:'<path d="M14.670 2.670v4h-4M14.400 6.670A6.670 6.670 0 1 0 13.800 9.600"/>', slash:'<circle cx="8" cy="8" r="6.600"/><path d="m3.400 3.400 9.200 9.200"/>'
+};
+const i16 = n => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#344054" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${M16[n]}</svg>`;
+
+/* ---------- data ---------- */
+const PAGES = ['Dashboard','Project Metrics','Star Rating','Pay Rates','Platform Experience','Schedule','Contacts','Agents','Project Invoices','Agent Invoices','Project Settings','Project Members','Agent Requirements','Training','Legal','Integrations'];
+const SET = 10, MEM = 11, LV = ['No Access','View Only','Edit Access'];
+const PO = 'Project Owner', PM = 'Project Manager';
+/* label, permission it follows, icon number, icon background. Chats has no permission yet, so it follows Contacts. */
+const NAV = [['Dashboard',0,0,'#e9fef9'],['Project Metrics',1,1,'#f0f9ff'],['Star Rating',2,2,'#fffaeb'],['Pay Rates',3,3,'#e9fef9'],['Agents Experience',4,4,'#e0f2fe'],['Schedule',5,5,'#fffaeb'],['Contacts',6,6,'#e9fef9'],['Agents',7,7,'#e0f2fe'],['Chats',6,8,'#fffaeb'],['Project Invoices',8,9,'#e9fef9'],['Agent Invoices',9,10,'#f0f9ff'],null,['Project Settings',SET,11,'#f9f5ff'],['Training',13,12,'#f9f5ff'],['Legal',14,13,'#f9f5ff'],['Integrations',15,14,'#f9f5ff']];
+const DAY = 864e5, days = n => Date.now() + n*DAY;
+const KEY = 'client-portal-access-prototype-v1';
+function fresh(){
+  const m = (f,l,e,role,s,exp) => ({f,l,e,role,s:s||'Active',exp});
+  return {me:'janet@example.com', project:1, invite:'john@example.net', link:'', gone:null, other:true, acct:false, notes:false, active:true,
+    det:{name:'Data Labeling Project', desc:'Lorem ipsum dolor sit amet', url:'https://contacts.example.com/start', ver:false, contact:'Inbound', hiring:true},
+    roles:[{n:PO,p:Array(16).fill(2)},{n:PM,p:[1,2,2,2,1,2,1,1,1,1,1,1,1,1,1,1]},{n:'Client Observer',p:[1,1,2,1,0,1,0,1,0,0,0,0,0,0,0,0]},{n:'QA',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0]},{n:'WFM',p:[1,1,0,0,0,2,0,1,0,0,0,0,0,0,0,0]}],
+    members:[m('Janet','Doe','janet@example.com',PO),m('Joseph','Smith','joseph@example.com',PM),m('Sam','Doe','sam@example.com',PM),m('Jessica','Chow','jessica@example.com','Client Observer'),m('Jenny','Brown','jenny@example.com','QA'),m('Chris','Smith','chris@example.com','WFM'),m('Anna','Lee','anna@example.org','Client Observer','Expired',days(-2)),m('Sunny','Chang','sunny@example.com',PM),m('Dan','Lee','dan@example.com','Client Observer')]};
+}
+let st; try{ st = JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!st || !st.members) st = fresh();
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
+let ui = {menu:null, page:1, per:10, key:'', next:null, off:''};   // open menu, paging, note key, next step
+let M = null, A = {}, D = null, toastT = null, protoOpen = false, back = null;
+
+const by = e => st.members.find(m => m.e.toLowerCase() === String(e).trim().toLowerCase());
+const role = n => st.roles.find(r => r.n === n);
+const full = m => (m.f+' '+m.l).trim();
+const ini = m => ((m.f[0]||'')+(m.l[0]||'')).toUpperCase();
+const an = (n, c) => (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n;
+const fmt = t => new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+const owner = () => st.members.find(m => m.role === PO);
+const active = () => { const m = by(st.me); return m && m.s === 'Active' ? m : null; };
+const person = () => active() || (st.gone && st.gone.e === st.me ? st.gone : by(st.me)) || {f:st.me.split('@')[0], l:'', e:st.me, role:''};
+function perms(){
+  if(st.project === 2) return (role(st.gone && st.gone.role) || role('Client Observer')).p;
+  const m = active(); return m ? (role(m.role)||{p:Array(16).fill(0)}).p : null;
+}
+const isOwner = () => st.project === 1 && !!active() && active().role === PO;
+const canNav = (n, p) => n[1] === SET ? p[SET] || p[MEM] : p[n[1]];
+const first = p => (NAV.find(n => n && canNav(n, p)) || [null])[0];
+
+/* ---------- pages (the part of the address after #) ---------- */
+const path = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'members';
+function go(p){ ui.menu = null; ui.key = ''; if(path() === p) render(); else location.hash = '/' + encodeURI(p); }
+addEventListener('hashchange', () => { ui.menu = null; M = null; A = {}; D = null; scrollTo(0,0); render(); });
+
+const sel = (id, val, ph, opts, act, cls='') => `<div class="sel ${cls}" data-pop><button type="button" class="${val?'':'ph'}" data-a="menu" data-v="${id}" aria-haspopup="listbox" aria-expanded="${ui.menu===id}" ${cls==='sm'?'aria-label="Rows per page"':`aria-label="${esc(ph)}: ${esc(val||'none')}"`}>${esc(val||ph)}${ic('down')}</button>${ui.menu===id?`<div class="pop ${cls==='sm'?'':'w'}" role="listbox">${opts.map(o=>`<button type="button" role="option" aria-selected="${o===val}" data-a="${act}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div>`;
+
+function shell(cur, inner, p){
+  const me = person(), proj = p ? 'Project Name '+st.project : '', list = [];
+  if(active()) list.push('Project Name 1'); if(st.gone && st.gone.e === st.me && st.other) list.push('Project Name 2');
+  return `<div class="app"><aside class="side"><div class="top"><img src="assets/logo.png" alt="Agents Only">${list.length?sel('proj', proj, 'Select a project', list, 'proj'):''}</div>
+  <nav aria-label="Project">${p ? NAV.map(n => n ? (canNav(n,p) ? `<button data-k="${n[0]}" data-a="nav" data-v="${n[0]}" class="${cur===n[0]?'on'+(n[1]>=SET?' p':''):''}" ${cur===n[0]?'aria-current="page"':''}><span class="ic" style="background-color:${n[3]}"><i style="background-position:${-40*n[2]}px 0"></i></span>${n[0]}</button>`:'') : (NAV.slice(12).some(x=>canNav(x,p))?'<hr>':'')).join('') : ''}</nav>
+  <div class="acct" data-pop><button data-a="menu" data-v="acct" aria-expanded="${ui.menu==='acct'}"><span class="av">${esc(ini(me))}</span><span><b style="font-weight:500">${esc(full(me))}</b><small>Client</small></span>${ic('down')}</button>${ui.menu==='acct'?'<div class="pop" style="bottom:80px;left:0;right:0"><button data-a="signout">Sign out</button></div>':''}</div></aside>
+  <main class="main"><div class="wrap">${inner}</div></main></div>`;
+}
+const empty = (t, d, b, a, v='') => `<div class="empty"><img src="assets/empty.png" alt=""><h2>${esc(t)}</h2><p>${esc(d)}</p><button class="btn s" data-a="${a}" data-v="${esc(v)}">${esc(b)}</button></div>`;
+const tabs = (cur, p) => `<h1>Project Settings</h1><div class="box"><div class="tabs" role="tablist">${p[SET]?`<button role="tab" aria-selected="${cur===0}" class="${cur===0?'on':''}" data-a="go" data-v="details">Project Details</button>`:''}${p[MEM]?`<button role="tab" aria-selected="${cur===1}" class="${cur===1?'on':''}" data-a="go" data-v="members">Project Members</button>`:''}</div>`;
+const BD = {Active:'g',Invited:'b',Expired:''};
+
+function membersPage(p){
+  const own = isOwner(), all = st.members, n = Math.max(1, Math.ceil(all.length/ui.per)); ui.page = Math.min(ui.page, n);
+  const rows = all.slice((ui.page-1)*ui.per, ui.page*ui.per);
+  return tabs(1,p) + `<div class="hd"><h2>Project Members</h2>${own?'<button class="btn s" data-a="go" data-v="roles">Manage Roles</button><button class="btn p" data-a="invite">Invite New</button>':''}</div>
+  ${own?'':`<div style="padding:0 24px 16px;margin-top:-10px"><div class="note">${ic('info')}Only the Project Owner can invite members and manage roles.</div></div>`}
+  <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th>${own?'<th><span class="vh" aria-label="Options"></span></th>':''}</tr></thead><tbody>${rows.map(m => `<tr data-k="${esc(m.e)}"><td><span class="nm"><span class="av">${esc(ini(m))}</span>${esc(full(m))}</span></td><td>${esc(m.e)}</td><td><span class="rl">${esc(m.role)}${m.role===PO?LOCK:''}</span></td><td><span class="bdg ${BD[m.s]}">${m.s}</span></td>${own?`<td class="act" data-pop>${m.role===PO?'':`<button class="dots" data-a="menu" data-v="m:${esc(m.e)}" aria-label="Options for ${esc(full(m))}" aria-haspopup="menu" aria-expanded="${ui.menu==='m:'+m.e}">${ic('dots')}</button>${ui.menu==='m:'+m.e?memberMenu(m):''}`}</td>`:''}</tr>`).join('')}</tbody></table>
+  <div class="pg"><button class="sq" data-a="page" data-v="${ui.page-1}" ${ui.page<2?'disabled':''} aria-label="Previous page">${ic('left')}</button><span class="no">${Array.from({length:n},(_,i)=>`<button data-a="page" data-v="${i+1}" class="${ui.page===i+1?'on':''}">${i+1}</button>`).join('')}</span><button class="sq" data-a="page" data-v="${ui.page+1}" ${ui.page>=n?'disabled':''} aria-label="Next page">${ic('right')}</button>${sel('per', ui.per+'/page','Rows',['10/page','25/page','50/page'],'per','sm')}</div></div>`;
+}
+const mi = (a,v,i,t) => `<button role="menuitem" data-a="${a}" data-v="${esc(v)}">${i16(i)}${t}</button>`;
+const memberMenu = m => `<div class="pop" role="menu">${m.s==='Active'?mi('change',m.e,'edit','Change role')+mi('remove',m.e,'trash','Remove from project'):m.s==='Invited'?mi('resend',m.e,'refresh','Resend invitation')+mi('revoke',m.e,'slash','Revoke invitation'):mi('again',m.e,'refresh','Send new invitation')+mi('unlist',m.e,'trash','Remove from list')}</div>`;
+
+function detailsPage(p){
+  const own = p[SET] === 2, d = own ? (D = D || clone(st.det)) : st.det, dis = own ? '' : 'disabled';
+  const row = (a,b) => `<div class="kvr"><span>${a}</span><span>${esc(b)}</span></div>`, sec = x => `<div class="sec">${x}</div>`;
+  const sw = (k,t,on) => `<button class="sw" role="switch" aria-checked="${on}" data-a="sw" data-v="${k}"><i></i>${t}</button>`;
+  return tabs(0,p) + `<div class="det"><div class="hh"><h2>Project Details</h2>${own?sw('active',st.active?'Active':'Inactive',st.active):`<span class="bdg lg ${st.active?'g':''}">${st.active?'Active':'Inactive'}</span>`}</div>
+  ${own?'':`<div class="note">${ic('info')}Only the Project Owner can edit project details.</div>`}
+  <div class="secs">${sec(`<span>Details</span><label class="f"><span>Project name</span><input class="in" data-i="D.name" value="${esc(d.name)}" ${dis}></label><label class="f"><span>Description</span><textarea class="in" data-i="D.desc" ${dis}>${esc(d.desc)}</textarea></label><label class="f"><span>Project ID</span><input class="in" value="ExampleProjectId1234" disabled></label><label class="f"><span>Handle contacts link</span><input class="in" data-i="D.url" value="${esc(d.url)}" ${dis}></label>${own?`<div><span class="lb">Upload project image (optional)</span><button class="upl" data-a="np" data-v="Uploading an image">${ic('up','#667085')}<br><span class="lk">Click to upload</span> or drag and drop<br>SVG, PNG, JPG or GIF (max. 5MB/file)</button></div>`:''}`)}
+  ${sec(row('Task Type','Data Labeling'))}${sec(row('Payout Timing','Real-time Pay'))}
+  ${own?sec(`<span>Verification Required</span>${sw('ver','Full verification',d.ver)}`)+sec(`<span>Contact Type</span><div style="display:flex;gap:48px">${['Inbound','Outbound','Both'].map(c=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="radio" class="rad" name="ct" data-a="ct" data-v="${c}" ${d.contact===c?'checked':''} style="${d.contact===c?'border-color:#6938ef;background:radial-gradient(circle,#6938ef 0 5.5px,#fff 6px)':''}">${c}</label>`).join('')}</div>`)+sec(`<span>Hiring Status</span>${sw('hiring','Hiring',d.hiring)}`):sec(row('Full verification',d.ver?'Required':'Not required'))+sec(row('Contact Type',d.contact))+sec(row('Hiring Status',d.hiring?'Hiring':'Not hiring'))}
+  ${sec(row('Agent Location','Canada, Colombia, Egypt, India, Mexico, Philippines, US'))}
+  ${sec('<span>Times of Operation (PDT - PST)</span>'+['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((x,i)=>row(x,i<5?'9:00 am – 5:00 pm':'Closed')).join(''))}</div>
+  ${own?`<div style="display:flex;justify-content:flex-end;gap:20px"><button class="btn do" data-a="np" data-v="Deleting a project">Delete Project</button><button class="btn p" data-a="savedet" ${JSON.stringify(D)===JSON.stringify(st.det)?'disabled':''}>Save Changes</button></div>`:''}</div></div>`;
+}
+const cnt = n => st.members.filter(m => m.role === n && m.s === 'Active').length;
+const pend = n => st.members.filter(m => m.role === n && m.s === 'Invited').length;
+const mem = n => n ? n+' member'+(n>1?'s':'') : 'No members';
+const lvl = (v) => v ? `<span class="bdg ${v===2?'v':''}">${LV[v]}</span>` : 'No Access';
+function rolesPage(){
+  return `<h1><button class="back" data-a="go" data-v="members" aria-label="Back to Project Members">${ic('back','#1d1d41',24)}</button>Manage Roles<button class="btn p r" data-a="create">${ic('plus','#fff')}Create New Role</button></h1>
+  <div class="box rt" id="rt"><table><thead><tr><th>Page</th>${st.roles.map(r=>`<th data-k="${esc(r.n)}"><div><span title="${esc(r.n)}">${esc(r.n)}<small>${mem(cnt(r.n))}</small></span>${r.n===PO?LOCK:`<button class="dots" data-a="rmenu" data-v="${esc(r.n)}" aria-label="Options for ${esc(r.n)}" aria-haspopup="menu" aria-expanded="${ui.menu==='r:'+r.n}">${ic('dots')}</button>`}</div></th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${st.roles.map(r=>`<td data-k="${esc(r.n)}">${lvl(r.p[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  ${ui.menu&&ui.menu.startsWith('r:')?`<div class="pop rolepop" data-pop role="menu" style="left:${ui.at[0]}px;top:${ui.at[1]}px">${mi('edit',ui.menu.slice(2),'edit','Edit role')}${mi('del',ui.menu.slice(2),'trash','Delete role')}</div>`:''}`;
+}
+
+/* ---------- sign-in pages and emails ---------- */
+const auth = (t, sub, body, foot, extra='') => `<div class="app"><main class="auth"><div class="card"><div class="h"><img src="assets/logo.png" alt="Agents Only"><h1>${esc(t)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>${body?`<form class="fm" novalidate>${body}</form>`:''}${foot?`<div class="ft">${foot}</div>`:''}${extra}</div></main></div>`;
+const pwd = (k, l, e) => `<label class="f"><span>${l}</span><span class="pw" style="margin:0;display:block"><input class="in ${e?'bad':''}" type="${A['s'+k]?'text':'password'}" data-i="A.${k}" value="${esc(A[k])}" autocomplete="off"><button type="button" data-a="eye" data-v="${k}" aria-label="${A['s'+k]?'Hide':'Show'} ${l.toLowerCase()}">${ic('eye','#667085')}</button></span>${e?`<div class="hint bad">${e}</div>`:''}</label>`;
+const locked = e => `<label class="f"><span>Email</span><input class="in" value="${esc(e)}" disabled><div class="hint">Your invitation was sent to this email.</div></label>`;
+const pwOk = s => { s = s||''; const k = [/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].map(r=>r.test(s)); return {len:s.length>=8, k, ok:s.length>=8 && k.filter(Boolean).length>=3}; };
+const CODE_ERR = 'This code is wrong or has expired. Check it or <button type="button" class="lk" data-a="resendcode">resend a new code</button>.';
+const signin = 'Have an account already? <button class="lk" data-a="login">Sign in</button>';
+function linkState(){ if(st.link) return st.link; const m = by(st.invite); return !m ? 'revoked' : m.s === 'Expired' ? 'expired' : m.s === 'Active' ? 'accepted' : 'ok'; }
+function codePage(e){ return auth('Verify Your Identity', 'Please check your email.\nWe’ve sent a code to '+e, `<label class="f"><span>6-digit code</span><input class="in ${A.err?'bad':''}" data-i="A.code" value="${esc(A.code)}" inputmode="numeric" maxlength="6" autocomplete="off">${A.err?`<div class="hint bad">${CODE_ERR}</div>`:`<div class="hint">${A.re?'We sent a new code. ':''}The code expires in 5 minutes.</div>`}</label><label class="ck"><input type="checkbox">Remember this device for 30 days</label><button class="btn p" data-a="acode">Continue</button>`, 'Didn’t receive a code? <button class="lk" data-a="resendcode">Resend</button>'); }
+function invitePage(sub){
+  const s = linkState(), m = by(st.invite);
+  if(s === 'expired') return auth('This Invitation Has Expired','Ask the Project Owner to send you a new one.','',signin);
+  if(s === 'revoked') return auth('This Invitation Is No Longer Valid','If you still need access, ask the Project Owner to send you a new one.','',signin);
+  if(s === 'accepted') return auth('You Already Joined This Project','Sign in to open it.','<button class="btn p" data-a="login">Sign in</button>');
+  if(s === 'other') return auth('This Invitation Is for a Different Email',`You’re signed in as ${st.me}. Switch to the account that received the invitation.`,'<button class="btn p" data-a="switch">Switch account</button>','<button class="lk" data-a="myprojects">Go to my projects</button>');
+  if(sub === 'create'){
+    if(A.name === undefined) A.name = full(m);
+    const r = pwOk(A.pw), y = v => v?'class="y"':'';
+    return auth('Create Account','',`<label class="f"><span>Full Name</span><input class="in ${A.tried&&!A.name.trim()?'bad':''}" data-i="A.name" value="${esc(A.name)}">${A.tried&&!A.name.trim()?'<div class="hint bad">Enter your full name.</div>':''}</label>${locked(m.e)}${pwd('pw','Password',A.tried&&!r.ok?'Choose a stronger password.':'')}${pwd('pw2','Confirm Password',A.tried&&r.ok&&A.pw!==A.pw2?'The passwords don’t match.':'')}<button class="btn p" data-a="mkacct">Continue</button>`,'',
+      A.f==='pw'||(A.tried&&!r.ok)?`<div class="rules"><p>Your password must contain:</p><p ${y(r.len)}>At least 8 characters</p><p>At least 3 of the following:</p><ul><li ${y(r.k[0])}>Lower case letters (a-z)</li><li ${y(r.k[1])}>Upper case letters (A-Z)</li><li ${y(r.k[2])}>Numbers (0-9)</li><li ${y(r.k[3])}>Special characters (e.g. !@#$%^&*)</li></ul></div>`:'');
+  }
+  if(sub === 'login') return auth('Client Login','',`${locked(m.e)}${pwd('pw','Password',A.tried&&!A.pw?'Enter your password.':'')}<button type="button" class="lk fp" data-a="np" data-v="Resetting a password">Forgot password</button><button class="btn p" data-a="ilogin">Continue</button>`);
+  if(sub === 'code') return codePage(m.e);
+  return auth('You’re Invited',`This invitation expires on ${fmt(m.exp)}.`,`<div class="inv"><div>Project<b>Project Name 1</b></div><div>Role<b>${esc(m.role)}</b></div><div>Invited by<b>${esc(full(owner()))}</b></div><div>Email<b>${esc(m.e)}</b></div></div><button class="btn p" data-a="accept">Accept invitation</button>`);
+}
+function loginPage(){
+  if(A.email === undefined) A.email = st.loginAs || '';
+  const bad = A.tried && !okMail(A.email);
+  return auth('Client Login','',`<label class="f"><span>Email</span><input class="in ${bad?'bad':''}" data-i="A.email" value="${esc(A.email)}" inputmode="email" placeholder="name@company.com">${bad?'<div class="hint bad">Enter a valid email address.</div>':''}</label>${pwd('pw','Password',A.tried&&!A.pw?'Enter your password.':'')}<button type="button" class="lk fp" data-a="np" data-v="Resetting a password">Forgot password</button><button class="btn p" data-a="dologin">Continue</button>`);
+}
+const mail = (t, b, foot='') => `<div class="app"><main class="mail"><article><img src="assets/logo.png" alt="Agents Only"><h1>${esc(t)}</h1>${b}<p class="cl">Cheers,\nYour Agents Only team</p>${foot}</article></main></div>`;
+function mailInvite(){
+  const m = by(st.invite) || {f:'John',l:'Doe',e:st.invite,role:PM,exp:days(7)}, o = full(owner()), u = 'https://clients.agentsonly.com/invitation/example-link';
+  return mail(o+' invited you to Project Name 1',`<p>Hi ${esc(m.f)},</p><p>${esc(o)} invited you to join Project Name 1 in the Client Portal as ${esc(an(m.role))}.</p><p>Accept the invitation by ${fmt(m.exp)}. The link only works for ${esc(m.e)}.</p><p>If you weren’t expecting this email, you can ignore it.</p><button class="btn p" data-a="openinv">View invitation</button>`,`<div class="fo">If the button doesn’t work, paste this link to your browser:<br><button class="lk" data-a="openinv">${u}</button></div>`);
+}
+const mailRemoved = () => mail('You were removed from Project Name 1',`<p>Hi ${esc((st.gone||{f:'Jessica'}).f)},</p><p>You can no longer open this project in the Client Portal. Your Agents Only account and any other projects haven’t changed.</p><p>If you think this is a mistake, contact the Project Owner.</p>`);
+
+/* ---------- pop-ups ---------- */
+const okMail = s => /^[^\s@]+@([a-z0-9-]+\.)+[a-z]{2,}$/i.test((s||'').trim());
+function mailErr(s){
+  if(!okMail(s)) return 'Enter a valid email address.';
+  const m = by(s); return m && m.s === 'Active' ? 'This person is already a member of this project.' : m && m.s === 'Invited' ? 'This person already has a pending invitation. You can resend it from Project Members.' : '';
+}
+const kv = (a,b) => `<div class="kv"><small>${a}</small><b>${esc(b)}</b></div>`;
+function summary(n){
+  const r = role(n), l = v => PAGES.filter((_,i)=>r.p[i]===v).join(', ');
+  return `<div class="sum"><div class="cap">What ${esc(an(n))} can access</div>${n===PO ? kv('Can edit','Every page in this project')+kv('Can also do','Invite members, change roles and remove members') : (l(2)?kv('Can edit',l(2)):'')+(l(1)?kv('View only',l(1)):'')+kv('Can’t do','Invite members, change roles or remove members')}</div>`;
+}
+const alertBox = (t, d, red) => `<div class="al ${red?'r':''}" role="status">${red?ic('err','#d92d20'):ic('warn','#dc6803')}<div><b>${esc(t)}</b>${esc(d)}</div></div>`;
+const foot = (a, b, act, off, red, sec='close') => `<footer><button type="button" class="btn" data-a="${sec}">${a}</button><button class="btn ${red?'d':'p'}" data-a="${act}" ${off?'disabled':''}>${b}</button></footer>`;
+const dlg = (t, b, f, n) => `<div class="ov"><form class="dlg ${n?'n':''}" role="dialog" aria-modal="true" aria-label="${esc(t)}" novalidate data-k="${M.t}"><header><h2>${esc(t)}</h2><button type="button" data-a="close" aria-label="Close">${XC}</button></header><div class="bd">${b}</div>${f}</form></div>`;
+const rolePick = (l, k, opts) => `<div class="rolerow"><div><span class="lb">${l}</span>${sel('role', M.role, 'Select a role', opts, 'pickrole')}</div><button type="button" class="btn s" data-a="create">${ic('plus','#5028cd')}Create New Role</button></div>`;
+const who = m => `<div class="sum">${kv('Member',full(m)+' ('+m.e+')')}${kv('Current role',m.role)}</div>`;
+const nameUsed = () => { const n = (M.name||'').trim().replace(/\s+/g,' ').toLowerCase(); return st.roles.some(r => r.n.toLowerCase() === n && r.n !== M.old); };
+const editDirty = () => { const r = role(M.old); return M.name.trim() !== r.n || JSON.stringify(M.p) !== JSON.stringify(r.p); };
+const ready = {
+  invite: () => M.first.trim() && M.last.trim() && !mailErr(M.email) && M.role,
+  create: () => M.name.trim() && !nameUsed() && M.p.some(Boolean), edit: () => M.name.trim() && !nameUsed() && M.p.some(Boolean) && editDirty(),
+  code: () => /^\d{6}$/.test(M.code||'') && !M.err
+};
+function modal(){
+  if(!M) return '';
+  const m = M.e && by(M.e);
+  if(M.t === 'invite'){
+    const e = M.seen && M.email ? mailErr(M.email) : '';
+    return dlg('Invite New',`<p>They can access this project only after they accept the invitation. The invitation expires in 7 days.</p><div class="two"><label class="f"><span>First name</span><input class="in" data-i="M.first" value="${esc(M.first)}" placeholder="Enter first name"></label><label class="f"><span>Last name</span><input class="in" data-i="M.last" value="${esc(M.last)}" placeholder="Enter last name"></label></div><label class="f"><span>Email</span><input class="in ${e?'bad':''}" data-i="M.email" value="${esc(M.email)}" inputmode="email" placeholder="name@company.com" aria-invalid="${!!e}">${e?`<div class="hint bad" role="alert">${e}</div>`:''}</label>${rolePick('Role','role',st.roles.map(r=>r.n).filter(n=>n!==PO))}${M.role?summary(M.role):''}`, foot('Cancel','Send invite','send',!ready.invite()));
+  }
+  if(M.t === 'change'){
+    let a = '';
+    if(M.role === PO) a = alertBox('You will no longer be the Project Owner', `${full(m)} will become the Project Owner. You will become a Project Manager.`);
+    else if(M.role){ const x = diff(m.role, M.role); a = x==='up' ? alertBox('Access will increase',`${full(m)} will be able to see and edit more of this project.`) : x==='down' ? alertBox('Access will decrease',`${full(m)} will lose access to some pages.`) : x==='mix' ? alertBox('Access will change',`${full(m)} will get more access to some pages and less to others.`) : ''; }
+    return dlg('Change role',`<p>The new role starts as soon as you change it.</p>${who(m)}${rolePick('New role','role',st.roles.map(r=>r.n).filter(n=>n!==m.role))}${a}${M.role?summary(M.role):''}`, foot('Cancel',M.role===PO?'Continue':'Change role','dochange',!M.role));
+  }
+  if(M.t === 'code'){
+    const o = M.for === 'owner';
+    return dlg('Confirm it’s you',`<p>To change ${o?'the Project Owner':'this role'}, enter the 6-digit code we sent to ${esc(st.me)}.</p><label class="f"><span>Email code</span><input class="in ${M.err?'bad':''}" data-i="M.code" value="${esc(M.code)}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Enter 6-digit code">${M.err?`<div class="hint bad" role="alert">${CODE_ERR}</div>`:`<div class="hint">${M.re?'We sent a new code. ':'Didn’t get the code? '}<button type="button" class="lk" data-a="resendcode">Resend code</button></div>`}</label>`, foot('Cancel',o?'Change role':'Apply changes','checkcode',!ready.code()));
+  }
+  if(M.t === 'remove') return dlg('Remove from project?',`<p>You can invite this person again later.</p>${who(m)}${alertBox('Access ends immediately',`${full(m)} will lose access to this project. Their account and other projects won’t change.`,1)}<label class="f"><span>Reason</span><textarea class="in" data-i="M.why" placeholder="Enter a reason">${esc(M.why)}</textarea></label>`, foot('Cancel','Remove','doremove',!M.why.trim(),1));
+  if(M.t === 'create' || M.t === 'edit'){
+    const c = M.t === 'create', e = nameUsed();
+    return dlg(c?'Create New Role':'Edit role',`<p>${c?'A new role starts with no access. Choose what it can see or edit.':'Changes apply to everyone with this role.'}</p><label class="f"><span>Role name</span><input class="in ${e?'bad':''}" data-i="M.name" value="${esc(M.name)}" placeholder="Enter a role name" maxlength="40">${e?'<div class="hint bad" role="alert">This role name is already in use. Choose another name.</div>':''}</label><div><div class="perm"><table><thead><tr><th>Page</th>${LV.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${LV.map((l,v)=>`<td><input type="radio" name="p${i}" data-a="lvl" data-v="${i},${v}" aria-label="${x}: ${l}" ${M.p[i]===v?'checked':''} ${i===MEM&&v===2?'disabled':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="hint" style="margin-top:16px">Only the Project Owner can edit Project Members.</div></div>`, foot('Cancel',c?'Create role':'Continue',c?'docreate':'review',!ready[M.t]()));
+  }
+  if(M.t === 'confirm'){
+    const r = role(M.old), rows = PAGES.map((x,i)=>[x,r.p[i],M.p[i]]).filter(x=>x[1]!==x[2]).map(x=>[x[0],LV[x[1]],LV[x[2]]]); if(M.name.trim()!==r.n) rows.unshift(['Role name',r.n,M.name.trim()]);
+    return dlg('Confirm role changes',`<p>Everyone with this role gets the new permissions straight away.</p><div class="sum">${kv('Role',r.n)}${kv('People affected',mem(cnt(r.n)))}</div><div class="perm chg"><table><thead><tr><th>Permission</th><th>Before</th><th>After</th></tr></thead><tbody>${rows.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`, foot('Back','Verify &amp; apply changes','verify',0,0,'backedit'));
+  }
+  if(M.t === 'del'){
+    const c = cnt(M.old), i = pend(M.old);
+    if(c||i) return dlg(`You can’t delete ${M.old} yet`,`<p>${c&&i?`${mem(c)} and ${i} pending invitation${i>1?'s':''} have this role. Change or remove them first.`:c?`${mem(c)} ${c>1?'have':'has'} this role. Change their role or remove them from the project first.`:`${i} pending invitation${i>1?'s have':' has'} this role. Revoke ${i>1?'them':'it'} first.`}</p>`, foot('Cancel','Go to Members','tomembers'),1);
+    return dlg(`Delete ${M.old}?`,'<p>No one has this role, so no one will lose access. You can’t undo this.</p>', foot('Cancel','Delete','dodelete',0,1),1);
+  }
+}
+function diff(a, b){ let u=0,d=0; const x=role(a)?role(a).p:Array(16).fill(0), y=role(b).p; x.forEach((v,i)=>{ if(y[i]>v)u++; if(y[i]<v)d++; }); return u&&d?'mix':u?'up':d?'down':''; }
+
+/* ---------- which Figma screen is this? ---------- */
+function screenKey(){
+  if(M) switch(M.t){
+    case 'invite': { const e = M.seen && M.email ? mailErr(M.email) : ''; return e ? (/valid/.test(e)?'4a':/member/.test(e)?'4b':'4c') : ui.menu==='role'?'3':ready.invite()?'4':'2'; }
+    case 'change': return M.role===PO?'13':ui.menu==='role'?'10':M.role?({down:'11a'}[diff(by(M.e).role,M.role)]||'11'):'9';
+    case 'code': { const o = M.for==='owner'; return M.err?(o?'15a':'29a'):ready.code()?(o?'15':'29'):(o?'14':'28'); }
+    case 'remove': return M.why.trim()?'18':'17'; case 'create': return nameUsed()?'22a':ready.create()?'22':'21';
+    case 'edit': return editDirty()?'26':'25'; case 'confirm': return '27'; case 'del': return cnt(M.old)||pend(M.old)?'24a':'32';
+  }
+  const p = path(), q = perms();
+  if(p === 'email/invite') return '5a'; if(p === 'email/removed') return '19a';
+  if(p.startsWith('invite')){ const s = linkState(); return {expired:'5g',revoked:'5h',other:'5i',accepted:'5j'}[s] || {create:'5c',login:'5f',code:'5d'}[p.split('/')[1]] || '5b'; }
+  if(p.startsWith('login')) return p === 'login/code' ? '5d' : '';
+  if(!q) return st.gone && st.gone.e === st.me && st.other ? '19b' : '19c';
+  if(ui.menu && ui.menu.startsWith('m:')) return {Active:'8',Invited:'6',Expired:'7'}[by(ui.menu.slice(2)).s];
+  if(ui.menu && ui.menu.startsWith('r:')) return cnt(ui.menu.slice(2))?'24':'31';
+  if(ui.key) return ui.key;
+  if(st.project === 2) return '';
+  if(denied(p, q)) return '1d';
+  return p==='members'?(isOwner()?'1':'1b'):p==='details'?(isOwner()?'':'1e'):p==='roles'?'20':q.some(v=>!v)?'1c':'';
+}
+const denied = (p, q) => p==='roles' ? !isOwner() : p==='members' ? !q[MEM] : p==='details' ? !q[SET] : p.startsWith('page/') ? !NAV.some(n => n && n[0]===p.slice(5) && canNav(n,q)) : false;
+
+/* ---------- draw everything ---------- */
+function view(){
+  const p = path(), q = perms();
+  if(p === 'email/invite') return mailInvite(); if(p === 'email/removed') return mailRemoved();
+  if(p.startsWith('invite')) return invitePage(p.split('/')[1]);
+  if(p === 'login') return loginPage(); if(p === 'login/code') return codePage(st.loginAs);
+  if(!q) return shell('', st.gone && st.gone.e === st.me && st.other ? empty('You no longer have access to this project','You can still open your other projects. If you think this is a mistake, contact the Project Owner.','Go to Project Name 2','proj','Project Name 2') : empty('You don’t have access to any projects','If you think this is a mistake, contact the person who invited you.','Sign out','signout'), null);
+  if(denied(p, q)) return shell('', empty('You don’t have access to this page','Ask the Project Owner if you need access.','Go to '+first(q),'nav',first(q)), q);
+  if(st.project === 1){ if(p === 'members') return shell('Project Settings', membersPage(q), q); if(p === 'details') return shell('Project Settings', detailsPage(q), q); if(p === 'roles') return shell('Project Settings', rolesPage(), q); }
+  const n = p.startsWith('page/') ? p.slice(5) : 'Project Settings';
+  return shell(n, `<h1>${esc(n)}</h1><div class="box ph-page">Placeholder: the current ${esc(n)} page, no design change</div>`, q);
+}
+function hint(){
+  const p = path(), k = screenKey(), f = (id,t,b,a) => ({id,t,b,a});
+  if(M && M.t==='code' || p==='invite/code' || p==='login/code') return f('code','Any 6 digits work. Enter 000000 to see the error.','Fill in a code','fillcode');
+  if(M && M.t==='invite' && k==='2') return f('fi','Type your own details, or use an example.','Fill in an example','fill');
+  if(M && M.t==='create' && k==='21') return f('fc','Name the role and give it access, or use an example.','Fill in an example','fill');
+  if(p==='invite/create' && !A.pw && linkState()==='ok') return f('fa','Any password that follows the rules works.','Fill in a password','fill');
+  if(/^(invite\/login|login)$/.test(p) && !A.pw && (p==='login' || linkState()==='ok')) return f('fl','Any password works.','Fill in an example','fill');
+  if(!M && p==='email/removed') return f('gr',`Next, see what ${st.gone.f} sees in the Client Portal.`,'Open the Client Portal','asgone');
+  if(!M && ui.next) return ui.next;
+  return ui.tip || null;
+}
+function render(){
+  document.documentElement.style.setProperty('--dock', st.notes ? '340px' : '0px');
+  const had = !!document.querySelector('.dlg'), kind = document.querySelector('.dlg')?.dataset.k;
+  morph($('app'), view()); morph($('modal'), modal());
+  $('app').inert = !!M; document.body.style.overflow = M ? 'hidden' : '';
+  const nv = document.querySelector('.side nav'), on = nv && nv.querySelector('.on');
+  if(on && on.dataset.k !== ui.nav){ ui.nav = on.dataset.k; if(on.offsetTop + on.offsetHeight > nv.scrollTop + nv.clientHeight + nv.offsetTop) nv.scrollTop = on.offsetTop; }
+  const d = document.querySelector('.dlg');
+  if(d && d.dataset.k !== kind) (d.querySelector('input:not([type=radio]),textarea') || d.querySelector('footer .btn:last-child')).focus();
+  if(!d && had && back && back.isConnected) back.focus({preventScroll:true});
+  tools(); save();
+}
+function tools(){
+  const h = hint(), k = screenKey(), n = NOTES[k];
+  morph($('hint'), h && ui.off !== h.id ? `<div class="pnote" data-k="${h.id}"><button class="x" data-a="off" data-v="${h.id}" aria-label="Hide this tip">✕</button><b>Prototype</b>${esc(h.t)}${h.b?`<br><button data-a="${h.a}">${esc(h.b)}</button>`:''}</div>` : '');
+  const seg = (l, a, opts, v) => `<span class="grp"><span class="sl">${l}</span><span class="segwrap">${opts.map(o=>`<button class="sb ${o[0]===v?'on':''}" data-a="${a}" data-v="${o[0]}" aria-pressed="${o[0]===v}">${o[1]}</button>`).join('')}</span></span>`;
+  const ppl = st.members.filter(m=>m.s==='Active').concat(st.gone && !by(st.gone.e) ? [{...st.gone, role:'removed'}] : []), me = ppl.some(m=>m.e===st.me);
+  morph($('strip'), `<div class="proto ${protoOpen?'open':''}"><div class="pmenu" role="group" aria-label="Prototype settings"><label class="grp"><span class="sl">Signed in as</span><select data-s="me">${me?'':'<option value="">Someone else</option>'}${ppl.map(m=>`<option value="${esc(m.e)}" ${m.e===st.me?'selected':''}>${esc(full(m))}, ${esc(m.role)}</option>`).join('')}</select></label>
+  ${seg('Open a direct link','link',[['members','Project Members'],['details','Project Details'],['roles','Manage Roles']],'')}
+  ${seg('The invited person','acct',[['0','Is new to Agents Only'],['1','Has an account']],st.acct?'1':'0')}${seg('The removed person','other',[['1','Has other projects'],['0','Has no other projects']],st.other?'1':'0')}
+  ${FLOWS.map(g=>seg('Jump to: '+g[0],'flow',g[1],'')).join('')}
+  <div class="pend"><a class="pb" href="index.html">All flows</a><button class="pb" data-a="reset">Start over</button></div></div>
+  <div class="pp"><button class="ppill" data-a="notes" aria-pressed="${st.notes}">${st.notes?'Hide notes':'Design notes'}</button><button class="ppill" data-pill aria-expanded="${protoOpen}">Prototype</button></div></div>`);
+  morph($('notesbox'), st.notes ? `<aside id="notes" aria-label="Design notes"><button class="x" data-a="notes" aria-label="Hide notes">✕</button>${n?`<small>Screen ${k}</small><h2>${esc(n[0])}</h2><a href="https://www.figma.com/design/cTUxPtSg0v6qWErPceq6NF/?node-id=${n[1]}" target="_blank" rel="noopener">Open in Figma</a>${n[2].length?`<ul>${n[2].map(t=>{const a=/^Assumption: /.test(t); t=t.replace(/^Assumption: /,''); return `<li>${a?'<em>Assumption</em>':''}${esc(a?t[0].toUpperCase()+t.slice(1):t)}</li>`;}).join('')}</ul>`:'<p>No notes for this screen.</p>'}`:'<small>Design notes</small><h2>No notes for this screen</h2><p>This is an existing page, or isn’t in the Figma flow.</p>'}</aside>` : '');
+}
+function toast(t, d, key){
+  ui.key = key || ''; clearTimeout(toastT);
+  $('toast').innerHTML = `<div class="toast" role="status"><span class="okc">${ic('check','#039855')}</span><div><b>${esc(t)}</b><span>${esc(d)}</span></div><button data-a="untoast" aria-label="Close">${ic('info','#98a2b3').replace(P.info,'<path d="m12.500 7.500-5 5m0-5 5 5"/><circle cx="10" cy="10" r="8.300"/>')}</button></div>`;
+  toastT = setTimeout(untoast, 7000);
+}
+function untoast(){ clearTimeout(toastT); $('toast').innerHTML = ''; }
+const tip = t => { ui.tip = {id:'t'+Date.now(), t}; };
+const open = o => { back = document.activeElement; M = o; ui.menu = null; ui.key = ''; ui.next = null; untoast(); };
+const next = (id,t,b,a) => ui.next = {id,t,b,a};
+
+/* ---------- actions ---------- */
+function join(m){ m.s = 'Active'; m.exp = undefined; st.me = m.e; st.project = 1; st.link = ''; if(A.name && A.name.trim()){ const w = A.name.trim().split(/\s+/); m.f = w.shift(); m.l = w.join(' '); }
+  const f = first(role(m.role).p); go(f ? 'page/'+f : 'members'); toast('You joined Project Name 1', `Your role is ${m.role}.`, '5e'); next('own','Next, see the new status as the Project Owner.','Back to the Project Owner','asowner'); setTimeout(()=>{ ui.key='5e'; render(); },0); }
+function codeTry(o, ok){ if(!/^\d{6}$/.test(o.code||'') || o.code === '000000'){ o.err = true; o.n = (o.n||0)+1; } else ok(); }
+function inviteOut(m, t, d, key){ m.s = 'Invited'; m.exp = days(7); st.invite = m.e; st.link = ''; toast(t, d, key); next('ma',`Next, see what ${m.f} gets.`,'Open the invitation email','asinvited'); }
+const act = {
+  go: v => go(v), nav: v => go(v === 'Project Settings' ? (perms()[MEM] ? 'members' : 'details') : 'page/'+v),
+  menu: v => { ui.menu = ui.menu === v ? null : v; }, page: v => { ui.page = +v; }, per: v => { ui.per = parseInt(v); ui.page = 1; ui.menu = null; },
+  rmenu: (v, el) => { const r = el.getBoundingClientRect(); ui.at = [Math.max(8, r.right-240), r.bottom+4]; ui.menu = ui.menu === 'r:'+v ? null : 'r:'+v; },
+  proj: v => { ui.menu = null; st.project = +v.slice(-1); const p = perms(); go(p ? 'page/'+first(p) : 'members'); },
+  signout: () => { st.loginAs = st.me; st.project = 1; A = {}; go('login'); }, login: () => { const m = by(st.invite); st.loginAs = m ? m.e : st.invite; go('login'); },
+  dologin: () => { A.tried = true; if(okMail(A.email) && A.pw){ st.loginAs = A.email.trim(); go('login/code'); } },
+  myprojects: () => { st.link = ''; const p = perms(); go(p ? 'page/'+first(p) : 'members'); }, switch: () => { st.link = ''; go('invite'); },
+  openinv: () => go('invite'), accept: () => go(st.acct ? 'invite/login' : 'invite/create'),
+  mkacct: () => { A.tried = true; if(A.name.trim() && pwOk(A.pw).ok && A.pw === A.pw2){ st.newName = A.name.trim(); go('invite/code'); } },
+  ilogin: () => { A.tried = true; if(A.pw) go('invite/code'); }, eye: v => { A['s'+v] = !A['s'+v]; },
+  acode: () => codeTry(A, () => { if(path() === 'login/code'){ const e = st.loginAs, m = by(e); st.me = m ? m.e : e; st.project = 1; const p = perms(); go(p ? 'page/'+first(p) : 'members'); } else { A.name = st.acct ? '' : st.newName; st.newName = ''; join(by(st.invite)); } }),
+  resendcode: () => { const o = M || A; o.code = ''; o.err = false; o.re = true; o.n = 0; },
+  invite: () => open({t:'invite',first:'',last:'',email:'',role:''}), pickrole: v => { M.role = v; ui.menu = null; },
+  send: () => { M.seen = true; if(!ready.invite()) return; const o = by(M.email), m = {f:M.first.trim(),l:M.last.trim(),e:M.email.trim(),role:M.role}; if(o) st.members.splice(st.members.indexOf(o),1); const i = st.members.findIndex(x=>x.s==='Expired'); st.members.splice(i<0?st.members.length:i,0,m); M = null; ui.menu = null; inviteOut(m,'Invitation sent',`${full(m)} will get an email with a link to join this project.`,'5'); },
+  resend: v => { const m = by(v); ui.menu = null; inviteOut(m,'Invitation resent',`${full(m)} will get a new link. The old link no longer works.`,'6a'); },
+  again: v => { const m = by(v); ui.menu = null; inviteOut(m,'Invitation sent',`${full(m)} will get an email with a new link to join this project.`,'7a'); },
+  revoke: v => { const m = by(v); ui.menu = null; st.members.splice(st.members.indexOf(m),1); st.invite = m.e; toast('Invitation revoked',`${full(m)} can no longer use the link to join this project.`,'6b'); next('rv',`Next, see what ${m.f} sees after opening the old link.`,'Open the old link','openinv'); },
+  unlist: v => { st.members.splice(st.members.indexOf(by(v)),1); ui.menu = null; },
+  change: v => open({t:'change',e:v,role:''}), remove: v => open({t:'remove',e:v,why:''}),
+  dochange: () => { const m = by(M.e); if(M.role === PO){ M = {t:'code',for:'owner',e:m.e,code:''}; return; } m.role = M.role; M = null; toast('Role changed',`${full(m)} is now ${an(m.role)}.`,'12'); },
+  doremove: () => { const m = by(M.e); st.gone = {...m}; st.members.splice(st.members.indexOf(m),1); M = null; toast('Member removed',`${full(m)} can no longer access this project.`,'19'); next('rm',`Next, see what ${m.f} gets.`,'Open the email','mailgone'); },
+  checkcode: () => codeTry(M, () => {
+    if(M.for === 'owner'){ const m = by(M.e); owner().role = PM; m.role = PO; M = null; toast('Project Owner changed',`${full(m)} is now the Project Owner. You are a Project Manager.`,'16'); }
+    else { const r = role(M.old), n = M.name.trim(); st.members.forEach(m => { if(m.role === r.n) m.role = n; }); r.n = n; r.p = M.p; M = null; toast('Role updated',`The new permissions for ${n} now apply.`,'30'); } }),
+  create: () => { const b = M; if(b) ui.menu = null; else open({}); M = {t:'create',name:'',p:Array(16).fill(0),old:null,from:b}; },
+  docreate: () => { const n = M.name.trim().replace(/\s+/g,' '), b = M.from; st.roles.push({n,p:M.p}); M = b || null; if(b) b.role = n; toast('Role created',`You can now give ${n} to members.`,'23'); if(!b) setTimeout(()=>{ const t = $('rt'); if(t) t.scrollTo({left:t.scrollWidth,behavior:'smooth'}); },60); },
+  edit: v => open({t:'edit',old:v,name:v,p:role(v).p.slice()}), del: v => open({t:'del',old:v}),
+  lvl: v => { const [i,l] = v.split(',').map(Number); M.p[i] = l; }, review: () => { if(ready.edit()) M.t = 'confirm'; }, backedit: () => { M.t = 'edit'; }, verify: () => { M.t = 'code'; M.for = 'role'; M.code = ''; M.err = false; },
+  dodelete: () => { const n = M.old; st.roles = st.roles.filter(r => r.n !== n); M = null; toast('Role deleted',`${n} is no longer available.`,'33'); }, tomembers: () => { M = null; go('members'); },
+  close: () => { const b = M.t === 'create' && M.from; M = b || null; ui.menu = null; },
+  sw: v => { if(v === 'active') st.active = !st.active; else D[v] = !D[v]; }, ct: v => { D.contact = v; }, savedet: () => { st.det = clone(D); tip('Saved. The success message for this page isn’t part of this prototype.'); }, np: v => tip(v+' isn’t part of this prototype.'),
+  untoast, off: v => { ui.off = v; ui.tip = null; }, notes: () => { st.notes = !st.notes; },
+  asinvited: () => { ui.next = null; untoast(); go('email/invite'); }, asowner: () => { ui.next = null; untoast(); st.me = owner().e; st.project = 1; go('members'); },
+  mailgone: () => { ui.next = null; untoast(); go('email/removed'); }, asgone: () => { st.me = st.gone.e; st.project = 1; go('page/Dashboard'); },
+  link: v => { protoOpen = false; M = null; ui.next = null; go(v); }, acct: v => { st.acct = v === '1'; }, other: v => { st.other = v === '1'; if(st.project === 2) st.project = 1; },
+  flow: v => start(v), reset: () => { const n = st.notes; st = fresh(); st.notes = n; protoOpen = false; clean(); go('members'); },
+  fillcode: () => { (M || A).code = '481920'; (M || A).err = false; },
+  fill: () => { if(M && M.t === 'invite') Object.assign(M,{first:'John',last:'Doe',email:by('john@example.net')?'maria@example.net':'john@example.net',role:PM}, by('john@example.net')?{first:'Maria',last:'Garcia'}:{}); else if(M){ M.name = role('Team Lead') ? 'Trainer' : 'Team Lead'; M.p = [1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]; } else { if(path() === 'login' && !A.email) A.email = 'janet@example.com'; A.pw = A.pw2 = 'Welcome2026!'; } }
+};
+function clean(){ M = null; A = {}; D = null; back = null; untoast(); Object.assign(ui,{menu:null,page:1,key:'',next:null,off:'',tip:null}); }
+const john = s => { const m = {f:'John',l:'Doe',e:'john@example.net',role:PM,s,exp:days(s==='Expired'?-1:7)}; st.members.splice(6,0,m); st.invite = m.e; return m; };
+const lead = () => st.roles.push({n:'Team Lead',p:[1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]});
+const gone = () => { const m = by('jessica@example.com'); st.gone = {...m}; st.members.splice(st.members.indexOf(m),1); };
+function start(id){
+  const n = st.notes; st = fresh(); st.notes = n; clean(); protoOpen = false; let to = 'members', then = null; const jes = 'jessica@example.com';
+  const inv = (first,last,email) => () => { M = {t:'invite',first,last,email,role:PM,seen:true}; };
+  switch(id){
+    case 'pm': st.me = 'joseph@example.com'; break; case 'pm-details': st.me = 'joseph@example.com'; to = 'details'; break;
+    case 'qa-menu': st.me = 'jenny@example.com'; to = 'page/Dashboard'; break; case 'qa-link': st.me = 'jenny@example.com'; break;
+    case 'invite': then = () => act.invite(); break;
+    case 'invite-invalid': then = inv('John','Doe','john@example'); break; case 'invite-member': then = inv('Joseph','Smith','joseph@example.com'); break;
+    case 'invite-pending': john('Invited'); then = inv('John','Doe','john@example.net'); break;
+    case 'pending': john('Invited'); then = () => { ui.menu = 'm:john@example.net'; }; break; case 'expired': then = () => { ui.menu = 'm:anna@example.org'; }; break;
+    case 'join-new': john('Invited'); to = 'email/invite'; break; case 'join-account': john('Invited'); st.acct = true; to = 'email/invite'; break;
+    case 'link-expired': john('Expired'); to = 'invite'; break; case 'link-revoked': st.invite = 'john@example.net'; to = 'invite'; break;
+    case 'link-other': john('Invited'); st.me = 'joseph@example.com'; st.link = 'other'; to = 'invite'; break; case 'link-used': john('Active'); to = 'invite'; break;
+    case 'change-role': then = () => { ui.menu = 'm:'+jes; }; break;
+    case 'change-less': then = () => { M = {t:'change',e:jes,role:'QA'}; }; break; case 'change-owner': then = () => { M = {t:'change',e:jes,role:PO}; }; break;
+    case 'code-wrong': then = () => { M = {t:'code',for:'owner',e:jes,code:'000000',err:true}; }; break;
+    case 'remove': then = () => { M = {t:'remove',e:jes,why:''}; }; break;
+    case 'removed-other': gone(); to = 'email/removed'; break; case 'removed-none': gone(); st.other = false; to = 'email/removed'; break;
+    case 'roles': to = 'roles'; break; case 'create-role': to = 'roles'; then = () => act.create(); break;
+    case 'role-used': to = 'roles'; then = () => { M = {t:'create',name:'qa',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0],old:null}; }; break;
+    case 'edit-role': to = 'roles'; then = () => act.edit('QA'); break; case 'delete-used': to = 'roles'; then = () => act.del('QA'); break;
+    case 'delete-role': lead(); to = 'roles'; then = () => act.del('Team Lead'); break;
+  }
+  history.pushState(null, '', location.pathname + '#/' + encodeURI(to)); scrollTo(0,0);
+  if(then) then(); render(); const pop = document.querySelector('.act .pop'); if(pop) pop.scrollIntoView({block:'center'}); if(id === 'delete-role') $('rt').scrollLeft = 9999;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const pill = e.target.closest('[data-pill]'); if(pill){ protoOpen = !protoOpen; return tools(); }
+  if(protoOpen && !e.target.closest('.proto')){ protoOpen = false; tools(); }
+  const b = e.target.closest('[data-a]');
+  if(!b){ if(ui.menu && !e.target.closest('[data-pop]')){ ui.menu = null; render(); } return; }
+  if(b.type !== 'radio') e.preventDefault();
+  if(b.disabled || !act[b.dataset.a]) return;
+  if(!/^(menu|rmenu|pickrole|notes|off)$/.test(b.dataset.a) && !b.closest('.pop')) ui.menu = null;
+  if(!/^(off|savedet|np|notes)$/.test(b.dataset.a)) ui.tip = null;
+  act[b.dataset.a](b.dataset.v, b); render();
+});
+document.addEventListener('submit', e => { e.preventDefault(); });
+document.addEventListener('input', e => {
+  const k = e.target.dataset.i; if(!k) return; const [o, f] = k.split('.'), t = {M, A, D}[o]; let v = e.target.value;
+  if(f === 'code'){ v = v.replace(/\D/g,'').slice(0,6); e.target.value = v; t.err = false; } if(o === 'M' && f === 'email') M.seen = false;
+  t[f] = v; render();
+});
+/* Checks a field when the person leaves it. Waits for the click to finish, so buttons don't move under the pointer. */
+let down = false;
+document.addEventListener('pointerdown', () => { down = true; }, true);
+document.addEventListener('pointerup', () => { setTimeout(() => { down = false; }, 0); }, true);
+const later = f => { if(down) setTimeout(() => later(f), 30); else f(); };
+document.addEventListener('focusout', e => { const k = e.target.dataset.i; if(k === 'M.email') later(() => { if(M && M.t === 'invite' && !M.seen){ M.seen = true; render(); } }); if(k === 'A.pw') later(() => { if(A.f){ A.f = ''; render(); } }); });
+document.addEventListener('focusin', e => { if(e.target.dataset.i === 'A.pw' && path() === 'invite/create' && A.f !== 'pw'){ A.f = 'pw'; setTimeout(render,0); } });
+document.addEventListener('change', e => { if(e.target.dataset.s === 'me' && e.target.value){ st.me = e.target.value; st.project = 1; protoOpen = false; clean(); const p = perms(); go(p && !p[MEM] ? 'page/'+first(p) : 'members'); render(); } });
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ if(protoOpen){ protoOpen = false; return tools(); } if(ui.menu){ ui.menu = null; return render(); } if(M){ act.close(); render(); } return; }
+  if(e.key === 'Enter' && e.target.matches('.dlg input:not([type=radio])')){ e.preventDefault(); const b = document.querySelector('.dlg footer .btn:last-child'); if(M && M.t === 'invite') M.seen = true; if(!b.disabled) b.click(); else render(); return; }
+  if(/^Arrow(Up|Down)$/.test(e.key) && ui.menu){ const l = [...document.querySelectorAll('.pop button')]; if(!l.length) return; e.preventDefault(); const i = l.indexOf(document.activeElement); l[(i + (e.key==='ArrowDown'?1:-1) + l.length) % l.length].focus(); return; }
+  if(e.key === 'Tab' && M && !document.activeElement.closest('#strip,#hint,#notesbox')){ const f = [...document.querySelectorAll('.dlg button:not(:disabled),.dlg input:not(:disabled),.dlg textarea')], a = f[0], z = f[f.length-1]; if(!document.activeElement.closest('.dlg')){ e.preventDefault(); a.focus(); } else if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
+});
+addEventListener('scroll', e => { if(ui.menu && ui.menu.startsWith('r:')){ ui.menu = null; render(); } }, true);
+addEventListener('popstate', () => { M = null; });
+
+const want = new URLSearchParams(location.search).get('flow');
+if(want){ history.replaceState(null, '', location.pathname); start(want); } else render();

@@ -1,0 +1,476 @@
+/* Screen names, Figma links and design notes, copied from the Figma annotations. */
+const NOTES = {
+ "1": [
+  "Project Members – Project Owner",
+  "17764-2534",
+  [
+   "Only the Project Owner sees this button.",
+   "Only the Project Owner sees this button.",
+   "The padlock means the Project Owner can’t be removed or changed from this list, so that row has no options menu.",
+   "Only the Project Owner sees the options menu on each row."
+  ]
+ ],
+ "1b": [
+  "Project Members – Project Manager",
+  "17764-5096",
+  [
+   "Roles with View Only access to Project Members see this screen, for example Project Manager. Hide Invite New, Manage Roles and the options menu, don’t disable them.",
+   "Roles with No Access to Project Members, for example QA, can’t open this page, even with a direct link. See 1c and 1d.",
+   "The system must also block these actions, not only hide the buttons."
+  ]
+ ],
+ "1c": [
+  "No access – side menu (QA)",
+  "17787-37251",
+  [
+   "Hide every page the role has No Access to. QA is the example here; WFM and Client Observer follow the same rule with their own pages.",
+   "If a role can open Project Settings but not Project Members, show Project Settings without the Project Members tab.",
+   "Assumption: after signing in, open the first page in the side menu that the role can open."
+  ]
+ ],
+ "1d": [
+  "No access – direct link (QA)",
+  "17787-37487",
+  [
+   "Show this for any page the role has No Access to. Also show it when anyone except the Project Owner opens a Manage Roles link.",
+   "The system must block the page and its data, not only hide the link.",
+   "Assumption: don’t say which page it is or who the Project Owner is.",
+   "Assumption: the button opens the first page the role can open, and its label uses that page’s name."
+  ]
+ ],
+ "1e": [
+  "Project Details – Project Manager",
+  "17790-41090",
+  [
+   "A label, not a switch. Only the Project Owner can change the project status.",
+   "Shown to every role with View Only for Project Settings. Delete Project and Save Changes are hidden.",
+   "The system must also reject edits and deletions sent by these roles, not only hide the buttons.",
+   "Assumption: Upload project image is hidden, and all fields are read only."
+  ]
+ ],
+ "2": [
+  "Invite New – just opened",
+  "17764-2997",
+  [
+   "Opens from Invite New on Project Members.",
+   "Send invite stays disabled until every field is filled in correctly."
+  ]
+ ],
+ "3": [
+  "Invite New – choose a role",
+  "17764-3520",
+  [
+   "List Project Manager, Client Observer and any custom roles. Never list Project Owner here."
+  ]
+ ],
+ "4": [
+  "Invite New – ready to send",
+  "17764-4070",
+  [
+   "The summary changes with the selected role and uses that role’s saved permissions.",
+   "Assumption: a Project Manager gets View Only for Platform Experience, Contacts and Project Invoices. All other roles start at No Access for these 3 pages."
+  ]
+ ],
+ "5": [
+  "Invitation sent",
+  "17764-4605",
+  [
+   "An invited person has no access until they accept the invitation.",
+   "Assumption: an invitation expires 7 days after it’s sent. The status then changes from Invited to Expired."
+  ]
+ ],
+ "4a": [
+  "Invite New – invalid email",
+  "17764-8665",
+  [
+   "Check the email format when the person leaves the field."
+  ]
+ ],
+ "4b": [
+  "Invite New – already a member",
+  "17764-9200",
+  [
+   "Check for an existing member when the person leaves the field. The email isn’t case-sensitive."
+  ]
+ ],
+ "4c": [
+  "Invite New – already invited",
+  "17764-9735",
+  [
+   "One pending invitation per email in each project."
+  ]
+ ],
+ "6": [
+  "Pending invitation – options open",
+  "17764-5530",
+  []
+ ],
+ "6a": [
+  "Invitation resent",
+  "17764-6141",
+  [
+   "Sending a new link makes the old link stop working. The 7 days start again."
+  ]
+ ],
+ "7": [
+  "Expired invitation – options open",
+  "17764-7105",
+  [
+   "Remove from list deletes the expired invitation. The person had no access, so no confirmation is needed."
+  ]
+ ],
+ "7a": [
+  "New invitation sent",
+  "17764-7633",
+  [
+   "The status changes from Expired to Invited."
+  ]
+ ],
+ "6b": [
+  "Invitation revoked",
+  "17764-6623",
+  [
+   "The link stops working immediately and the person leaves the list."
+  ]
+ ],
+ "5a": [
+  "Email – invitation",
+  "17793-33300",
+  [
+   "Sent after the Project Owner selects Send invite, Resend invitation or Send new invitation.",
+   "Assumption: the link works once and expires after 7 days. A new email makes the older links stop working."
+  ]
+ ],
+ "5b": [
+  "Invitation – details",
+  "17793-33380",
+  [
+   "Assumption: the person can’t change the role. If the Project Owner changes it before the invitation is accepted, show the new role.",
+   "Assumption: if john@example.net has no account, open Create Account. If it has one, open Client Login.",
+   "Assumption: opening the link doesn’t give access. The person joins only after they enter the email code."
+  ]
+ ],
+ "5c": [
+  "Create account",
+  "17793-33487",
+  [
+   "Assumption: filled in from the invitation. The person can change it.",
+   "Assumption: can’t be changed. The invitation only works for this email.",
+   "Use the same password rules and errors as the current Create Account page."
+  ]
+ ],
+ "5d": [
+  "Email code",
+  "17793-33545",
+  [
+   "Same page and errors as the current login. A wrong or expired code doesn’t accept the invitation.",
+   "A correct code accepts the invitation, adds the person to the project and changes their status from Invited to Active."
+  ]
+ ],
+ "5e": [
+  "Joined the project",
+  "17793-33783",
+  [
+   "Shows only the pages this role can open.",
+   "Shown once, the first time the person opens the project.",
+   "Assumption: the Project Owner doesn’t get an email. They see the status change to Active in Project Members."
+  ]
+ ],
+ "5f": [
+  "Client Login – existing account",
+  "17793-33610",
+  [
+   "Assumption: can’t be changed. The invitation only works for this email.",
+   "Assumption: if the person is already signed in with this email, skip this page and the email code."
+  ]
+ ],
+ "5g": [
+  "Invitation expired",
+  "17793-33641",
+  [
+   "Assumption: shown when the link is more than 7 days old. Don’t show the project, role or Project Owner’s name."
+  ]
+ ],
+ "5h": [
+  "Invitation revoked",
+  "17793-33676",
+  [
+   "Assumption: shown when the invitation was revoked, or replaced by a newer email. Don’t say which."
+  ]
+ ],
+ "5i": [
+  "Signed in with a different email",
+  "17793-33714",
+  [
+   "Assumption: don’t show the invited email. The link may have been forwarded to someone else.",
+   "Signs the person out and opens the invitation again."
+  ]
+ ],
+ "5j": [
+  "Invitation already accepted",
+  "17793-33752",
+  [
+   "Shown when the link is used again after the invitation was accepted.",
+   "Assumption: if the person is already signed in with the invited email, skip this page and open the project."
+  ]
+ ],
+ "8": [
+  "Active member – options open",
+  "17764-8137",
+  [
+   "Only the Project Owner sees this menu, on every row except their own."
+  ]
+ ],
+ "9": [
+  "Change role – just opened",
+  "17769-9400",
+  [
+   "Name, email and current role are read only.",
+   "Change role stays disabled until a new role is selected."
+  ]
+ ],
+ "10": [
+  "Change role – choose a role",
+  "17769-9936",
+  [
+   "Don’t list the person’s current role.",
+   "Assumption: the Project Owner can give the Project Owner role to someone else from here."
+  ]
+ ],
+ "11": [
+  "Change role – access increases",
+  "17769-10498",
+  [
+   "Compare the new role with the current role and show if access will increase or decrease.",
+   "The system must check that the signed-in person is the Project Owner before changing the role."
+  ]
+ ],
+ "12": [
+  "Role changed",
+  "17769-11054",
+  [
+   "The new role works straight away, even if the person is signed in. Record who changed it, when, and both roles."
+  ]
+ ],
+ "11a": [
+  "Change role – access decreases",
+  "17769-11569",
+  [
+   "Show this message when the new role has fewer permissions. QA permissions are only an example.",
+   "If a role change adds and removes permissions, use the title “Access will change”."
+  ]
+ ],
+ "13": [
+  "Change role – Project Owner",
+  "17769-12125",
+  [
+   "Assumption: the current Project Owner becomes a Project Manager.",
+   "A project always has one Project Owner. Continue sends the email code; nothing changes yet."
+  ]
+ ],
+ "14": [
+  "Email code – just opened",
+  "17769-12681",
+  [
+   "Send the code to the signed-in Project Owner’s email.",
+   "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one."
+  ]
+ ],
+ "15": [
+  "Email code – code entered",
+  "17769-13201",
+  []
+ ],
+ "16": [
+  "Project Owner changed",
+  "17769-13721",
+  [
+   "The previous Project Owner loses Invite New, Manage Roles and the options menu straight away.",
+   "Change both roles together, only after the code is correct. Record the change."
+  ]
+ ],
+ "17": [
+  "Remove from project – just opened",
+  "17769-15368",
+  [
+   "Remove stays disabled until a reason is added."
+  ]
+ ],
+ "18": [
+  "Remove from project – reason added",
+  "17769-15907",
+  [
+   "Save the reason with the record of the removal. Assumption: only the Project Owner and AO admins can see it."
+  ]
+ ],
+ "19": [
+  "Member removed",
+  "17769-16446",
+  [
+   "Access ends immediately, even if the person is signed in. Their account and other projects don’t change.",
+   "Assumption: the removed person gets an email. It doesn’t include the reason."
+  ]
+ ],
+ "15a": [
+  "Email code – wrong code",
+  "17769-14848",
+  [
+   "Keep the pop-up open and change nothing.",
+   "Assumption: after 5 wrong codes, stop accepting that code and ask for a new one."
+  ]
+ ],
+ "19a": [
+  "Email – removed from project",
+  "17790-42162",
+  [
+   "Assumption: the email doesn’t include the reason or who removed them."
+  ]
+ ],
+ "19b": [
+  "Removed – has other projects",
+  "17790-42229",
+  [
+   "The removed project is no longer in this list. The side menu comes back after the person selects a project.",
+   "Shown on the next click, page load or link to the removed project. Unsaved changes are not saved.",
+   "The system must block the project’s pages and data right away, not wait for the next sign-in.",
+   "Assumption: opens the first project in the person’s project list, and the label uses its name."
+  ]
+ ],
+ "19c": [
+  "Removed – no other projects",
+  "17790-42467",
+  [
+   "The person can still sign in, open their account and sign out.",
+   "Also shown the next time this person signs in.",
+   "Assumption: their account stays active, so the Project Owner can invite them again.",
+   "Signs the person out and opens Client Login."
+  ]
+ ],
+ "20": [
+  "Manage Roles",
+  "17778-19664",
+  [
+   "Only the Project Owner can open this page.",
+   "Opens from Manage Roles on Project Members. The back arrow returns there.",
+   "Keep the Page column in place when the table scrolls sideways.",
+   "The padlock means the Project Owner role can’t be edited or deleted.",
+   "Assumption: use the same pages and order as the side menu."
+  ]
+ ],
+ "21": [
+  "Create New Role – just opened",
+  "17778-20274",
+  [
+   "This pop-up also opens from Create New Role in Invite New and Change role.",
+   "Every page starts with No Access.",
+   "Create role stays disabled until there is a name and at least one page with access."
+  ]
+ ],
+ "22": [
+  "Create New Role – ready to create",
+  "17778-21109",
+  [
+   "Only the Project Owner can have Edit Access to Project Members.",
+   "Assumption: creating a role doesn’t need an email code, because no one has the role yet."
+  ]
+ ],
+ "23": [
+  "Role created",
+  "17778-21944",
+  [
+   "Add the new role as the last column and scroll the table to it.",
+   "Record who created the role and when."
+  ]
+ ],
+ "22a": [
+  "Create New Role – name in use",
+  "17778-22544",
+  [
+   "Ignore capital letters and extra spaces when checking the name."
+  ]
+ ],
+ "24": [
+  "QA role – options open",
+  "17778-23379",
+  [
+   "Only the Project Owner sees this menu. Show it on every role column except Project Owner."
+  ]
+ ],
+ "25": [
+  "Edit role – just opened",
+  "17778-24025",
+  [
+   "Continue stays disabled until something changes."
+  ]
+ ],
+ "26": [
+  "Edit role – permissions changed",
+  "17778-24860",
+  []
+ ],
+ "27": [
+  "Confirm role changes",
+  "17778-25695",
+  [
+   "List only the permissions that changed.",
+   "Back returns to Edit role and keeps the changes."
+  ]
+ ],
+ "28": [
+  "Email code – just opened",
+  "17778-26344",
+  [
+   "Send the code when this pop-up opens.",
+   "Assumption: the code works for 10 minutes. Resending stops the old code."
+  ]
+ ],
+ "29": [
+  "Email code – code entered",
+  "17778-26980",
+  [
+   "The system must check that the signed-in person is the Project Owner before changing the role."
+  ]
+ ],
+ "30": [
+  "Role updated",
+  "17778-27616",
+  [
+   "The new permissions work straight away, even if people are signed in. Record who changed the role, when, and what changed."
+  ]
+ ],
+ "24a": [
+  "Delete role – role in use",
+  "17778-28248",
+  [
+   "Assumption: pending invitations with this role also stop it from being deleted.",
+   "Go to Members opens Project Members."
+  ]
+ ],
+ "31": [
+  "Team Lead role – options open",
+  "17778-28874",
+  []
+ ],
+ "32": [
+  "Delete role – confirm",
+  "17778-29491",
+  [
+   "The system must check again that no one has this role before deleting it."
+  ]
+ ],
+ "33": [
+  "Role deleted",
+  "17778-30089",
+  [
+   "Record who deleted the role and when."
+  ]
+ ],
+ "29a": [
+  "Email code – wrong code",
+  "17778-30718",
+  [
+   "Keep the pop-up open and change nothing.",
+   "Assumption: after 5 wrong codes, stop accepting that code and ask for a new one."
+  ]
+ ]
+};
