@@ -69,7 +69,7 @@ td{padding:0 24px;height:72px;border-top:1px solid var(--g150)}
 .dlg{background:#fff;border-radius:20px;width:620px;max-width:100%;margin:auto;padding:24px;box-shadow:0 20px 24px -4px rgba(16,24,40,.1),0 8px 8px -4px rgba(16,24,40,.04)}.dlg.n{width:400px}
 .dlg header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.dlg h2{margin:0;font-size:20px;line-height:26px;font-weight:500}.dlg header button{border:0;background:none;padding:0;display:flex;border-radius:50%}
 .dlg .bd{display:grid;gap:16px}.dlg .bd>p{margin:0;color:var(--g700)}.dlg footer{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.dlg footer .btn{padding:11px 17px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rolerow{display:flex;gap:16px;align-items:flex-end}.rolerow .sel{width:320px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .sum{border:1px solid var(--g200);border-radius:12px;overflow:hidden}.sum .cap{background:var(--g50);padding:8px 16px;font-size:12px;line-height:16px;font-weight:600;color:var(--g500);text-transform:uppercase}
 .sum>div+div{border-top:1px solid var(--g200)}.sum .kv{padding:12px 16px}.kv small{display:block;font-size:14px;line-height:20px;color:var(--g500);margin-bottom:4px}.kv b{font-weight:500}
 .al{display:flex;gap:12px;border:1px solid #fec84b;background:#fffcf5;border-radius:8px;padding:15px 16px;font-size:14px;line-height:20px;color:#b54708}.al svg{flex:none}.al b{display:block;font-weight:600;color:#93370d;margin-bottom:4px}
@@ -119,4 +119,19 @@ h1 .btn{font-size:16px;line-height:21px}
 #notes{background:#fff;color:#344054;border-left:1px solid #e4e7ec;box-shadow:-8px 0 24px rgba(16,24,40,.08)}
 #notes h2{color:#101828}#notes small,#notes a{color:#5028cd}#notes li{background:#f9fafb;border:1px solid #e4e7ec}#notes li em{color:#b54708}#notes .x{color:#667085}#notes .x:hover{color:#101828}
 #notes li b{display:block;font-weight:600;color:#101828}
-.noted .tabs~table th:not(:first-child),.noted .tabs~table td:not(:first-child){padding-left:12px;padding-right:12px}.noted .tabs~table td:first-child{padding-right:12px}
+
+/* Members table: sort, search, padlock tooltip */
+.srt{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;font-weight:500;font-size:14px;line-height:20px;border-radius:4px}.srt svg{width:10px;height:14px}.srt path{fill:#d0d5dd}.srt.asc .u,.srt.desc .d{fill:#101828}.srt:hover path{fill:#98a2b3}.srt.asc:hover .u,.srt.desc:hover .d{fill:#101828}
+.srch{padding:0 24px 20px;position:relative;width:368px;max-width:100%}.srch label>svg{position:absolute;left:38px;top:10px}.srch .in{padding:9px 40px 9px 42px}.srch>button{position:absolute;right:32px;top:6px;border:0;background:none;padding:4px;display:flex;border-radius:4px}
+.none{border-top:1px solid var(--g150);padding:56px 24px;text-align:center;font-size:14px;line-height:20px;color:var(--g500)}.none b{display:block;font-size:16px;line-height:24px;font-weight:500;color:var(--g900);margin-bottom:4px}
+.nm{white-space:nowrap}.box{container-type:inline-size}
+@container (max-width:900px){.tabs~table th,.tabs~table td{padding-left:12px;padding-right:12px}.tabs~table th:first-child,.tabs~table td:first-child{padding-left:24px}}
+@container (max-width:760px){.tabs~table th,.tabs~table td{padding-left:8px;padding-right:8px}.tabs~table .act{width:48px}}
+.lock{position:relative;display:inline-flex;border-radius:4px;cursor:default}
+.lock .tt,.rt th .lock .tt{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:260px;background:var(--g900);color:#fff;border-radius:8px;padding:8px 12px;font-size:12px;line-height:18px;font-weight:500;text-align:center;white-space:normal;box-shadow:0 12px 16px -4px rgba(16,24,40,.2);z-index:30;visibility:hidden;opacity:0;transition:opacity .12s;pointer-events:none;overflow:visible}
+.lock .tt::after{content:"";position:absolute;left:50%;top:100%;border:6px solid transparent;border-top-color:var(--g900);transform:translateX(-50%)}
+.lock:hover .tt,.lock:focus-visible .tt,.rt th .lock:hover .tt,.rt th .lock:focus-visible .tt{visibility:visible;opacity:1}
+.rt th .lock .tt{bottom:auto;top:calc(100% + 10px)}.rt th .lock .tt::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--g900)}.rt th .lock{overflow:visible;max-width:none}.rt th:has(.lock:hover),.rt th:has(.lock:focus-visible){position:relative;z-index:4}
+/* Create New Role sits inside the role list */
+.sel .pop .add{color:var(--pri-d);font-weight:500;border-bottom:1px solid var(--g200)}.sel .pop .add:hover,.sel .pop .add:focus-visible{background:var(--pri-50)}.sel .pop{max-height:308px}
+.perm.bad{border-color:#fda29b}

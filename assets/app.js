@@ -22,14 +22,15 @@ function walk(a, b){
   x.slice(y.length).forEach(n => n.remove());
 }
 const P = {
-  down:'<path d="m5 7.5 5 5 5-5"/>', left:'<path d="m12.5 15-5-5 5-5"/>', right:'<path d="m7.5 15 5-5-5-5"/>', plus:'<path d="M10 4.2v11.6M4.2 10h11.6"/>',
+  down:'<path d="m5 7.5 5 5 5-5"/>', left:'<path d="m12.5 15-5-5 5-5"/>', right:'<path d="m7.5 15 5-5-5-5"/>', close:'<path d="m5 5 10 10M15 5 5 15"/>', plus:'<path d="M10 4.2v11.6M4.2 10h11.6"/>',
   dots:'<path d="M10 10.8a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6ZM10 5a.8.8 0 1 0 0-1.7A.8.8 0 0 0 10 5ZM10 16.7a.8.8 0 1 0 0-1.7.8.8 0 0 0 0 1.7Z"/>',
   check:'<path d="m5.5 10.5 3 3 6-6.5"/><circle cx="10" cy="10" r="8.3"/>', info:'<path d="M10 13.3V10m0-3.3h.01"/><circle cx="10" cy="10" r="8.3"/>',
   err:'<path d="M10 6.7V10m0 3.3h.01"/><circle cx="10" cy="10" r="8.3"/>', warn:'<path d="M10 6.7V10m0 3.3h.01M8.6 2.4 1.5 14.2a1.7 1.7 0 0 0 1.4 2.5h14.1a1.7 1.7 0 0 0 1.5-2.5L11.4 2.4a1.7 1.7 0 0 0-2.8 0Z"/>',
-  back:'<path d="M17 10H3m6-6-6 6 6 6"/>', eye:'<path d="M1 10s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6Z"/><circle cx="10" cy="10" r="2.6"/>', up:'<path d="M13.3 13.3 10 10l-3.3 3.3M10 10v7.5m7-2.2a4.2 4.2 0 0 0-2-7.8h-1A6.7 6.7 0 1 0 2.500 13.600"/>'
+  search:'<path d="m17.5 17.5-3.600-3.600"/><circle cx="9.200" cy="9.200" r="6.700"/>', back:'<path d="M17 10H3m6-6-6 6 6 6"/>', eye:'<path d="M1 10s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6Z"/><circle cx="10" cy="10" r="2.6"/>', up:'<path d="M13.3 13.3 10 10l-3.3 3.3M10 10v7.5m7-2.2a4.2 4.2 0 0 0-2-7.8h-1A6.7 6.7 0 1 0 2.500 13.600"/>'
 };
 const ic = (n, c='currentColor', s=20, w=1.7) => `<svg width="${s}" height="${s}" viewBox="0 0 20 20" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
-const LOCK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Can’t be changed"><path d="M17 10V8A5 5 0 0 0 7 8v2m5 4.500v2M8.800 21h6.400c1.680 0 2.520 0 3.160-.330a3 3 0 0 0 1.310-1.310C20 18.720 20 17.880 20 16.200v-1.400c0-1.690 0-2.530-.330-3.170a3 3 0 0 0-1.310-1.310C17.720 10 16.880 10 15.200 10H8.800c-1.690 0-2.530 0-3.170.320a3 3 0 0 0-1.310 1.310C4 12.270 4 13.110 4 14.800v1.400c0 1.680 0 2.520.320 3.160a3 3 0 0 0 1.310 1.310C6.270 21 7.110 21 8.800 21Z"/></svg>';
+const LOCK_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10V8A5 5 0 0 0 7 8v2m5 4.500v2M8.800 21h6.400c1.680 0 2.520 0 3.160-.330a3 3 0 0 0 1.310-1.310C20 18.720 20 17.880 20 16.200v-1.400c0-1.690 0-2.530-.330-3.170a3 3 0 0 0-1.310-1.310C17.720 10 16.880 10 15.200 10H8.800c-1.690 0-2.530 0-3.170.320a3 3 0 0 0-1.310 1.310C4 12.270 4 13.110 4 14.800v1.400c0 1.680 0 2.520.320 3.160a3 3 0 0 0 1.310 1.310C6.270 21 7.110 21 8.800 21Z"/></svg>';
+const LOCK = t => `<span class="lock" tabindex="0" role="img" aria-label="${t}">${LOCK_SVG}<span class="tt" role="tooltip">${t}</span></span>`;
 const XC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#98a2b3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 9-6 6m0-6 6 6"/><circle cx="12" cy="12" r="10"/></svg>';
 const M16 = {
   edit:'<path d="M11.330 2a1.890 1.890 0 0 1 2.670 2.660l-9 9-3.670 1 1-3.670 9-9Z"/>',
@@ -55,7 +56,7 @@ function fresh(){
 }
 let st; try{ st = JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!st || !st.members) st = fresh();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
-let ui = {menu:null, page:1, per:10, key:'', next:null, off:''};   // open menu, paging, note key, next step
+let ui = {sort:'asc', q:'', menu:null, page:1, per:10, key:'', next:null, off:''};   // open menu, paging, note key, next step
 let M = null, A = {}, D = null, toastT = null, protoOpen = false, back = null;
 
 const by = e => st.members.find(m => m.e.toLowerCase() === String(e).trim().toLowerCase());
@@ -80,7 +81,7 @@ const path = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'me
 function go(p){ ui.menu = null; ui.key = ''; if(path() === p) render(); else location.hash = '/' + encodeURI(p); }
 addEventListener('hashchange', () => { ui.menu = null; M = null; A = {}; D = null; scrollTo(0,0); render(); });
 
-const sel = (id, val, ph, opts, act, cls='') => `<div class="sel ${cls}" data-pop><button type="button" class="${val?'':'ph'}" data-a="menu" data-v="${id}" aria-haspopup="listbox" aria-expanded="${ui.menu===id}" ${cls==='sm'?'aria-label="Rows per page"':`aria-label="${esc(ph)}: ${esc(val||'none')}"`}>${esc(val||ph)}${ic('down')}</button>${ui.menu===id?`<div class="pop ${cls==='sm'?'':'w'}" role="listbox">${opts.map(o=>`<button type="button" role="option" aria-selected="${o===val}" data-a="${act}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div>`;
+const sel = (id, val, ph, opts, act, cls='', top='') => `<div class="sel ${cls}" data-pop><button type="button" class="${val?'':'ph'}" data-a="menu" data-v="${id}" aria-haspopup="listbox" aria-expanded="${ui.menu===id}" ${cls==='sm'?'aria-label="Rows per page"':`aria-label="${esc(ph)}: ${esc(val||'none')}"`}>${esc(val||ph)}${ic('down')}</button>${ui.menu===id?`<div class="pop ${cls==='sm'?'':'w'}" role="listbox">${top}${opts.map(o=>`<button type="button" role="option" aria-selected="${o===val}" data-a="${act}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div>`;
 
 function shell(cur, inner, p){
   const me = person(), proj = p ? 'Project Name '+st.project : '', list = [];
@@ -94,13 +95,17 @@ const empty = (t, d, b, a, v='') => `<div class="empty"><img src="assets/empty.p
 const tabs = (cur, p) => `<h1>Project Settings</h1><div class="box"><div class="tabs" role="tablist">${p[SET]?`<button role="tab" aria-selected="${cur===0}" class="${cur===0?'on':''}" data-a="go" data-v="details">Project Details</button>`:''}${p[MEM]?`<button role="tab" aria-selected="${cur===1}" class="${cur===1?'on':''}" data-a="go" data-v="members">Project Members</button>`:''}</div>`;
 const BD = {Active:'g',Invited:'b',Expired:''};
 
+const byName = (a, b) => full(a).localeCompare(full(b)) * (ui.sort === 'asc' ? 1 : -1);
+/* The rows to show: matches for the search, sorted by name. */
+const shown = () => { const q = ui.q.trim().toLowerCase(); return st.members.filter(m => !q || full(m).toLowerCase().includes(q) || m.e.toLowerCase().includes(q)).sort(byName); };
 function membersPage(p){
-  const own = isOwner(), all = st.members, n = Math.max(1, Math.ceil(all.length/ui.per)); ui.page = Math.min(ui.page, n);
+  const own = isOwner(), all = shown(), n = Math.max(1, Math.ceil(all.length/ui.per)); ui.page = Math.min(ui.page, n);
   const rows = all.slice((ui.page-1)*ui.per, ui.page*ui.per);
   return tabs(1,p) + `<div class="hd"><h2>Project Members</h2>${own?'<button class="btn s" data-a="go" data-v="roles">Manage Roles</button><button class="btn p" data-a="invite">Invite New</button>':''}</div>
   ${own?'':`<div style="padding:0 24px 16px;margin-top:-10px"><div class="note">${ic('info')}Only the Project Owner can invite members and manage roles.</div></div>`}
-  <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th>${own?'<th><span class="vh" aria-label="Options"></span></th>':''}</tr></thead><tbody>${rows.map(m => `<tr data-k="${esc(m.e)}"><td><span class="nm"><span class="av">${esc(ini(m))}</span>${esc(full(m))}</span></td><td>${esc(m.e)}</td><td><span class="rl">${esc(m.role)}${m.role===PO?LOCK:''}</span></td><td><span class="bdg ${BD[m.s]}">${m.s}</span></td>${own?`<td class="act" data-pop>${m.role===PO?'':`<button class="dots" data-a="menu" data-v="m:${esc(m.e)}" aria-label="Options for ${esc(full(m))}" aria-haspopup="menu" aria-expanded="${ui.menu==='m:'+m.e}">${ic('dots')}</button>${ui.menu==='m:'+m.e?memberMenu(m):''}`}</td>`:''}</tr>`).join('')}</tbody></table>
-  <div class="pg"><button class="sq" data-a="page" data-v="${ui.page-1}" ${ui.page<2?'disabled':''} aria-label="Previous page">${ic('left')}</button><span class="no">${Array.from({length:n},(_,i)=>`<button data-a="page" data-v="${i+1}" class="${ui.page===i+1?'on':''}">${i+1}</button>`).join('')}</span><button class="sq" data-a="page" data-v="${ui.page+1}" ${ui.page>=n?'disabled':''} aria-label="Next page">${ic('right')}</button>${sel('per', ui.per+'/page','Rows',['10/page','25/page','50/page'],'per','sm')}</div></div>`;
+  <div class="srch"><label>${ic('search','#667085')}<input class="in" data-i="U.q" value="${esc(ui.q)}" placeholder="Search by name or email" aria-label="Search by name or email" autocomplete="off"></label>${ui.q?`<button data-a="clearq" aria-label="Clear search">${ic('close','#667085')}</button>`:''}</div>
+  ${all.length?`<table><thead><tr><th aria-sort="${ui.sort}ending"><button class="srt ${ui.sort}" data-a="sort" aria-label="Name, sorted ${ui.sort==='asc'?'A to Z':'Z to A'}">Name<svg viewBox="0 0 10 14" aria-hidden="true"><path class="u" d="M5 1 9 6H1z"/><path class="d" d="M5 13 1 8h8z"/></svg></button></th><th>Email</th><th>Role</th><th>Status</th>${own?'<th><span class="vh" aria-label="Options"></span></th>':''}</tr></thead><tbody>${rows.map(m => `<tr data-k="${esc(m.e)}"><td><span class="nm"><span class="av">${esc(ini(m))}</span>${esc(full(m))}</span></td><td>${esc(m.e)}</td><td><span class="rl">${esc(m.role)}${m.role===PO?LOCK(own?'You can’t be removed or change your own role. To hand over this project, make someone else the Project Owner.':'The Project Owner can’t be removed from this project.'):''}</span></td><td><span class="bdg ${BD[m.s]}">${m.s}</span></td>${own?`<td class="act" data-pop>${m.role===PO?'':`<button class="dots" data-a="menu" data-v="m:${esc(m.e)}" aria-label="Options for ${esc(full(m))}" aria-haspopup="menu" aria-expanded="${ui.menu==='m:'+m.e}">${ic('dots')}</button>${ui.menu==='m:'+m.e?memberMenu(m):''}`}</td>`:''}</tr>`).join('')}</tbody></table>
+  <div class="pg"><button class="sq" data-a="page" data-v="${ui.page-1}" ${ui.page<2?'disabled':''} aria-label="Previous page">${ic('left')}</button><span class="no">${Array.from({length:n},(_,i)=>`<button data-a="page" data-v="${i+1}" class="${ui.page===i+1?'on':''}">${i+1}</button>`).join('')}</span><button class="sq" data-a="page" data-v="${ui.page+1}" ${ui.page>=n?'disabled':''} aria-label="Next page">${ic('right')}</button>${sel('per', ui.per+'/page','Rows',['10/page','25/page','50/page'],'per','sm')}</div>`:`<div class="none" role="status"><b>No members found</b>Check the spelling, or search for another name or email.</div>`}</div>`;
 }
 const mi = (a,v,i,t) => `<button role="menuitem" data-a="${a}" data-v="${esc(v)}">${i16(i)}${t}</button>`;
 const memberMenu = m => `<div class="pop" role="menu">${m.s==='Active'?mi('change',m.e,'edit','Change role')+mi('remove',m.e,'trash','Remove from project'):m.s==='Invited'?mi('resend',m.e,'refresh','Resend invitation')+mi('revoke',m.e,'slash','Revoke invitation'):mi('again',m.e,'refresh','Send new invitation')+mi('unlist',m.e,'trash','Remove from list')}</div>`;
@@ -124,7 +129,7 @@ const mem = n => n ? n+' member'+(n>1?'s':'') : 'No members';
 const lvl = (v) => v ? `<span class="bdg ${v===2?'v':''}">${LV[v]}</span>` : 'No Access';
 function rolesPage(){
   return `<h1><button class="back" data-a="go" data-v="members" aria-label="Back to Project Members">${ic('back','#1d1d41',24)}</button>Manage Roles<button class="btn p r" data-a="create">${ic('plus','#fff')}Create New Role</button></h1>
-  <div class="box rt" id="rt"><table><thead><tr><th>Page</th>${st.roles.map(r=>`<th data-k="${esc(r.n)}"><div><span title="${esc(r.n)}">${esc(r.n)}<small>${mem(cnt(r.n))}</small></span>${r.n===PO?LOCK:`<button class="dots" data-a="rmenu" data-v="${esc(r.n)}" aria-label="Options for ${esc(r.n)}" aria-haspopup="menu" aria-expanded="${ui.menu==='r:'+r.n}">${ic('dots')}</button>`}</div></th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${st.roles.map(r=>`<td data-k="${esc(r.n)}">${lvl(r.p[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="box rt" id="rt"><table><thead><tr><th>Page</th>${st.roles.map(r=>`<th data-k="${esc(r.n)}"><div><span title="${esc(r.n)}">${esc(r.n)}<small>${mem(cnt(r.n))}</small></span>${r.n===PO?LOCK('This role can’t be edited or deleted. It always has full access.'):`<button class="dots" data-a="rmenu" data-v="${esc(r.n)}" aria-label="Options for ${esc(r.n)}" aria-haspopup="menu" aria-expanded="${ui.menu==='r:'+r.n}">${ic('dots')}</button>`}</div></th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${st.roles.map(r=>`<td data-k="${esc(r.n)}">${lvl(r.p[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   ${ui.menu&&ui.menu.startsWith('r:')?`<div class="pop rolepop" data-pop role="menu" style="left:${ui.at[0]}px;top:${ui.at[1]}px">${mi('edit',ui.menu.slice(2),'edit','Edit role')}${mi('del',ui.menu.slice(2),'trash','Delete role')}</div>`:''}`;
 }
 
@@ -179,7 +184,7 @@ function summary(n){
 const alertBox = (t, d, red) => `<div class="al ${red?'r':''}" role="status">${red?ic('err','#d92d20'):ic('warn','#dc6803')}<div><b>${esc(t)}</b>${esc(d)}</div></div>`;
 const foot = (a, b, act, off, red, sec='close') => `<footer><button type="button" class="btn" data-a="${sec}">${a}</button><button class="btn ${red?'d':'p'}" data-a="${act}" ${off?'disabled':''}>${b}</button></footer>`;
 const dlg = (t, b, f, n) => `<div class="ov"><form class="dlg ${n?'n':''}" role="dialog" aria-modal="true" aria-label="${esc(t)}" novalidate data-k="${M.t}"><header><h2>${esc(t)}</h2><button type="button" data-a="close" aria-label="Close">${XC}</button></header><div class="bd">${b}</div>${f}</form></div>`;
-const rolePick = (l, k, opts) => `<div class="rolerow"><div><span class="lb">${l}</span>${sel('role', M.role, 'Select a role', opts, 'pickrole')}</div><button type="button" class="btn s" data-a="create">${ic('plus','#5028cd')}Create New Role</button></div>`;
+const rolePick = (l, k, opts) => `<div><span class="lb">${l}</span>${sel('role', M.role, 'Select a role', opts, 'pickrole', '', `<button type="button" role="option" aria-selected="false" class="add" data-a="create">${ic('plus','#5028cd')}Create New Role</button>`)}</div>`;
 const who = m => `<div class="sum">${kv('Member',full(m)+' ('+m.e+')')}${kv('Current role',m.role)}</div>`;
 const nameUsed = () => { const n = (M.name||'').trim().replace(/\s+/g,' ').toLowerCase(); return st.roles.some(r => r.n.toLowerCase() === n && r.n !== M.old); };
 const editDirty = () => { const r = role(M.old); return M.name.trim() !== r.n || JSON.stringify(M.p) !== JSON.stringify(r.p); };
@@ -207,8 +212,8 @@ function modal(){
   }
   if(M.t === 'remove') return dlg('Remove from project?',`<p>You can invite this person again later.</p>${who(m)}${alertBox('Access ends immediately',`${full(m)} will lose access to this project. Their account and other projects won’t change.`,1)}<label class="f"><span>Reason</span><textarea class="in" data-i="M.why" placeholder="Enter a reason">${esc(M.why)}</textarea></label>`, foot('Cancel','Remove','doremove',!M.why.trim(),1));
   if(M.t === 'create' || M.t === 'edit'){
-    const c = M.t === 'create', e = nameUsed();
-    return dlg(c?'Create New Role':'Edit role',`<p>${c?'A new role starts with no access. Choose what it can see or edit.':'Changes apply to everyone with this role.'}</p><label class="f"><span>Role name</span><input class="in ${e?'bad':''}" data-i="M.name" value="${esc(M.name)}" placeholder="Enter a role name" maxlength="40">${e?'<div class="hint bad" role="alert">This role name is already in use. Choose another name.</div>':''}</label><div><div class="perm"><table><thead><tr><th>Page</th>${LV.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${LV.map((l,v)=>`<td><input type="radio" name="p${i}" data-a="lvl" data-v="${i},${v}" aria-label="${x}: ${l}" ${M.p[i]===v?'checked':''} ${i===MEM&&v===2?'disabled':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="hint" style="margin-top:16px">Only the Project Owner can edit Project Members.</div></div>`, foot('Cancel',c?'Create role':'Continue',c?'docreate':'review',!ready[M.t]()));
+    const c = M.t === 'create', e = nameUsed() ? 'This role name is already in use. Choose another name.' : (M.tried || !c) && !M.name.trim() ? 'Enter a role name.' : '', pe = (M.tried || !c) && !M.p.some(Boolean);
+    return dlg(c?'Create New Role':'Edit role',`<p>${c?'A new role starts with no access. Choose what it can see or edit.':'Changes apply to everyone with this role.'}</p><label class="f"><span>Role name</span><input class="in ${e?'bad':''}" data-i="M.name" value="${esc(M.name)}" placeholder="Enter a role name" maxlength="40">${e?`<div class="hint bad" role="alert">${e}</div>`:''}</label><div><div class="perm ${pe?'bad':''}"><table><thead><tr><th>Page</th>${LV.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${LV.map((l,v)=>`<td><input type="radio" name="p${i}" data-a="lvl" data-v="${i},${v}" aria-label="${x}: ${l}" ${M.p[i]===v?'checked':''} ${i===MEM&&v===2?'disabled':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>${pe?'<div class="hint bad" role="alert">Choose View Only or Edit Access for at least one page.</div>':''}<div class="hint" style="margin-top:${pe?6:16}px">Only the Project Owner can edit Project Members.</div></div>`, foot('Cancel',c?'Create role':'Continue',c?'docreate':'review',!c&&!ready.edit()));
   }
   if(M.t === 'confirm'){
     const r = role(M.old), rows = PAGES.map((x,i)=>[x,r.p[i],M.p[i]]).filter(x=>x[1]!==x[2]).map(x=>[x[0],LV[x[1]],LV[x[2]]]); if(M.name.trim()!==r.n) rows.unshift(['Role name',r.n,M.name.trim()]);
@@ -305,10 +310,10 @@ const next = (id,t,b,a) => ui.next = {id,t,b,a};
 function join(m){ m.s = 'Active'; m.exp = undefined; st.me = m.e; st.project = 1; st.link = ''; if(A.name && A.name.trim()){ const w = A.name.trim().split(/\s+/); m.f = w.shift(); m.l = w.join(' '); }
   const f = first(role(m.role).p); go(f ? 'page/'+f : 'members'); toast('You joined Project Name 1', `Your role is ${m.role}.`, '5e'); next('own','Next, see the new status as the Project Owner.','Back to the Project Owner','asowner'); setTimeout(()=>{ ui.key='5e'; render(); },0); }
 function codeTry(o, ok){ if(!/^\d{6}$/.test(o.code||'') || o.code === '000000'){ o.err = true; o.n = (o.n||0)+1; } else ok(); }
-function inviteOut(m, t, d, key){ m.s = 'Invited'; m.exp = days(7); st.invite = m.e; st.link = ''; toast(t, d, key); next('ma',`Next, see what ${m.f} gets.`,'Open the invitation email','asinvited'); }
+function inviteOut(m, t, d, key){ m.s = 'Invited'; m.exp = days(7); st.invite = m.e; st.link = ''; ui.q = ''; ui.page = Math.floor(shown().indexOf(m)/ui.per)+1; toast(t, d, key); next('ma',`Next, see what ${m.f} gets.`,'Open the invitation email','asinvited'); }
 const act = {
   go: v => go(v), nav: v => go(v === 'Project Settings' ? (perms()[MEM] ? 'members' : 'details') : 'page/'+v),
-  menu: v => { ui.menu = ui.menu === v ? null : v; }, page: v => { ui.page = +v; }, per: v => { ui.per = parseInt(v); ui.page = 1; ui.menu = null; },
+  menu: v => { ui.menu = ui.menu === v ? null : v; }, page: v => { ui.page = +v; }, sort: () => { ui.sort = ui.sort === 'asc' ? 'desc' : 'asc'; ui.page = 1; }, clearq: () => { ui.q = ''; ui.page = 1; document.querySelector('.srch input').focus(); }, per: v => { ui.per = parseInt(v); ui.page = 1; ui.menu = null; },
   rmenu: (v, el) => { const r = el.getBoundingClientRect(); ui.at = [Math.max(8, r.right-240), r.bottom+4]; ui.menu = ui.menu === 'r:'+v ? null : 'r:'+v; },
   proj: v => { ui.menu = null; st.project = +v.slice(-1); const p = perms(); go(p ? 'page/'+first(p) : 'members'); },
   signout: () => { st.loginAs = st.me; st.project = 1; A = {}; go('login'); }, login: () => { const m = by(st.invite); st.loginAs = m ? m.e : st.invite; go('login'); },
@@ -332,7 +337,7 @@ const act = {
     if(M.for === 'owner'){ const m = by(M.e); owner().role = PM; m.role = PO; M = null; toast('Project Owner changed',`${full(m)} is now the Project Owner. You are a Project Manager.`,'16'); }
     else { const r = role(M.old), n = M.name.trim(); st.members.forEach(m => { if(m.role === r.n) m.role = n; }); r.n = n; r.p = M.p; M = null; toast('Role updated',`The new permissions for ${n} now apply.`,'30'); } }),
   create: () => { const b = M; if(b) ui.menu = null; else open({}); M = {t:'create',name:'',p:Array(16).fill(0),old:null,from:b}; },
-  docreate: () => { const n = M.name.trim().replace(/\s+/g,' '), b = M.from; st.roles.push({n,p:M.p}); M = b || null; if(b) b.role = n; toast('Role created',`You can now give ${n} to members.`,'23'); if(!b) setTimeout(()=>{ const t = $('rt'); if(t) t.scrollTo({left:t.scrollWidth,behavior:'smooth'}); },60); },
+  docreate: () => { if(!ready.create()){ M.tried = true; const bad = !M.name.trim() || nameUsed(); setTimeout(() => { const t = document.querySelector(bad ? '.dlg [data-i="M.name"]' : '.dlg .perm input:checked'); if(t){ t.focus({preventScroll:true}); (bad ? t : document.querySelector('.dlg .hint.bad')).scrollIntoView({block:'center',behavior:'smooth'}); } }, 0); return; } const n = M.name.trim().replace(/\s+/g,' '), b = M.from; st.roles.push({n,p:M.p}); M = b || null; if(b) b.role = n; toast('Role created',`You can now give ${n} to members.`,'23'); if(!b) setTimeout(()=>{ const t = $('rt'); if(t) t.scrollTo({left:t.scrollWidth,behavior:'smooth'}); },60); },
   edit: v => open({t:'edit',old:v,name:v,p:role(v).p.slice()}), del: v => open({t:'del',old:v}),
   lvl: v => { const [i,l] = v.split(',').map(Number); M.p[i] = l; }, review: () => { if(ready.edit()) M.t = 'confirm'; }, backedit: () => { M.t = 'edit'; }, verify: () => { M.t = 'code'; M.for = 'role'; M.code = ''; M.err = false; },
   dodelete: () => { const n = M.old; st.roles = st.roles.filter(r => r.n !== n); M = null; toast('Role deleted',`${n} is no longer available.`,'33'); }, tomembers: () => { M = null; go('members'); },
@@ -345,7 +350,7 @@ const act = {
   fillcode: () => { (M || A).code = '481920'; (M || A).err = false; },
   fill: () => { if(M && M.t === 'invite') Object.assign(M,{first:'John',last:'Doe',email:by('john@example.net')?'maria@example.net':'john@example.net',role:PM}, by('john@example.net')?{first:'Maria',last:'Garcia'}:{}); else if(M){ M.name = role('Team Lead') ? 'Trainer' : 'Team Lead'; M.p = [1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]; } else { if(path() === 'login' && !A.email) A.email = 'janet@example.com'; A.pw = A.pw2 = 'Welcome2026!'; } }
 };
-function clean(){ M = null; A = {}; D = null; back = null; untoast(); Object.assign(ui,{menu:null,page:1,key:'',next:null,off:'',tip:null}); }
+function clean(){ M = null; A = {}; D = null; back = null; untoast(); Object.assign(ui,{sort:'asc',q:'',menu:null,page:1,key:'',next:null,off:'',tip:null}); }
 const john = s => { const m = {f:'John',l:'Doe',e:'john@example.net',role:PM,s,exp:days(s==='Expired'?-1:7)}; st.members.splice(6,0,m); st.invite = m.e; return m; };
 const lead = () => st.roles.push({n:'Team Lead',p:[1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]});
 const gone = () => { const m = by('jessica@example.com'); st.gone = {...m}; st.members.splice(st.members.indexOf(m),1); };
@@ -390,9 +395,9 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => { e.preventDefault(); });
 document.addEventListener('input', e => {
-  const k = e.target.dataset.i; if(!k) return; const [o, f] = k.split('.'), t = {M, A, D}[o]; let v = e.target.value;
+  const k = e.target.dataset.i; if(!k) return; const [o, f] = k.split('.'), t = {M, A, D, U:ui}[o]; let v = e.target.value;
   if(f === 'code'){ v = v.replace(/\D/g,'').slice(0,6); e.target.value = v; t.err = false; } if(o === 'M' && f === 'email') M.seen = false;
-  t[f] = v; render();
+  t[f] = v; if(o === 'U'){ ui.page = 1; ui.menu = null; } render();
 });
 /* Checks a field when the person leaves it. Waits for the click to finish, so buttons don't move under the pointer. */
 let down = false;

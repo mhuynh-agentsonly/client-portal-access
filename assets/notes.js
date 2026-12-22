@@ -7,7 +7,11 @@ const NOTES = {
    "Only the Project Owner sees this button.",
    "Only the Project Owner sees this button.",
    "The padlock means the Project Owner can’t be removed or changed from this list, so that row has no options menu.",
-   "Only the Project Owner sees the options menu on each row."
+   "Only the Project Owner sees the options menu on each row.",
+   "Hover or focus the padlock to see why the Project Owner can’t be changed here.",
+   "Search looks at names and emails, and updates as the person types.",
+   "Assumption: sorted by name, A to Z, when the page opens. Selecting Name switches to Z to A.",
+   "After an invitation is sent, open the page of the table that shows the new person."
   ]
  ],
  "1b": [
@@ -16,7 +20,8 @@ const NOTES = {
   [
    "Roles with View Only access to Project Members see this screen, for example Project Manager. Hide Invite New, Manage Roles and the options menu, don’t disable them.",
    "Roles with No Access to Project Members, for example QA, can’t open this page, even with a direct link. See 1c and 1d.",
-   "The system must also block these actions, not only hide the buttons."
+   "The system must also block these actions, not only hide the buttons.",
+   "Everyone who can open this page can search and sort."
   ]
  ],
  "1c": [
@@ -60,7 +65,8 @@ const NOTES = {
   "Invite New – choose a role",
   "17764-3520",
   [
-   "List Project Manager, Client Observer and any custom roles. Never list Project Owner here."
+   "List Project Manager, Client Observer and any custom roles. Never list Project Owner here.",
+   "Create New Role is the first item in the list. After the role is created, it’s selected here."
   ]
  ],
  "4": [
@@ -234,7 +240,8 @@ const NOTES = {
   "17769-9936",
   [
    "Don’t list the person’s current role.",
-   "Assumption: the Project Owner can give the Project Owner role to someone else from here."
+   "Assumption: the Project Owner can give the Project Owner role to someone else from here.",
+   "Create New Role is the first item in the list. After the role is created, it’s selected here."
   ]
  ],
  "11": [
@@ -361,9 +368,9 @@ const NOTES = {
   "Create New Role – just opened",
   "17778-20274",
   [
-   "This pop-up also opens from Create New Role in Invite New and Change role.",
+   "This pop-up also opens from the role list in Invite New and Change role.",
    "Every page starts with No Access.",
-   "Create role stays disabled until there is a name and at least one page with access."
+   "Create role is always enabled. If the name is empty or no page has access, show an error on each and move to the first one."
   ]
  ],
  "22": [
