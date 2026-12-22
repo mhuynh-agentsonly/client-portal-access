@@ -284,12 +284,8 @@ function render(){
 function tools(){
   const h = hint(), k = screenKey(), n = NOTES[k];
   morph($('hint'), h && ui.off !== h.id ? `<div class="pnote" data-k="${h.id}"><button class="x" data-a="off" data-v="${h.id}" aria-label="Hide this tip">✕</button><b>Prototype</b>${esc(h.t)}${h.b?`<br><button data-a="${h.a}">${esc(h.b)}</button>`:''}</div>` : '');
-  const seg = (l, a, opts, v) => `<span class="grp"><span class="sl">${l}</span><span class="segwrap">${opts.map(o=>`<button class="sb ${o[0]===v?'on':''}" data-a="${a}" data-v="${o[0]}" aria-pressed="${o[0]===v}">${o[1]}</button>`).join('')}</span></span>`;
   const ppl = st.members.filter(m=>m.s==='Active').concat(st.gone && !by(st.gone.e) ? [{...st.gone, role:'removed'}] : []), me = ppl.some(m=>m.e===st.me);
   morph($('strip'), `<div class="proto ${protoOpen?'open':''}"><div class="pmenu" role="group" aria-label="Prototype settings"><label class="grp"><span class="sl">Signed in as</span><select data-s="me">${me?'':'<option value="">Someone else</option>'}${ppl.map(m=>`<option value="${esc(m.e)}" ${m.e===st.me?'selected':''}>${esc(full(m))}, ${esc(m.role)}</option>`).join('')}</select></label>
-  ${seg('Open a direct link','link',[['members','Project Members'],['details','Project Details'],['roles','Manage Roles']],'')}
-  ${seg('The invited person','acct',[['0','Is new to Agents Only'],['1','Has an account']],st.acct?'1':'0')}${seg('The removed person','other',[['1','Has other projects'],['0','Has no other projects']],st.other?'1':'0')}
-  ${FLOWS.map(g=>seg('Jump to: '+g[0],'flow',g[1],'')).join('')}
   <div class="pend"><a class="pb" href="index.html">All flows</a><button class="pb" data-a="reset">Start over</button></div></div>
   <div class="pp"><button class="ppill" data-a="notes" aria-pressed="${st.notes}">${st.notes?'Hide notes':'Design notes'}</button><button class="ppill" data-pill aria-expanded="${protoOpen}">Prototype</button></div></div>`);
   morph($('notesbox'), st.notes ? `<aside id="notes" aria-label="Design notes"><button class="x" data-a="notes" aria-label="Hide notes">✕</button>${n?`<small>Screen ${k}</small><h2>${esc(n[0])}</h2><a href="https://www.figma.com/design/cTUxPtSg0v6qWErPceq6NF/?node-id=${n[1]}" target="_blank" rel="noopener">Open in Figma</a>${n[2].length?`<ul>${n[2].map((t,i)=>{const about=(NOTE_ABOUT[k]||{})[i], a=/^Assumption: /.test(t); t=t.replace(/^Assumption: /,''); return `<li>${a?'<em>Assumption</em>':''}${about?`<b>${about}</b>`:''}${esc(a?t[0].toUpperCase()+t.slice(1):t)}</li>`;}).join('')}</ul>`:'<p>No notes for this screen.</p>'}`:'<small>Design notes</small><h2>No notes for this screen</h2><p>This is an existing page, or isn’t in the Figma flow.</p>'}</aside>` : '');
@@ -344,8 +340,7 @@ const act = {
   untoast, off: v => { ui.off = v; ui.tip = null; }, notes: () => { st.notes = !st.notes; },
   asinvited: () => { ui.next = null; untoast(); go('email/invite'); }, asowner: () => { ui.next = null; untoast(); st.me = owner().e; st.project = 1; go('members'); },
   mailgone: () => { ui.next = null; untoast(); go('email/removed'); }, asgone: () => { st.me = st.gone.e; st.project = 1; go('page/Dashboard'); },
-  link: v => { protoOpen = false; M = null; ui.next = null; go(v); }, acct: v => { st.acct = v === '1'; }, other: v => { st.other = v === '1'; if(st.project === 2) st.project = 1; },
-  flow: v => start(v), reset: () => { const n = st.notes; st = fresh(); st.notes = n; protoOpen = false; clean(); go('members'); },
+  reset: () => { const n = st.notes; st = fresh(); st.notes = n; protoOpen = false; clean(); go('members'); },
   fillcode: () => { (M || A).code = '481920'; (M || A).err = false; },
   fill: () => { if(M && M.t === 'invite') Object.assign(M,{first:'John',last:'Doe',email:by('john@example.net')?'maria@example.net':'john@example.net',role:PM}, by('john@example.net')?{first:'Maria',last:'Garcia'}:{}); else if(M){ M.name = role('Team Lead') ? 'Trainer' : 'Team Lead'; M.p = [1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]; } else { if(path() === 'login' && !A.email) A.email = 'janet@example.com'; A.pw = A.pw2 = 'Welcome2026!'; } }
 };

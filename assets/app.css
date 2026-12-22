@@ -106,7 +106,7 @@ td{padding:0 24px;height:72px;border-top:1px solid var(--g150)}
 @keyframes tin{from{transform:translateX(30px);opacity:0}}
 /* Prototype tools: dark, so nobody takes them for part of the product. */
 .proto{right:calc(16px + var(--dock))!important}.pnote{right:calc(16px + var(--dock))!important}
-.pmenu{width:min(400px,calc(100vw - 32px))!important}.proto .pp{display:flex;gap:8px}
+.pmenu{width:min(300px,calc(100vw - 32px))!important}.proto .pp{display:flex;gap:8px}
 .sb.on{background:#5028cd;border-color:#5028cd}.pmenu select{width:100%;border:1px solid var(--g300);border-radius:8px;padding:7px 10px;background:#fff;font-size:13px}
 .pnote button{background:#6938ef}.pnote button:hover{background:#5028cd}.pnote b{color:#c3b5fd}.pnote .x{position:absolute;right:8px;top:6px;margin:0;background:none!important;padding:4px 8px;color:#98a2b3}
 .sb{white-space:normal;text-align:left}

@@ -1,4 +1,4 @@
-/* Every flow in the prototype. Used by the start page and the Prototype menu. */
+/* Every flow in the prototype. Used by the start page. */
 const FLOWS = [
   ['View members', [
     ['owner','Project Owner: can manage members'],
