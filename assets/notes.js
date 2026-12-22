@@ -410,6 +410,7 @@ const NOTES = {
   [
    "Only the Project Owner can open this page.",
    "Opens from Manage Roles on Project Members. The back arrow returns there.",
+   "Fit the table to the window height, with 40px below it. Only the table scrolls, so the back arrow, Create New Role and both header rows stay in view. On windows shorter than 520px, the page scrolls instead.",
    "Keep the Page column in place when the table scrolls sideways, and show its shadow only while it’s scrolled. Show the fade on the right only while there are more columns to see. If the columns don’t all fit, make them a little wider so the last one in view is cut in half.",
    "The Members row counts active members only, not invitations.",
    "The pencil opens Edit role, as on the live site. The padlock means the Project Owner role can’t be edited or deleted.",
@@ -555,7 +556,7 @@ const NOTES = {
 /* What a note is about, where the note alone doesn't say. Screen: {note position: label} */
 const NOTE_ABOUT = {
   '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
-  '3':{0:'Role list'}, '20':{2:'Scrolling sideways',3:'Members row',4:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
+  '3':{0:'Role list'}, '20':{2:'Table height',3:'Scrolling sideways',4:'Members row',5:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
   '19b':{0:'Project list',1:'This page',3:'Go to Project Name 2 button'}, '19c':{0:'This page',4:'Sign out button'}
 };

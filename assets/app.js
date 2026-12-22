@@ -308,13 +308,15 @@ function fitModal(){
   const under = innerHeight - b.bottom - 24, over = b.top - 24, up = under < 200 && over > under;
   Object.assign(pop.style, {position:'fixed', left:b.left+'px', right:'auto', width:b.width+'px', maxHeight:Math.min(308, up ? over : under)+'px', top:up ? 'auto' : b.bottom+8+'px', bottom:up ? innerHeight-b.top+8+'px' : 'auto'});
 }
-/* Roles table: a fade on the right while there are more columns, and a shadow on the Page column once it's scrolled. */
+/* Roles table: fades on the right and bottom while there's more to see, and shadows on the Page column and header once it's scrolled. */
 function fitRoles(){
   const t = $('rt'); if(!t) return;
   /* If the columns don't all fit, size them so the last one in view is cut in half. That shows there's more. */
   const min = 172, room = t.clientWidth - 190, w = room >= min*st.roles.length ? min : Math.max(min, Math.floor(room / Math.max(1.5, Math.floor(room/min - .5) + .5)));
   if(ui.cw !== w){ ui.cw = w; t.style.setProperty('--cw', w+'px'); }
-  t.parentElement.classList.toggle('l', t.scrollLeft > 1); t.parentElement.classList.toggle('r', t.scrollLeft + t.clientWidth < t.scrollWidth - 1);
+  const b = t.parentElement, on = (c, v) => b.classList.toggle(c, v);
+  on('l', t.scrollLeft > 1); on('r', t.scrollLeft + t.clientWidth < t.scrollWidth - 1); on('t', t.scrollTop > 1); on('b', t.scrollTop + t.clientHeight < t.scrollHeight - 1);
+  b.style.setProperty('--sbw', t.offsetWidth - t.clientWidth + 'px'); b.style.setProperty('--sbh', t.offsetHeight - t.clientHeight + 'px');
 }
 function render(){
   document.documentElement.style.setProperty('--dock', st.notes ? '340px' : '0px');
