@@ -58,7 +58,7 @@ const NOTES = {
   "17764-2997",
   [
    "Opens from Invite New on Project Members.",
-   "Send invite stays disabled until every field is filled in correctly."
+   "Send invite is always enabled. If something is missing or wrong, show an error on each field and move to the first one."
   ]
  ],
  "3": [
@@ -232,7 +232,7 @@ const NOTES = {
   "17769-9400",
   [
    "Name, email and current role are read only.",
-   "Change role stays disabled until a new role is selected."
+   "Change role is always enabled. If no new role is selected, show “Select a new role.”"
   ]
  ],
  "10": [
@@ -280,7 +280,8 @@ const NOTES = {
   "17769-12681",
   [
    "Send the code to the signed-in Project Owner’s email.",
-   "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one."
+   "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one.",
+   "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
   ]
  ],
  "15": [
@@ -300,7 +301,7 @@ const NOTES = {
   "Remove from project – just opened",
   "17769-15368",
   [
-   "Remove stays disabled until a reason is added."
+   "Remove is always enabled. If there’s no reason, show “Enter a reason.”"
   ]
  ],
  "18": [
@@ -407,7 +408,7 @@ const NOTES = {
   "Edit role – just opened",
   "17778-24025",
   [
-   "Continue stays disabled until something changes."
+   "Continue is always enabled. If nothing has changed, say so and stay here."
   ]
  ],
  "26": [
@@ -428,7 +429,8 @@ const NOTES = {
   "17778-26344",
   [
    "Send the code when this pop-up opens.",
-   "Assumption: the code works for 10 minutes. Resending stops the old code."
+   "Assumption: the code works for 10 minutes. Resending stops the old code.",
+   "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
   ]
  ],
  "29": [

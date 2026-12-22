@@ -135,3 +135,4 @@ h1 .btn{font-size:16px;line-height:21px}
 /* Create New Role sits inside the role list */
 .sel .pop .add{color:var(--pri-d);font-weight:500;border-bottom:1px solid var(--g200)}.sel .pop .add:hover,.sel .pop .add:focus-visible{background:var(--pri-50)}.sel .pop{max-height:308px}
 .perm.bad{border-color:#fda29b}
+.sel.bad>button{border-color:#fda29b}
