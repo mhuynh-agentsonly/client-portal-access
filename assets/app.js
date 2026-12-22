@@ -87,7 +87,8 @@ const sel = (id, val, ph, opts, act, cls='', top='', end='') => `<div class="sel
 /* True when the open page is View Only for this person. In Project Settings it follows the open tab. */
 const viewOnly = (cur, p) => { if(!p || !cur) return false; if(cur === 'Project Settings') return path() === 'members' ? !isOwner() : path() === 'roles' ? false : p[SET] === 1; const n = NAV.find(x => x && x[0] === cur); return !!n && p[n[1]] === 1; };
 function shell(cur, inner, p){
-  if(viewOnly(cur, p)) inner = inner.replace(/(<h1>[\s\S]*?)(?=<span class="r |<\/h1>)/, m => m + VIEWONLY);
+  /* In Project Settings the label sits next to the open tab's title, because each tab has its own access. */
+  if(viewOnly(cur, p)) inner = cur === 'Project Settings' ? inner.replace(/<h2>[^<]*(?=<\/h2>)/, m => m + VIEWONLY) : inner.replace(/(<h1>[\s\S]*?)(?=<span class="r |<\/h1>)/, m => m + VIEWONLY);
   const me = person(), proj = p ? 'Project Name '+st.project : '', list = [];
   if(active()) list.push('Project Name 1'); if(st.gone && st.gone.e === st.me && st.other || st.signed && st.signed.e === st.me && st.other) list.push('Project Name 2');
   return `<div class="app"><aside class="side"><div class="top"><img src="assets/logo.png" alt="Agents Only">${list.length?sel('proj', proj, 'Select a project', list, 'proj'):''}</div>
@@ -217,7 +218,7 @@ function modal(){
   const m = M.e && by(M.e);
   if(M.t === 'invite'){
     const e = M.email.trim() ? (M.seen ? mailErr(M.email) : '') : M.tried ? 'Enter an email address.' : '', f = need(M.first,'Enter a first name.'), l = need(M.last,'Enter a last name.');
-    return dlg('Invite New',`<p>They can access this project only after they accept the invitation. The invitation expires in 7 days.</p><div class="two"><label class="f"><span>First name</span><input class="in ${f?'bad':''}" data-i="M.first" value="${esc(M.first)}" placeholder="Enter first name">${f}</label><label class="f"><span>Last name</span><input class="in ${l?'bad':''}" data-i="M.last" value="${esc(M.last)}" placeholder="Enter last name">${l}</label></div><label class="f"><span>Email</span><input class="in ${e?'bad':''}" data-i="M.email" value="${esc(M.email)}" inputmode="email" placeholder="name@company.com" aria-invalid="${!!e}">${e?`<div class="hint bad" role="alert">${e}</div>`:''}</label>${rolePick('Role','role',st.roles.map(r=>r.n).filter(n=>n!==PO))}${M.role?summary(M.role):''}`, foot('Cancel','Send invite','send'));
+    return dlg('Invite New',`<p>They can access this project only after they accept the invitation. The invitation expires in 7 days.</p><div class="two"><label class="f"><span>First name</span><input class="in ${f?'bad':''}" data-i="M.first" value="${esc(M.first)}" placeholder="Enter first name">${f}</label><label class="f"><span>Last name</span><input class="in ${l?'bad':''}" data-i="M.last" value="${esc(M.last)}" placeholder="Enter last name">${l}</label></div><label class="f"><span>Email</span><input class="in ${e?'bad':''}" data-i="M.email" value="${esc(M.email)}" inputmode="email" placeholder="name@company.com" aria-invalid="${!!e}">${e?`<div class="hint bad" role="alert">${e}</div>`:''}</label>${rolePick('Role','role',st.roles.map(r=>r.n).filter(n=>n!==PO))}${M.role?summary(M.role):''}`, foot('Cancel',M.role&&sensitive(M.role)?'Continue':'Send invite','send'));
   }
   if(M.t === 'change'){
     let a = '';
@@ -226,8 +227,8 @@ function modal(){
     return dlg('Change role',`<p>The new role starts as soon as you change it.</p>${who(m)}${rolePick('New role','role',st.roles.map(r=>r.n).filter(n=>n!==m.role))}${a}${M.role?summary(M.role):''}`, foot('Cancel',M.role===PO||needsCode(m)?'Continue':'Change role','dochange'));
   }
   if(M.t === 'code'){
-    const o = M.for === 'owner', x = M.for === 'del', p = M.for === 'person';
-    return dlg('Confirm it’s you',`<p>To ${x?'delete this role':o?'change the Project Owner':p?`change ${esc(full(by(M.e)))}’s role`:'change this role'}, enter the 6-digit code we sent to ${esc(st.me)}.</p><label class="f"><span>Email code</span><input class="in ${M.err||(M.tried&&!ready.code())?'bad':''}" data-i="M.code" value="${esc(M.code)}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Enter 6-digit code">${M.err?`<div class="hint bad" role="alert">${CODE_ERR}</div>`:M.tried&&!ready.code()?`<div class="hint bad" role="alert">Enter the 6-digit code. <button type="button" class="lk" data-a="resendcode">Resend code</button></div>`:`<div class="hint">${M.re?'We sent a new code. ':'Didn’t get the code? '}<button type="button" class="lk" data-a="resendcode">Resend code</button></div>`}</label>`, foot('Cancel',x?'Delete role':o||p?'Change role':'Apply changes','checkcode',0,x));
+    const o = M.for === 'owner', x = M.for === 'del', p = M.for === 'person', i = M.for === 'invite' && M.inv;
+    return dlg('Confirm it’s you',`<p>To ${i?`invite ${esc(i.first.trim()+' '+i.last.trim())} as ${esc(an(i.role))}`:x?'delete this role':o?'change the Project Owner':p?`change ${esc(full(by(M.e)))}’s role`:'change this role'}, enter the 6-digit code we sent to ${esc(st.me)}.</p><label class="f"><span>Email code</span><input class="in ${M.err||(M.tried&&!ready.code())?'bad':''}" data-i="M.code" value="${esc(M.code)}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Enter 6-digit code">${M.err?`<div class="hint bad" role="alert">${CODE_ERR}</div>`:M.tried&&!ready.code()?`<div class="hint bad" role="alert">Enter the 6-digit code. <button type="button" class="lk" data-a="resendcode">Resend code</button></div>`:`<div class="hint">${M.re?'We sent a new code. ':'Didn’t get the code? '}<button type="button" class="lk" data-a="resendcode">Resend code</button></div>`}</label>`, foot(i?'Back':'Cancel',i?'Send invite':x?'Delete role':o||p?'Change role':'Apply changes','checkcode',0,x,i?'backinvite':'close'));
   }
   if(M.t === 'remove') return dlg('Remove from project?',`<p>You can invite this person again later.</p>${who(m)}${alertBox('Access ends immediately',`${full(m)} will lose access to this project. Their account and other projects won’t change.`,1)}<label class="f"><span>Reason</span><textarea class="in ${M.tried&&!M.why.trim()?'bad':''}" data-i="M.why" placeholder="Enter a reason">${esc(M.why)}</textarea>${need(M.why,'Enter a reason.')}</label>`, foot('Cancel','Remove','doremove',0,1));
   if(M.t === 'create' || M.t === 'edit'){
@@ -245,6 +246,9 @@ function modal(){
     return dlg(`Delete ${M.old}?`,`<p>${p.join(', ').replace(/, ([^,]*)$/,' and $1')} ${l.length>1?'have':'has'} this role. Choose a new role for ${c===l.length?'each person':'each one'}. You can’t undo this.</p><ul class="mvl">${l.map(holderRow).join('')}</ul>`, foot('Back','Continue','delcode',0,0,'backedit'));
   }
 }
+/* Roles that can edit these pages have sensitive access, so inviting someone with one needs an email code. */
+const SENSITIVE = ['Pay Rates','Project Settings','Integrations'].map(n => PAGES.indexOf(n));
+const sensitive = n => SENSITIVE.some(i => role(n).p[i] === 2);
 /* More access on any page needs an email code first. Less access or the same doesn't. */
 const needsCode = m => M.role && M.role !== PO && ['up','mix'].includes(diff(m.role, M.role));
 function diff(a, b){ let u=0,d=0; const x=role(a)?role(a).p:Array(16).fill(0), y=role(b).p; x.forEach((v,i)=>{ if(y[i]>v)u++; if(y[i]<v)d++; }); return u&&d?'mix':u?'up':d?'down':''; }
@@ -254,7 +258,7 @@ function screenKey(){
   if(M) switch(M.t){
     case 'invite': { const e = M.seen && M.email ? mailErr(M.email) : ''; return e ? (/valid/.test(e)?'4a':/member/.test(e)?'4b':'4c') : ui.menu==='role'?'3':ready.invite()?'4':'2'; }
     case 'change': return M.role===PO?'13':ui.menu==='role'?'10':M.role?({down:'11a'}[diff(by(M.e).role,M.role)]||'11'):'9';
-    case 'code': { const o = M.for==='owner'||M.for==='person'; if(M.for==='del') return M.err?'29c':'28b'; return M.err?(o?'15a':'29a'):ready.code()?(o?'15':'29'):(o?'14':'28'); }
+    case 'code': { const o = M.for!=='role'; if(M.for==='del') return M.err?'29c':'28b'; return M.err?(o?'15a':'29a'):ready.code()?(o?'15':'29'):(o?'14':'28'); }
     case 'remove': return M.why.trim()?'18':'17'; case 'create': return nameUsed()?'22a':ready.create()?'22':'21';
     case 'edit': return editDirty()?'26':'25'; case 'confirm': return '27'; case 'del': return !holders(M.old).length?'32':ready.del()?'24b':'24a';
   }
@@ -391,7 +395,9 @@ const act = {
   acode: () => codeTry(A, () => { if(path() === 'login/code'){ const e = st.loginAs, m = by(e); st.me = m ? m.e : e; st.project = 1; if(!active() && st.invite === st.me && !isGone()){ if(!st.signed){ st.signed = asPerson(guest()); st.other = false; } if(st.other) st.project = 2; } const p = perms(); go(p ? 'page/'+first(p) : 'members'); } else { A.name = st.acct ? '' : st.newName; st.newName = ''; join(by(st.invite)); } }),
   resendcode: () => { const o = M || A; o.code = ''; o.err = false; o.re = true; o.n = 0; o.tried = false; },
   invite: () => open({t:'invite',first:'',last:'',email:'',role:''}), pickrole: v => { M.role = v; ui.menu = null; },
-  send: () => { if(!ready.invite()) return missing(); const o = by(M.email), m = {f:M.first.trim(),l:M.last.trim(),e:M.email.trim(),role:M.role}; if(o) st.members.splice(st.members.indexOf(o),1); const i = st.members.findIndex(x=>x.s==='Expired'); st.members.splice(i<0?st.members.length:i,0,m); M = null; ui.menu = null; inviteOut(m,'Invitation sent',`${full(m)} will get an email with a link to join this project.`,'5'); },
+  send: () => { if(!ready.invite()) return missing(); if(sensitive(M.role)) M = {t:'code',for:'invite',inv:M,code:''}; else act.sendnow(); },
+  backinvite: () => { M = M.inv; },
+  sendnow: () => { const o = by(M.email), m = {f:M.first.trim(),l:M.last.trim(),e:M.email.trim(),role:M.role}; if(o) st.members.splice(st.members.indexOf(o),1); const i = st.members.findIndex(x=>x.s==='Expired'); st.members.splice(i<0?st.members.length:i,0,m); M = null; ui.menu = null; inviteOut(m,'Invitation sent',`${full(m)} will get an email with a link to join this project.`,'5'); },
   resend: v => { const m = by(v); ui.menu = null; inviteOut(m,'Invitation resent',`${full(m)} will get a new link. The old link no longer works.`,'6a'); },
   again: v => { const m = by(v); ui.menu = null; inviteOut(m,'Invitation sent',`${full(m)} will get an email with a new link to join this project.`,'7a'); },
   revoke: v => { const m = by(v); ui.menu = null; st.members.splice(st.members.indexOf(m),1); st.invite = m.e; st.guest = {...m}; st.signed = null; toast('Invitation revoked',`${full(m)} can no longer use the link to join this project.`,'6b'); next('rv',`Next, see what ${m.f} sees after opening the old link.`,'Open the old link','openinv'); },
@@ -400,7 +406,7 @@ const act = {
   dochange: () => { if(!ready.change()) return missing(); const m = by(M.e); if(M.role === PO){ M = {t:'code',for:'owner',e:m.e,code:''}; return; } if(needsCode(m)){ M = {t:'code',for:'person',e:m.e,role:M.role,code:''}; return; } setrole(m, M.role); },
   doremove: () => { if(!ready.remove()) return missing(); const m = by(M.e); st.gone = {...m}; st.other = true; st.members.splice(st.members.indexOf(m),1); M = null; toast('Member removed',`${full(m)} can no longer access this project.`,'19'); next('rm',`Next, see what ${m.f} gets.`,'Open the email','mailgone'); },
   checkcode: () => !ready.code() ? missing() : codeTry(M, () => {
-    if(M.for === 'del') act.dodelete(); else if(M.for === 'person') setrole(by(M.e), M.role); else if(M.for === 'owner'){ const m = by(M.e); owner().role = pmRole(); m.role = PO; M = null; toast('Project Owner changed',`${full(m)} is now the Project Owner. You are ${an(pmRole())}.`,'16'); }
+    if(M.for === 'del') act.dodelete(); else if(M.for === 'invite'){ M = M.inv; act.sendnow(); } else if(M.for === 'person') setrole(by(M.e), M.role); else if(M.for === 'owner'){ const m = by(M.e); owner().role = pmRole(); m.role = PO; M = null; toast('Project Owner changed',`${full(m)} is now the Project Owner. You are ${an(pmRole())}.`,'16'); }
     else { const r = role(M.old), n = M.name.trim(); st.members.forEach(m => { if(m.role === r.n) m.role = n; }); r.n = n; r.p = M.p; M = null; toast('Role updated',`The new permissions for ${n} now apply.`,'30'); } }),
   create: () => { const b = M; if(b){ if(b.t === 'del') b.at = ui.menu.slice(3); ui.menu = null; } else open({}); M = {t:'create',name:'',p:Array(16).fill(0),old:null,from:b}; },
   docreate: () => { if(!ready.create()) return missing(); const n = M.name.trim().replace(/\s+/g,' '), b = M.from; st.roles.push({n,p:M.p}); M = b || null; if(b && b.t === 'del') b.mv[b.at] = n; else if(b) b.role = n; toast('Role created',`You can now give ${n} to members.`,'23'); if(!b) setTimeout(()=>{ const t = $('rt'); if(t) t.scrollTo({left:t.scrollWidth,behavior:'smooth'}); },60); },

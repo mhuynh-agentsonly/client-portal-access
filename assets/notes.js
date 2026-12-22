@@ -22,7 +22,7 @@ const NOTES = {
    "Roles with No Access to Project Members, for example QA, can’t open this page, even with a direct link. See 1c and 1d.",
    "The system must also block these actions, not only hide the buttons.",
    "Everyone who can open this page can search and sort.",
-   "Show the View only label next to the Project Settings title. In Project Settings, the label follows the open tab: a Project Manager sees it on Project Members, but not on Project Details."
+   "Show the View only label next to the Project Members title, not next to Project Settings. Each tab has its own access: a Project Manager can edit Project Details, but only view Project Members."
   ]
  ],
  "1c": [
@@ -53,7 +53,7 @@ const NOTES = {
    "The system must also reject edits and deletions sent by these roles, not only hide the buttons.",
    "Assumption: Upload project image is hidden, and all fields are read only.",
    "Project Managers and the Project Owner have Edit Access, so they see the page with every control, as on the live site.",
-   "Show the View only label next to the page title on every page where the role has View Only. On hover or keyboard focus it says who to ask."
+   "Show the View only label next to the Project Details title, not next to Project Settings, because each tab has its own access. On hover or keyboard focus it says who to ask."
   ]
  ],
  "D1": [
@@ -121,6 +121,7 @@ const NOTES = {
   "17764-4070",
   [
    "The summary changes with the selected role and uses that role’s saved permissions. Hide a row if it has no pages.",
+   "Assumption: if the role can edit Pay Rates, Project Settings or Integrations, the button says Continue and an email code is needed before the invitation is sent. For other roles, the button says Send invite.",
    "Assumption: a Project Manager has Edit Access to every page except Project Members, as on the live site. All other roles start at No Access for these 3 pages."
   ]
  ],
@@ -329,7 +330,8 @@ const NOTES = {
   "Email code – just opened",
   "17769-12681",
   [
-   "Shown when the Project Owner gives someone more access, or makes someone else the Project Owner. The text says which change it is.",
+   "Shown when the Project Owner gives someone more access, makes someone else the Project Owner, or invites someone whose role has sensitive access. The text says which one it is.",
+   "For an invitation, Back returns to Invite New and keeps the details.",
    "Send the code to the signed-in Project Owner’s email.",
    "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one.",
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
