@@ -49,7 +49,6 @@ const FLOWS = [
   ['Change someone’s role', [
     ['change-role','Change a role and confirm with a code'],
     ['change-less','Access decreases'],
-    ['change-owner','Transfer ownership to someone else'],
     ['code-recent','Code entered in the last 2 hours'],
     ['code-wrong','Error: wrong email code']], '08'],
   ['Edit a role', [

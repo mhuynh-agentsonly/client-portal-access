@@ -8,7 +8,7 @@ const NOTES = {
    "Only the Project Owner sees this button.",
    "The padlock means the Project Owner can’t be removed or changed from this list, so that row has no options menu.",
    "Only the Project Owner sees the options menu on each row.",
-   "Hover or focus the padlock to see why the Project Owner can’t be changed here.",
+   "Hover or focus the padlock to see why the Project Owner can’t be changed here. It says to contact Agents Only to hand over the project.",
    "Search looks at names and emails, and updates as the person types.",
    "Assumption: sorted by name, A to Z, when the page opens. Selecting Name switches to Z to A.",
    "After an invitation is sent, open the page of the table that shows the new person."
@@ -274,8 +274,7 @@ const NOTES = {
   "Active member – options open",
   "17764-8137",
   [
-   "Only the Project Owner sees this menu, on every row except their own.",
-   "Transfer ownership is separate from Change role, as the Miro board asks. Only show it for Active members, not for pending or expired invitations."
+   "Only the Project Owner sees this menu, on every row except their own."
   ]
  ],
  "9": [
@@ -291,7 +290,7 @@ const NOTES = {
   "17769-9936",
   [
    "Don’t list the person’s current role.",
-   "Project Owner isn’t in this list. Use Transfer ownership in the options menu instead.",
+   "Assumption: don’t list Project Owner. AO ops handles every ownership transfer, outside the Client Portal.",
    "Create New Role is the first item in the list. After the role is created, it’s selected here."
   ]
  ],
@@ -319,37 +318,9 @@ const NOTES = {
    "If a role change adds and removes permissions, use the title “Access will change”."
   ]
  ],
- "13": [
-  "Transfer ownership",
-  "17769-12125",
-  [
-   "Opened from the options menu on a member’s row. The new Project Owner doesn’t need to accept.",
-   "Assumption: the current Project Owner becomes a Project Manager.",
-   "Assumption: if the Project Owner left the company or can’t be reached, AO ops handles the transfer manually. It isn’t part of the Client Portal.",
-   "A project always has one Project Owner. Continue sends the email code; nothing changes yet."
-  ]
- ],
  "14": [
-  "Transfer ownership: email code",
+  "Email code – just opened",
   "17769-12681",
-  [
-   "Assumption: always ask for a new code here, even if one was entered in the last 2 hours.",
-   "Send the code to the current Project Owner’s email.",
-   "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one.",
-   "Back returns to the Transfer ownership pop-up.",
-   "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
-  ]
- ],
- "15": [
-  "Transfer ownership: code entered",
-  "17769-13201",
-  [
-   "The system must check again that the signed-in person is the Project Owner, and that the new owner is still an Active member."
-  ]
- ],
- "C1": [
-  "Email code",
-  "",
   [
    "Shown before inviting someone, changing someone’s role or removing someone. The text and the button say which one it is.",
    "Assumption: after a correct code, don’t ask again for 2 hours, including for editing or deleting a role. The time doesn’t restart. It only counts in this browser, and ends when the person signs out or resets their password. Make the length easy to change.",
@@ -359,28 +330,19 @@ const NOTES = {
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
   ]
  ],
- "C2": [
-  "Email code: code entered",
-  "",
+ "15": [
+  "Email code – code entered",
+  "17769-13201",
   [
    "The system must check that the signed-in person is the Project Owner before making the change."
   ]
  ],
- "C3": [
-  "Email code: wrong code",
-  "",
+ "15a": [
+  "Email code – wrong code",
+  "17769-14848",
   [
    "Keep the pop-up open and change nothing.",
    "Assumption: after 5 wrong codes, stop accepting that code and ask for a new one."
-  ]
- ],
- "16": [
-  "Project Owner changed",
-  "17769-13721",
-  [
-   "The previous Project Owner loses Invite New, Manage Roles and the options menu straight away.",
-   "Assumption: email the previous Project Owner, with a way to contact Agents Only if they didn’t make this change. This email isn’t designed yet.",
-   "Change both roles together, only after the code is correct. Record the change."
   ]
  ],
  "17": [
@@ -404,14 +366,6 @@ const NOTES = {
   [
    "Access ends immediately, even if the person is signed in. Their account and other projects don’t change.",
    "Assumption: the removed person gets an email. It doesn’t include the reason."
-  ]
- ],
- "15a": [
-  "Transfer ownership: wrong code",
-  "17769-14848",
-  [
-   "Keep the pop-up open and change nothing.",
-   "Assumption: after 5 wrong codes, stop accepting that code and ask for a new one."
   ]
  ],
  "19a": [
@@ -494,7 +448,7 @@ const NOTES = {
   [
    "Continue is always enabled. If nothing has changed, say so and stay here.",
    "Delete role is here, not in the table, so it’s harder to click by accident.",
-   "Assumption: Project Manager can’t be deleted, because the old Project Owner gets this role when ownership changes. Show a line of help text instead of the button."
+   "Assumption: Project Manager can’t be deleted, because AO ops gives this role to the old Project Owner when ownership changes. Show a line of help text instead of the button."
   ]
  ],
  "26": [
