@@ -182,7 +182,7 @@ function mailErr(s){
 const kv = (a,b) => `<div class="kv"><small>${a}</small><b>${esc(b)}</b></div>`;
 function summary(n){
   const r = role(n), l = v => PAGES.filter((_,i)=>r.p[i]===v).join(', ');
-  return `<div class="sum"><div class="cap">What ${esc(an(n))} can access</div>${n===PO ? kv('Can edit','Every page in this project, including Project Members') : (l(2)?kv('Can edit',l(2)):'')+(l(1)?kv('View only',l(1)):'')+kv('Can’t do','Invite members, change roles or remove members')}</div>`;
+  return `<div class="sum"><div class="cap">What ${esc(an(n))} can access</div>${n===PO ? kv('Can edit','Every page in this project, including Project Members') : (l(2)?kv('Can edit',l(2)):'')+(l(1)?kv('View only',l(1)):'')}</div>`;
 }
 const alertBox = (t, d, red) => `<div class="al ${red?'r':''}" role="status">${red?ic('err','#d92d20'):ic('warn','#dc6803')}<div><b>${esc(t)}</b>${esc(d)}</div></div>`;
 const foot = (a, b, act, off, red, sec='close') => `<footer><button type="button" class="btn" data-a="${sec}">${a}</button><button class="btn ${red?'d':'p'}" data-a="${act}" ${off?'disabled':''}>${b}</button></footer>`;
