@@ -112,7 +112,7 @@ const NOTES = {
   "Invite New – choose a role",
   "17764-3520",
   [
-   "List Project Manager, Client Observer and any custom roles. Never list Project Owner here.",
+   "List Project Manager and every custom role. Never list Project Owner here.",
    "Create New Role is the first item in the list. After the role is created, it’s selected here."
   ]
  ],
@@ -323,9 +323,9 @@ const NOTES = {
   "17769-12681",
   [
    "Shown before inviting someone, changing someone’s role or removing someone. The text and the button say which one it is.",
-   "Assumption: after a correct code, don’t ask again for 2 hours, including for editing or deleting a role. The time doesn’t restart. It only counts in this browser, and ends when the person signs out or resets their password. Make the length easy to change.",
+   "Assumption: after a correct code, don’t ask again for 2 hours, including for editing or deleting a role. Count actual time from when the code was entered. It doesn’t restart, and signing out doesn’t change it. Make the length easy to change.",
    "Send the code to the signed-in Project Owner’s email.",
-   "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one.",
+   "Assumption: the code works for 5 minutes, the same as login. Resend code sends a new code and stops the old one.",
    "When inviting or removing someone, Back returns to the last pop-up and keeps the details.",
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
   ]
@@ -448,7 +448,7 @@ const NOTES = {
   [
    "Continue is always enabled. If nothing has changed, say so and stay here.",
    "Delete role is here, not in the table, so it’s harder to click by accident.",
-   "Assumption: Project Manager can’t be deleted, because AO ops gives this role to the old Project Owner when ownership changes. Show a line of help text instead of the button."
+   "Assumption: Project Manager can’t be deleted, because it’s a default role. All other roles, except Project Owner, are custom roles and can be deleted. Show a line of help text instead of the button."
   ]
  ],
  "26": [
@@ -469,7 +469,7 @@ const NOTES = {
   "17778-26344",
   [
    "Send the code when this pop-up opens. Skip it if the Project Owner entered a code in the last 2 hours.",
-   "Assumption: the code works for 10 minutes. Resending stops the old code.",
+   "Assumption: the code works for 5 minutes, the same as login. Resending stops the old code.",
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
   ]
  ],
