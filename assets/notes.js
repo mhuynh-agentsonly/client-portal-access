@@ -54,6 +54,48 @@ const NOTES = {
    "Project Managers and the Project Owner have Edit Access, so they see the page with every control, as on the live site."
   ]
  ],
+ "D1": [
+  "Dashboard",
+  "",
+  [
+   "No design change. This page has nothing to edit, so View Only and Edit Access look the same.",
+   "Assumption: people with View Only can use Download All, as on the live site."
+  ]
+ ],
+ "A1": [
+  "Agents – Edit Access",
+  "",
+  [
+   "No design change. The Action column follows the live site: Pending shows Training, Training shows Approve, and Removed shows Restore."
+  ]
+ ],
+ "A2": [
+  "Agents – View Only",
+  "",
+  [
+   "Hide the Action column. The live site shows the buttons but disables them.",
+   "Filters, sorting and search still work.",
+   "The system must also reject these actions, not only hide the buttons."
+  ]
+ ],
+ "P1": [
+  "Pay Rates – Edit Access",
+  "",
+  [
+   "No design change. Project Managers can edit this page, as on the live site.",
+   "Pia’s Miro asks to check whether Project Managers really need to edit pay rates. If not, they see the view-only version.",
+   "This prototype leaves out some live fields: transactional rate, disposition rate, multiplier and pay formula note."
+  ]
+ ],
+ "P2": [
+  "Pay Rates – View Only",
+  "",
+  [
+   "All fields are read only, On and Off are labels, and Save Changes is hidden. On the live site, people can type in the fields but can’t save.",
+   "People can still switch country and open each pay rate.",
+   "The system must also reject changes sent by these roles."
+  ]
+ ],
  "2": [
   "Invite New – just opened",
   "17764-2997",
@@ -75,7 +117,7 @@ const NOTES = {
   "17764-4070",
   [
    "The summary changes with the selected role and uses that role’s saved permissions.",
-   "Assumption: a Project Manager gets View Only for Platform Experience, Contacts and Project Invoices. All other roles start at No Access for these 3 pages."
+   "Assumption: a Project Manager has Edit Access to every page except Project Members, as on the live site. All other roles start at No Access for these 3 pages."
   ]
  ],
  "5": [

@@ -8,6 +8,12 @@ const FLOWS = [
     ['view-details','Client Observer: can only view project details'],
     ['qa-menu','QA: no Project Settings in the menu'],
     ['qa-link','QA: opens a link without access']], '01 and 06'],
+  ['Edit or view only on other pages', [
+    ['pm-dashboard','Project Manager: Dashboard'],
+    ['pm-agents','Project Manager: can approve agents'],
+    ['view-agents','Client Observer: can only view agents'],
+    ['pm-pay','Project Manager: can edit pay rates'],
+    ['view-pay','Client Observer: can only view pay rates']], '06'],
   ['Invite someone', [
     ['invite','Invite someone'],
     ['invite-invalid','Error: invalid email'],

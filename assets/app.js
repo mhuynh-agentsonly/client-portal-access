@@ -46,12 +46,12 @@ const PO = 'Project Owner', PM = 'Project Manager';
 /* label, permission it follows, icon number, icon background. Names and order match the live Client Portal. */
 const NAV = [['Dashboard',0,0,'#e9fef9'],['Project Metrics',1,1,'#f0f9ff'],['Star Rating',2,2,'#fffaeb'],['Pay Rates',3,3,'#e9fef9'],['Platform Experience',4,4,'#e0f2fe'],['Schedule',5,5,'#fffaeb'],['Contacts',6,6,'#e9fef9'],['Agents',7,7,'#e0f2fe'],['Project Invoices',8,9,'#e9fef9'],['Agent Invoices',9,10,'#f0f9ff'],null,['Project Settings',SET,11,'#f9f5ff'],['Agent Requirements',12,11,'#f9f5ff'],['Training',13,12,'#f9f5ff'],['Legal',14,13,'#f9f5ff'],['Integrations',15,14,'#f9f5ff']];
 const DAY = 864e5, days = n => Date.now() + n*DAY;
-const KEY = 'client-portal-access-prototype-v2';
+const KEY = 'client-portal-access-prototype-v3';
 function fresh(){
   const m = (f,l,e,role,s,exp) => ({f,l,e,role,s:s||'Active',exp});
-  return {me:'janet@example.com', project:1, invite:'john@example.net', link:'', gone:null, other:true, acct:false, notes:false, active:true,
+  return {me:'janet@example.com', project:1, invite:'john@example.net', link:'', gone:null, other:true, acct:false, notes:false, active:true, agents:newAgents(), pay:newPay(),
     det:{name:'Data Labeling Project', desc:'Lorem ipsum dolor sit amet', url:'https://contacts.example.com/start', ver:false, contact:'Inbound', hiring:true},
-    roles:[{n:PO,p:Array(16).fill(2)},{n:PM,p:[1,2,2,2,1,2,1,1,1,1,2,1,1,1,1,1]},{n:'Client Observer',p:[1,1,2,1,0,1,0,1,0,0,1,0,0,0,0,0]},{n:'QA',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0]},{n:'WFM',p:[1,1,0,0,0,2,0,1,0,0,0,0,0,0,0,0]}],
+    roles:[{n:PO,p:Array(16).fill(2)},{n:PM,p:[2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2]},{n:'Client Observer',p:[1,1,2,1,0,1,0,1,0,0,1,0,0,0,0,0]},{n:'QA',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0]},{n:'WFM',p:[1,1,0,0,0,2,0,1,0,0,0,0,0,0,0,0]}],
     members:[m('Janet','Doe','janet@example.com',PO),m('Joseph','Smith','joseph@example.com',PM),m('Sam','Doe','sam@example.com',PM),m('Jessica','Chow','jessica@example.com','Client Observer'),m('Jenny','Brown','jenny@example.com','QA'),m('Chris','Smith','chris@example.com','WFM'),m('Anna','Lee','anna@example.org','Client Observer','Expired',days(-2)),m('Sunny','Chang','sunny@example.com',PM),m('Dan','Lee','dan@example.com','Client Observer')]};
 }
 let st; try{ st = JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!st || !st.members) st = fresh();
@@ -79,7 +79,7 @@ const first = p => (NAV.find(n => n && canNav(n, p)) || [null])[0];
 /* ---------- pages (the part of the address after #) ---------- */
 const path = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'members';
 function go(p){ ui.menu = null; ui.key = ''; if(path() === p) render(); else location.hash = '/' + encodeURI(p); }
-addEventListener('hashchange', () => { ui.menu = null; M = null; A = {}; D = null; scrollTo(0,0); render(); });
+addEventListener('hashchange', () => { ui.menu = null; M = null; A = {}; D = null; pageUiReset(); scrollTo(0,0); render(); });
 
 const sel = (id, val, ph, opts, act, cls='', top='') => `<div class="sel ${cls}" data-pop><button type="button" class="${val?'':'ph'}" data-a="menu" data-v="${id}" aria-haspopup="listbox" aria-expanded="${ui.menu===id}" ${cls==='sm'?'aria-label="Rows per page"':`aria-label="${esc(ph)}: ${esc(val||'none')}"`}>${esc(val||ph)}${ic('down')}</button>${ui.menu===id?`<div class="pop ${cls==='sm'?'':'w'}" role="listbox">${top}${opts.map(o=>`<button type="button" role="option" aria-selected="${o===val}" data-a="${act}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div>`;
 
@@ -251,6 +251,7 @@ function screenKey(){
   if(ui.key) return ui.key;
   if(st.project === 2) return '';
   if(denied(p, q)) return '1d';
+  if(p === 'page/Agents') return q[7] === 2 ? 'A1' : 'A2'; if(p === 'page/Pay Rates') return q[3] === 2 ? 'P1' : 'P2'; if(p === 'page/Dashboard' && q.every(v => v)) return 'D1';
   return p==='members'?(isOwner()?'1':'1b'):p==='details'?(q[SET]===2?'':'1e'):p==='roles'?'20':q.some(v=>!v)?'1c':'';
 }
 const denied = (p, q) => p==='roles' ? !isOwner() : p==='members' ? !q[MEM] : p==='details' ? !q[SET] : p.startsWith('page/') ? !NAV.some(n => n && n[0]===p.slice(5) && canNav(n,q)) : false;
@@ -264,7 +265,8 @@ function view(){
   if(!q) return shell('', st.gone && st.gone.e === st.me && st.other ? empty('You no longer have access to this project','You can still open your other projects. If you think this is a mistake, contact the Project Owner.','Go to Project Name 2','proj','Project Name 2') : empty('You don’t have access to any projects','If you think this is a mistake, contact the person who invited you.','Sign out','signout'), null);
   if(denied(p, q)) return shell('', empty('You don’t have access to this page','Ask the Project Owner if you need access.','Go to '+first(q),'nav',first(q)), q);
   if(st.project === 1){ if(p === 'members') return shell('Project Settings', membersPage(q), q); if(p === 'details') return shell('Project Settings', detailsPage(q), q); if(p === 'roles') return shell('Project Settings', rolesPage(), q); }
-  const n = p.startsWith('page/') ? p.slice(5) : 'Project Settings';
+  const n = p.startsWith('page/') ? p.slice(5) : 'Project Settings', own = {Dashboard:dashboardPage, Agents:agentsPage, 'Pay Rates':payPage}[n];
+  if(own && st.project === 1) return shell(n, own(q), q);
   return shell(n, `<h1>${esc(n)}</h1><div class="box ph-page">Placeholder: the current ${esc(n)} page, no design change</div>`, q);
 }
 function hint(){
@@ -312,7 +314,7 @@ function tools(){
   morph($('strip'), `<div class="proto ${protoOpen?'open':''}"><div class="pmenu" role="group" aria-label="Prototype settings"><label class="grp"><span class="sl">Signed in as</span><select data-s="me">${me?'':'<option value="">Someone else</option>'}${ppl.map(m=>`<option value="${esc(m.e)}" ${m.e===st.me?'selected':''}>${m.role==='removed'?'Removed person':esc(m.role)} (${esc(full(m))})</option>`).join('')}</select></label>
   <div class="pend"><a class="pb" href="index.html">All flows</a><button class="pb" data-a="reset">Start over</button></div></div>
   <div class="pp"><button class="ppill" data-a="notes" aria-pressed="${st.notes}">${st.notes?'Hide notes':'Design notes'}</button><button class="ppill" data-pill aria-expanded="${protoOpen}">Prototype</button></div></div>`);
-  morph($('notesbox'), st.notes ? `<aside id="notes" aria-label="Design notes"><button class="x" data-a="notes" aria-label="Hide notes">✕</button>${n?`<small>Screen ${k}</small><h2>${esc(n[0])}</h2><a href="https://www.figma.com/design/cTUxPtSg0v6qWErPceq6NF/?node-id=${n[1]}" target="_blank" rel="noopener">Open in Figma</a>${n[2].length?`<ul>${n[2].map((t,i)=>{const about=(NOTE_ABOUT[k]||{})[i], a=/^Assumption: /.test(t); t=t.replace(/^Assumption: /,''); return `<li>${a?'<em>Assumption</em>':''}${about?`<b>${about}</b>`:''}${esc(a?t[0].toUpperCase()+t.slice(1):t)}</li>`;}).join('')}</ul>`:'<p>No notes for this screen.</p>'}`:'<small>Design notes</small><h2>No notes for this screen</h2><p>This is an existing page, or isn’t in the Figma flow.</p>'}</aside>` : '');
+  morph($('notesbox'), st.notes ? `<aside id="notes" aria-label="Design notes"><button class="x" data-a="notes" aria-label="Hide notes">✕</button>${n?`<small>Screen ${k}</small><h2>${esc(n[0])}</h2>${n[1]?`<a href="https://www.figma.com/design/cTUxPtSg0v6qWErPceq6NF/?node-id=${n[1]}" target="_blank" rel="noopener">Open in Figma</a>`:'<span>Not in Figma yet</span>'}${n[2].length?`<ul>${n[2].map((t,i)=>{const about=(NOTE_ABOUT[k]||{})[i], a=/^Assumption: /.test(t); t=t.replace(/^Assumption: /,''); return `<li>${a?'<em>Assumption</em>':''}${about?`<b>${about}</b>`:''}${esc(a?t[0].toUpperCase()+t.slice(1):t)}</li>`;}).join('')}</ul>`:'<p>No notes for this screen.</p>'}`:'<small>Design notes</small><h2>No notes for this screen</h2><p>This is an existing page, or isn’t in the Figma flow.</p>'}</aside>` : '');
 }
 function toast(t, d, key){
   ui.key = key || ''; clearTimeout(toastT);
@@ -330,6 +332,7 @@ function join(m){ m.s = 'Active'; m.exp = undefined; st.me = m.e; st.project = 1
 function codeTry(o, ok){ if(!/^\d{6}$/.test(o.code||'') || o.code === '000000'){ o.err = true; o.n = (o.n||0)+1; } else ok(); }
 function inviteOut(m, t, d, key){ m.s = 'Invited'; m.exp = days(7); st.invite = m.e; st.link = ''; ui.q = ''; ui.page = Math.floor(shown().indexOf(m)/ui.per)+1; toast(t, d, key); next('ma',`Next, see what ${m.f} gets.`,'Open the invitation email','asinvited'); }
 const act = {
+  ...pageActs,
   go: v => go(v), nav: v => go(v === 'Project Settings' ? (perms()[MEM] ? 'members' : 'details') : 'page/'+v),
   menu: v => { ui.menu = ui.menu === v ? null : v; }, page: v => { ui.page = +v; }, sort: () => { ui.sort = ui.sort === 'asc' ? 'desc' : 'asc'; ui.page = 1; }, clearq: () => { ui.q = ''; ui.page = 1; document.querySelector('.srch input').focus(); }, per: v => { ui.per = parseInt(v); ui.page = 1; ui.menu = null; },
   rmenu: (v, el) => { const r = el.getBoundingClientRect(); ui.at = [Math.max(8, r.right-240), r.bottom+4]; ui.menu = ui.menu === 'r:'+v ? null : 'r:'+v; },
@@ -368,7 +371,7 @@ const act = {
   fillcode: () => { (M || A).code = '481920'; (M || A).err = false; },
   fill: () => { if(M && M.t === 'invite') Object.assign(M,{first:'John',last:'Doe',email:by('john@example.net')?'maria@example.net':'john@example.net',role:PM}, by('john@example.net')?{first:'Maria',last:'Garcia'}:{}); else if(M){ M.name = role('Team Lead') ? 'Trainer' : 'Team Lead'; M.p = [1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]; } else { if(path() === 'login' && !A.email) A.email = 'janet@example.com'; A.pw = A.pw2 = 'Welcome2026!'; } }
 };
-function clean(){ M = null; A = {}; D = null; back = null; untoast(); Object.assign(ui,{sort:'asc',q:'',menu:null,page:1,key:'',next:null,off:'',tip:null}); }
+function clean(){ pageUiReset(); M = null; A = {}; D = null; back = null; untoast(); Object.assign(ui,{sort:'asc',q:'',menu:null,page:1,key:'',next:null,off:'',tip:null}); }
 const john = s => { const m = {f:'John',l:'Doe',e:'john@example.net',role:PM,s,exp:days(s==='Expired'?-1:7)}; st.members.splice(6,0,m); st.invite = m.e; return m; };
 const lead = () => st.roles.push({n:'Team Lead',p:[1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]});
 const gone = () => { const m = by('jessica@example.com'); st.gone = {...m}; st.members.splice(st.members.indexOf(m),1); };
@@ -376,7 +379,8 @@ function start(id){
   const n = st.notes; st = fresh(); st.notes = n; clean(); protoOpen = false; let to = 'members', then = null; const jes = 'jessica@example.com';
   const inv = (first,last,email) => () => { M = {t:'invite',first,last,email,role:PM,seen:true}; };
   switch(id){
-    case 'pm': st.me = 'joseph@example.com'; break; case 'pm-details': st.me = 'joseph@example.com'; to = 'details'; break; case 'view-details': st.me = 'jessica@example.com'; to = 'details'; break;
+    case 'pm': st.me = 'joseph@example.com'; break; case 'pm-details': st.me = 'joseph@example.com'; to = 'details'; break; case 'pm-dashboard': st.me = 'joseph@example.com'; to = 'page/Dashboard'; break; case 'pm-agents': st.me = 'joseph@example.com'; to = 'page/Agents'; break; case 'pm-pay': st.me = 'joseph@example.com'; to = 'page/Pay Rates'; break;
+    case 'view-agents': st.me = 'jessica@example.com'; to = 'page/Agents'; break; case 'view-pay': st.me = 'jessica@example.com'; to = 'page/Pay Rates'; break; case 'view-details': st.me = 'jessica@example.com'; to = 'details'; break;
     case 'qa-menu': st.me = 'jenny@example.com'; to = 'page/Dashboard'; break; case 'qa-link': st.me = 'jenny@example.com'; break;
     case 'invite': then = () => act.invite(); break;
     case 'invite-invalid': then = inv('John','Doe','john@example'); break; case 'invite-member': then = inv('Joseph','Smith','joseph@example.com'); break;
@@ -413,7 +417,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => { e.preventDefault(); });
 document.addEventListener('input', e => {
-  const k = e.target.dataset.i; if(!k) return; const [o, f] = k.split('.'), t = {M, A, D, U:ui}[o]; let v = e.target.value;
+  const k = e.target.dataset.i; if(!k) return; const [o, f] = k.split('.'), t = {M, A, D, U:ui, R}[o]; let v = e.target.value; if(o === 'R') v = v.replace(/[^\d.]/g,'');
   if(f === 'code'){ v = v.replace(/\D/g,'').slice(0,6); e.target.value = v; t.err = false; } if(o === 'M' && f === 'email') M.seen = false;
   t[f] = v; if(o === 'U'){ ui.page = 1; ui.menu = null; } render();
 });
