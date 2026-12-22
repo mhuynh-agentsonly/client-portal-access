@@ -122,7 +122,8 @@ h1 .btn{font-size:16px;line-height:21px}
 
 /* Members table: sort, search, padlock tooltip */
 .srt{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;font-weight:500;font-size:14px;line-height:20px;border-radius:4px}.srt svg{width:10px;height:14px}.srt path{fill:#d0d5dd}.srt.asc .u,.srt.desc .d{fill:#101828}.srt:hover path{fill:#98a2b3}.srt.asc:hover .u,.srt.desc:hover .d{fill:#101828}
-.srch{padding:0 24px 20px;position:relative;width:368px;max-width:100%}.srch label>svg{position:absolute;left:38px;top:10px}.srch .in{padding:9px 40px 9px 42px}.srch>button{position:absolute;right:32px;top:6px;border:0;background:none;padding:4px;display:flex;border-radius:4px}
+.tabs~.hd{border-bottom:1px solid var(--g200)}
+.srch{padding:12px 24px;position:relative;width:368px;max-width:100%}.srch label>svg{position:absolute;left:38px;top:22px}.srch .in{padding:9px 40px 9px 42px}.srch>button{position:absolute;right:32px;top:18px;border:0;background:none;padding:4px;display:flex;border-radius:4px}
 .none{border-top:1px solid var(--g150);padding:56px 24px;text-align:center;font-size:14px;line-height:20px;color:var(--g500)}.none b{display:block;font-size:16px;line-height:24px;font-weight:500;color:var(--g900);margin-bottom:4px}
 .nm{white-space:nowrap}.box{container-type:inline-size}
 @container (max-width:900px){.tabs~table th,.tabs~table td{padding-left:12px;padding-right:12px}.tabs~table th:first-child,.tabs~table td:first-child{padding-left:24px}}
