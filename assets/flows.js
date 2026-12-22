@@ -4,7 +4,8 @@ const FLOWS = [
   ['Who sees what', [
     ['owner','Project Owner: can manage members'],
     ['pm','Project Manager: can only view members'],
-    ['pm-details','Project Manager: can only view details'],
+    ['pm-details','Project Manager: can edit project details'],
+    ['view-details','Client Observer: can only view project details'],
     ['qa-menu','QA: no Project Settings in the menu'],
     ['qa-link','QA: opens a link without access']], '01 and 06'],
   ['Invite someone', [

@@ -44,13 +44,14 @@ const NOTES = {
   ]
  ],
  "1e": [
-  "Project Details – Project Manager",
+  "Project Details – view only (Client Observer)",
   "17790-41090",
   [
-   "A label, not a switch. Only the Project Owner can change the project status.",
-   "Shown to every role with View Only for Project Settings. Delete Project and Save Changes are hidden.",
+   "A label, not a switch. Only roles with Edit Access for Project Settings can change the project status.",
+   "Shown to every role with View Only for Project Settings. Client Observer is an example. Delete Project and Save Changes are hidden.",
    "The system must also reject edits and deletions sent by these roles, not only hide the buttons.",
-   "Assumption: Upload project image is hidden, and all fields are read only."
+   "Assumption: Upload project image is hidden, and all fields are read only.",
+   "Project Managers and the Project Owner have Edit Access, so they see the page with every control, as on the live site."
   ]
  ],
  "2": [

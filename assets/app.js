@@ -46,12 +46,12 @@ const PO = 'Project Owner', PM = 'Project Manager';
 /* label, permission it follows, icon number, icon background. Names and order match the live Client Portal. */
 const NAV = [['Dashboard',0,0,'#e9fef9'],['Project Metrics',1,1,'#f0f9ff'],['Star Rating',2,2,'#fffaeb'],['Pay Rates',3,3,'#e9fef9'],['Platform Experience',4,4,'#e0f2fe'],['Schedule',5,5,'#fffaeb'],['Contacts',6,6,'#e9fef9'],['Agents',7,7,'#e0f2fe'],['Project Invoices',8,9,'#e9fef9'],['Agent Invoices',9,10,'#f0f9ff'],null,['Project Settings',SET,11,'#f9f5ff'],['Agent Requirements',12,11,'#f9f5ff'],['Training',13,12,'#f9f5ff'],['Legal',14,13,'#f9f5ff'],['Integrations',15,14,'#f9f5ff']];
 const DAY = 864e5, days = n => Date.now() + n*DAY;
-const KEY = 'client-portal-access-prototype-v1';
+const KEY = 'client-portal-access-prototype-v2';
 function fresh(){
   const m = (f,l,e,role,s,exp) => ({f,l,e,role,s:s||'Active',exp});
   return {me:'janet@example.com', project:1, invite:'john@example.net', link:'', gone:null, other:true, acct:false, notes:false, active:true,
     det:{name:'Data Labeling Project', desc:'Lorem ipsum dolor sit amet', url:'https://contacts.example.com/start', ver:false, contact:'Inbound', hiring:true},
-    roles:[{n:PO,p:Array(16).fill(2)},{n:PM,p:[1,2,2,2,1,2,1,1,1,1,1,1,1,1,1,1]},{n:'Client Observer',p:[1,1,2,1,0,1,0,1,0,0,0,0,0,0,0,0]},{n:'QA',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0]},{n:'WFM',p:[1,1,0,0,0,2,0,1,0,0,0,0,0,0,0,0]}],
+    roles:[{n:PO,p:Array(16).fill(2)},{n:PM,p:[1,2,2,2,1,2,1,1,1,1,2,1,1,1,1,1]},{n:'Client Observer',p:[1,1,2,1,0,1,0,1,0,0,1,0,0,0,0,0]},{n:'QA',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0]},{n:'WFM',p:[1,1,0,0,0,2,0,1,0,0,0,0,0,0,0,0]}],
     members:[m('Janet','Doe','janet@example.com',PO),m('Joseph','Smith','joseph@example.com',PM),m('Sam','Doe','sam@example.com',PM),m('Jessica','Chow','jessica@example.com','Client Observer'),m('Jenny','Brown','jenny@example.com','QA'),m('Chris','Smith','chris@example.com','WFM'),m('Anna','Lee','anna@example.org','Client Observer','Expired',days(-2)),m('Sunny','Chang','sunny@example.com',PM),m('Dan','Lee','dan@example.com','Client Observer')]};
 }
 let st; try{ st = JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!st || !st.members) st = fresh();
@@ -115,7 +115,7 @@ function detailsPage(p){
   const row = (a,b) => `<div class="kvr"><span>${a}</span><span>${esc(b)}</span></div>`, sec = x => `<div class="sec">${x}</div>`;
   const sw = (k,t,on) => `<button class="sw" role="switch" aria-checked="${on}" data-a="sw" data-v="${k}"><i></i>${t}</button>`;
   return tabs(0,p) + `<div class="det"><div class="hh"><h2>Project Details</h2>${own?sw('active',st.active?'Active':'Inactive',st.active):`<span class="bdg lg ${st.active?'g':''}">${st.active?'Active':'Inactive'}</span>`}</div>
-  ${own?'':`<div class="note">${ic('info')}Only the Project Owner can edit project details.</div>`}
+  ${own?'':`<div class="note">${ic('info')}Your role can only view project details.</div>`}
   <div class="secs">${sec(`<span>Details</span><label class="f"><span>Project name</span><input class="in" data-i="D.name" value="${esc(d.name)}" ${dis}></label><label class="f"><span>Description</span><textarea class="in" data-i="D.desc" ${dis}>${esc(d.desc)}</textarea></label><label class="f"><span>Project ID</span><input class="in" value="ExampleProjectId1234" disabled></label><label class="f"><span>Handle contacts link</span><input class="in" data-i="D.url" value="${esc(d.url)}" ${dis}></label>${own?`<div><span class="lb">Upload project image (optional)</span><button class="upl" data-a="np" data-v="Uploading an image">${ic('up','#667085')}<br><span class="lk">Click to upload</span> or drag and drop<br>SVG, PNG, JPG or GIF (max. 5MB/file)</button></div>`:''}`)}
   ${sec(row('Task Type','Data Labeling'))}${sec(row('Payout Timing','Real-time Pay'))}
   ${own?sec(`<span>Verification Required</span>${sw('ver','Full verification',d.ver)}`)+sec(`<span>Contact Type</span><div style="display:flex;gap:48px">${['Inbound','Outbound','Both'].map(c=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="radio" class="rad" name="ct" data-a="ct" data-v="${c}" ${d.contact===c?'checked':''} style="${d.contact===c?'border-color:#6938ef;background:radial-gradient(circle,#6938ef 0 5.5px,#fff 6px)':''}">${c}</label>`).join('')}</div>`)+sec(`<span>Hiring Status</span>${sw('hiring','Hiring',d.hiring)}`):sec(row('Full verification',d.ver?'Required':'Not required'))+sec(row('Contact Type',d.contact))+sec(row('Hiring Status',d.hiring?'Hiring':'Not hiring'))}
@@ -251,7 +251,7 @@ function screenKey(){
   if(ui.key) return ui.key;
   if(st.project === 2) return '';
   if(denied(p, q)) return '1d';
-  return p==='members'?(isOwner()?'1':'1b'):p==='details'?(isOwner()?'':'1e'):p==='roles'?'20':q.some(v=>!v)?'1c':'';
+  return p==='members'?(isOwner()?'1':'1b'):p==='details'?(q[SET]===2?'':'1e'):p==='roles'?'20':q.some(v=>!v)?'1c':'';
 }
 const denied = (p, q) => p==='roles' ? !isOwner() : p==='members' ? !q[MEM] : p==='details' ? !q[SET] : p.startsWith('page/') ? !NAV.some(n => n && n[0]===p.slice(5) && canNav(n,q)) : false;
 
@@ -376,7 +376,7 @@ function start(id){
   const n = st.notes; st = fresh(); st.notes = n; clean(); protoOpen = false; let to = 'members', then = null; const jes = 'jessica@example.com';
   const inv = (first,last,email) => () => { M = {t:'invite',first,last,email,role:PM,seen:true}; };
   switch(id){
-    case 'pm': st.me = 'joseph@example.com'; break; case 'pm-details': st.me = 'joseph@example.com'; to = 'details'; break;
+    case 'pm': st.me = 'joseph@example.com'; break; case 'pm-details': st.me = 'joseph@example.com'; to = 'details'; break; case 'view-details': st.me = 'jessica@example.com'; to = 'details'; break;
     case 'qa-menu': st.me = 'jenny@example.com'; to = 'page/Dashboard'; break; case 'qa-link': st.me = 'jenny@example.com'; break;
     case 'invite': then = () => act.invite(); break;
     case 'invite-invalid': then = inv('John','Doe','john@example'); break; case 'invite-member': then = inv('Joseph','Smith','joseph@example.com'); break;
