@@ -22,7 +22,7 @@ const NOTES = {
    "Roles with No Access to Project Members, for example QA, can’t open this page, even with a direct link. See 1c and 1d.",
    "The system must also block these actions, not only hide the buttons.",
    "Everyone who can open this page can search and sort.",
-   "Show the View only label next to the Project Members title, not next to Project Settings. Each tab has its own access: a Project Manager can edit Project Details, but only view Project Members."
+   "Show the View only label next to the Project Members title, not next to Project Settings. Each tab has its own access: a Project Manager can edit Project Details, but only view Project Members. On hover or keyboard focus it says “Only the Project Owner can invite members and manage roles.”"
   ]
  ],
  "1c": [
