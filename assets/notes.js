@@ -326,27 +326,53 @@ const NOTES = {
    "Opened from the options menu on a member’s row. The new Project Owner doesn’t need to accept.",
    "Assumption: the current Project Owner becomes a Project Manager.",
    "Assumption: if the Project Owner left the company or can’t be reached, AO ops handles the transfer manually. It isn’t part of the Client Portal.",
-   "A project always has one Project Owner. Continue sends the email code; nothing changes yet. This always needs a new code, even if one was entered in the last 2 hours."
+   "A project always has one Project Owner. Continue sends the email code; nothing changes yet."
   ]
  ],
  "14": [
-  "Email code – just opened",
+  "Transfer ownership: email code",
   "17769-12681",
   [
-   "Shown before inviting someone, changing someone’s role, transferring ownership, removing someone, editing a role, or deleting a role that people have. The text says which one it is.",
-   "Assumption: after a correct code, don’t ask again for 2 hours. The time starts when the code is entered and doesn’t restart. Make the length easy to change.",
-   "Assumption: the 2 hours only count in the browser where the code was entered. Signing out or resetting the password ends them.",
-   "Assumption: transferring ownership always needs a new code, so leave out “We won’t ask again for 2 hours.”",
-   "When inviting or removing someone, or transferring ownership, Back returns to the last pop-up and keeps the details.",
-   "Send the code to the signed-in Project Owner’s email.",
+   "Assumption: always ask for a new code here, even if one was entered in the last 2 hours.",
+   "Send the code to the current Project Owner’s email.",
    "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one.",
+   "Back returns to the Transfer ownership pop-up.",
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
   ]
  ],
  "15": [
-  "Email code – code entered",
+  "Transfer ownership: code entered",
   "17769-13201",
-  []
+  [
+   "The system must check again that the signed-in person is the Project Owner, and that the new owner is still an Active member."
+  ]
+ ],
+ "C1": [
+  "Email code",
+  "",
+  [
+   "Shown before inviting someone, changing someone’s role or removing someone. The text and the button say which one it is.",
+   "Assumption: after a correct code, don’t ask again for 2 hours, including for editing or deleting a role. The time doesn’t restart. It only counts in this browser, and ends when the person signs out or resets their password. Make the length easy to change.",
+   "Send the code to the signed-in Project Owner’s email.",
+   "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one.",
+   "When inviting or removing someone, Back returns to the last pop-up and keeps the details.",
+   "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
+  ]
+ ],
+ "C2": [
+  "Email code: code entered",
+  "",
+  [
+   "The system must check that the signed-in person is the Project Owner before making the change."
+  ]
+ ],
+ "C3": [
+  "Email code: wrong code",
+  "",
+  [
+   "Keep the pop-up open and change nothing.",
+   "Assumption: after 5 wrong codes, stop accepting that code and ask for a new one."
+  ]
  ],
  "16": [
   "Project Owner changed",
@@ -381,7 +407,7 @@ const NOTES = {
   ]
  ],
  "15a": [
-  "Email code – wrong code",
+  "Transfer ownership: wrong code",
   "17769-14848",
   [
    "Keep the pop-up open and change nothing.",

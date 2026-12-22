@@ -260,7 +260,7 @@ function screenKey(){
   if(M) switch(M.t){
     case 'invite': { const e = M.seen && M.email ? mailErr(M.email) : ''; return e ? (/valid/.test(e)?'4a':/member/.test(e)?'4b':'4c') : ui.menu==='role'?'3':ready.invite()?'4':'2'; }
     case 'transfer': return '13'; case 'change': return ui.menu==='role'?'10':M.role?({down:'11a'}[diff(by(M.e).role,M.role)]||'11'):'9';
-    case 'code': { const o = M.for!=='role'; if(M.for==='del') return M.err?'29c':'28b'; return M.err?(o?'15a':'29a'):ready.code()?(o?'15':'29'):(o?'14':'28'); }
+    case 'code': return ({owner:['14','15','15a'],role:['28','29','29a'],del:['28b','28b','29c']}[M.for] || ['C1','C2','C3'])[M.err?2:ready.code()?1:0];
     case 'remove': return M.why.trim()?'18':'17'; case 'create': return nameUsed()?'22a':ready.create()?'22':'21';
     case 'edit': return editDirty()?'26':'25'; case 'confirm': return '27'; case 'del': return !holders(M.old).length?'32':ready.del()?'24b':'24a';
   }
