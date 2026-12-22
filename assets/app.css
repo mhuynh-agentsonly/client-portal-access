@@ -27,7 +27,7 @@ button{line-height:21px}
 .main::before{content:"";position:absolute;right:0;top:0;width:470px;height:565px;pointer-events:none;background:radial-gradient(circle,#ededf5 19px,transparent 20px) right -4px top -26px/82px 82px,radial-gradient(circle,#ededf5 19px,transparent 20px) right 37px top 15px/82px 82px;-webkit-mask-image:linear-gradient(218deg,#000 45%,transparent 46%);mask-image:linear-gradient(218deg,#000 45%,transparent 46%)}
 .wrap{position:relative}
 h1{font-size:32px;line-height:48px;font-weight:700;color:var(--title);margin:0 0 48px;display:flex;align-items:center;gap:16px}h1 .r{margin-left:auto}
-h1 .back{border:0;background:none;padding:4px;margin:0 -4px;border-radius:6px;display:flex}h1 .back:hover{background:var(--g200)}
+h1 .back{border:0;background:none;color:#6359e9;padding:4px;margin:0 -4px;border-radius:6px;display:flex}h1 .back:hover{background:var(--g200)}
 .box{background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .tabs{display:flex;gap:48px;height:64px;padding:0 32px;background:#e8e8ff;border-radius:12px 12px 0 0}
 .tabs button{border:0;background:none;padding:4px 0 0;font-weight:600;color:#77778d;border-bottom:6px solid transparent}.tabs button:hover{color:var(--title)}.tabs .on{color:var(--title);border-color:var(--line)}

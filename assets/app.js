@@ -130,7 +130,7 @@ const pend = n => st.members.filter(m => m.role === n && m.s === 'Invited').leng
 const mem = n => n ? n+' member'+(n>1?'s':'') : 'No members';
 const lvl = (v) => v ? `<span class="bdg ${v===2?'v':''}">${LV[v]}</span>` : 'No Access';
 function rolesPage(){
-  return `<h1><button class="back" data-a="go" data-v="members" aria-label="Back to Project Members">${ic('back','#1d1d41',24)}</button>Manage Roles<button class="btn p r" data-a="create">${ic('plus','#fff')}Create New Role</button></h1>
+  return `<h1><button class="back" data-a="go" data-v="members" aria-label="Back to Project Members">${ic('back','currentColor',24)}</button>Manage Roles<button class="btn p r" data-a="create">${ic('plus','#fff')}Create New Role</button></h1>
   <div class="box rt" id="rt"><table><thead><tr><th>Page</th>${st.roles.map(r=>`<th data-k="${esc(r.n)}"><div><span title="${esc(r.n)}">${esc(r.n)}<small>${mem(cnt(r.n))}</small></span>${r.n===PO?LOCK('This role can’t be edited or deleted. It always has full access.'):`<button class="dots" data-a="rmenu" data-v="${esc(r.n)}" aria-label="Options for ${esc(r.n)}" aria-haspopup="menu" aria-expanded="${ui.menu==='r:'+r.n}">${ic('dots')}</button>`}</div></th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${st.roles.map(r=>`<td data-k="${esc(r.n)}">${lvl(r.p[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   ${ui.menu&&ui.menu.startsWith('r:')?`<div class="pop rolepop" data-pop role="menu" style="left:${ui.at[0]}px;top:${ui.at[1]}px">${mi('edit',ui.menu.slice(2),'edit','Edit role')}${mi('del',ui.menu.slice(2),'trash','Delete role')}</div>`:''}`;
 }
