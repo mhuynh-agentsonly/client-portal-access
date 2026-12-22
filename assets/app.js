@@ -275,7 +275,7 @@ function render(){
   morph($('app'), view()); morph($('modal'), modal());
   $('app').inert = !!M; document.body.style.overflow = M ? 'hidden' : '';
   const nv = document.querySelector('.side nav'), on = nv && nv.querySelector('.on');
-  if(on && on.dataset.k !== ui.nav){ ui.nav = on.dataset.k; if(on.offsetTop + on.offsetHeight > nv.scrollTop + nv.clientHeight + nv.offsetTop) nv.scrollTop = on.offsetTop; }
+  if(on && on.dataset.k !== ui.nav){ ui.nav = on.dataset.k; const n = nv.getBoundingClientRect(), o = on.getBoundingClientRect(); if(o.bottom + 24 > n.bottom) nv.scrollTop += o.bottom + 24 - n.bottom; else if(o.top < n.top) nv.scrollTop += o.top - n.top - 24; }
   const d = document.querySelector('.dlg');
   if(d && d.dataset.k !== kind) (d.querySelector('input:not([type=radio]),textarea') || d.querySelector('footer .btn:last-child')).focus();
   if(!d && had && back && back.isConnected) back.focus({preventScroll:true});
