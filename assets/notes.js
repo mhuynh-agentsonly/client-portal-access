@@ -298,6 +298,7 @@ const NOTES = {
   "17769-10498",
   [
    "Compare the new role with the current role and show if access will increase or decrease. If both roles have the same permissions, show the grey “Access stays the same” message instead of a warning.",
+   "If the person gets more access to any page, the button says Continue and an email code is needed. Nothing changes until the code is correct. If access only decreases or stays the same, the button says Change role and no code is needed.",
    "The system must check that the signed-in person is the Project Owner before changing the role."
   ]
  ],
@@ -312,8 +313,8 @@ const NOTES = {
   "Change role – access decreases",
   "17769-11569",
   [
-   "Show this message when the new role has fewer permissions. QA permissions are only an example.",
-   "If a role change adds and removes permissions, use the title “Access will change”."
+   "Show this message when the new role has fewer permissions. No email code is needed. QA permissions are only an example.",
+   "If a role change adds and removes permissions, use the title “Access will change”. This needs an email code, the same as when access increases."
   ]
  ],
  "13": [
@@ -328,6 +329,7 @@ const NOTES = {
   "Email code – just opened",
   "17769-12681",
   [
+   "Shown when the Project Owner gives someone more access, or makes someone else the Project Owner. The text says which change it is.",
    "Send the code to the signed-in Project Owner’s email.",
    "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one.",
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"

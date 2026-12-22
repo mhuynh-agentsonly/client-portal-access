@@ -47,7 +47,7 @@ const FLOWS = [
     ['create-role','Create a role'],
     ['role-used','Error: role name in use']], '06 and 07'],
   ['Change someone’s role', [
-    ['change-role','Access increases'],
+    ['change-role','Access increases: confirm with a code'],
     ['change-less','Access decreases'],
     ['change-owner','Make someone else the Project Owner'],
     ['code-wrong','Error: wrong email code']], '08'],

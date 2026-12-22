@@ -223,11 +223,11 @@ function modal(){
     let a = '';
     if(M.role === PO) a = alertBox('You will no longer be the Project Owner', `${full(m)} will become the Project Owner. You will become ${an(pmRole())}.`);
     else if(M.role){ const x = diff(m.role, M.role); a = x==='up' ? alertBox('Access will increase',`${full(m)} will be able to see and edit more of this project.`) : x==='down' ? alertBox('Access will decrease',`${full(m)} will lose access to some pages.`) : x==='mix' ? alertBox('Access will change',`${full(m)} will get more access to some pages and less to others.`) : `<div class="al n" role="status">${ic('info')}<div><b>Access stays the same</b>${esc(m.role)} and ${esc(M.role)} have the same permissions.</div></div>`; }
-    return dlg('Change role',`<p>The new role starts as soon as you change it.</p>${who(m)}${rolePick('New role','role',st.roles.map(r=>r.n).filter(n=>n!==m.role))}${a}${M.role?summary(M.role):''}`, foot('Cancel',M.role===PO?'Continue':'Change role','dochange'));
+    return dlg('Change role',`<p>The new role starts as soon as you change it.</p>${who(m)}${rolePick('New role','role',st.roles.map(r=>r.n).filter(n=>n!==m.role))}${a}${M.role?summary(M.role):''}`, foot('Cancel',M.role===PO||needsCode(m)?'Continue':'Change role','dochange'));
   }
   if(M.t === 'code'){
-    const o = M.for === 'owner', x = M.for === 'del';
-    return dlg('Confirm it’s you',`<p>To ${x?'delete this role':o?'change the Project Owner':'change this role'}, enter the 6-digit code we sent to ${esc(st.me)}.</p><label class="f"><span>Email code</span><input class="in ${M.err||(M.tried&&!ready.code())?'bad':''}" data-i="M.code" value="${esc(M.code)}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Enter 6-digit code">${M.err?`<div class="hint bad" role="alert">${CODE_ERR}</div>`:M.tried&&!ready.code()?`<div class="hint bad" role="alert">Enter the 6-digit code. <button type="button" class="lk" data-a="resendcode">Resend code</button></div>`:`<div class="hint">${M.re?'We sent a new code. ':'Didn’t get the code? '}<button type="button" class="lk" data-a="resendcode">Resend code</button></div>`}</label>`, foot('Cancel',x?'Delete role':o?'Change role':'Apply changes','checkcode',0,x));
+    const o = M.for === 'owner', x = M.for === 'del', p = M.for === 'person';
+    return dlg('Confirm it’s you',`<p>To ${x?'delete this role':o?'change the Project Owner':p?`change ${esc(full(by(M.e)))}’s role`:'change this role'}, enter the 6-digit code we sent to ${esc(st.me)}.</p><label class="f"><span>Email code</span><input class="in ${M.err||(M.tried&&!ready.code())?'bad':''}" data-i="M.code" value="${esc(M.code)}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Enter 6-digit code">${M.err?`<div class="hint bad" role="alert">${CODE_ERR}</div>`:M.tried&&!ready.code()?`<div class="hint bad" role="alert">Enter the 6-digit code. <button type="button" class="lk" data-a="resendcode">Resend code</button></div>`:`<div class="hint">${M.re?'We sent a new code. ':'Didn’t get the code? '}<button type="button" class="lk" data-a="resendcode">Resend code</button></div>`}</label>`, foot('Cancel',x?'Delete role':o||p?'Change role':'Apply changes','checkcode',0,x));
   }
   if(M.t === 'remove') return dlg('Remove from project?',`<p>You can invite this person again later.</p>${who(m)}${alertBox('Access ends immediately',`${full(m)} will lose access to this project. Their account and other projects won’t change.`,1)}<label class="f"><span>Reason</span><textarea class="in ${M.tried&&!M.why.trim()?'bad':''}" data-i="M.why" placeholder="Enter a reason">${esc(M.why)}</textarea>${need(M.why,'Enter a reason.')}</label>`, foot('Cancel','Remove','doremove',0,1));
   if(M.t === 'create' || M.t === 'edit'){
@@ -245,6 +245,8 @@ function modal(){
     return dlg(`Delete ${M.old}?`,`<p>${p.join(', ').replace(/, ([^,]*)$/,' and $1')} ${l.length>1?'have':'has'} this role. Choose a new role for ${c===l.length?'each person':'each one'}. You can’t undo this.</p><ul class="mvl">${l.map(holderRow).join('')}</ul>`, foot('Back','Continue','delcode',0,0,'backedit'));
   }
 }
+/* More access on any page needs an email code first. Less access or the same doesn't. */
+const needsCode = m => M.role && M.role !== PO && ['up','mix'].includes(diff(m.role, M.role));
 function diff(a, b){ let u=0,d=0; const x=role(a)?role(a).p:Array(16).fill(0), y=role(b).p; x.forEach((v,i)=>{ if(y[i]>v)u++; if(y[i]<v)d++; }); return u&&d?'mix':u?'up':d?'down':''; }
 
 /* ---------- which Figma screen is this? ---------- */
@@ -252,7 +254,7 @@ function screenKey(){
   if(M) switch(M.t){
     case 'invite': { const e = M.seen && M.email ? mailErr(M.email) : ''; return e ? (/valid/.test(e)?'4a':/member/.test(e)?'4b':'4c') : ui.menu==='role'?'3':ready.invite()?'4':'2'; }
     case 'change': return M.role===PO?'13':ui.menu==='role'?'10':M.role?({down:'11a'}[diff(by(M.e).role,M.role)]||'11'):'9';
-    case 'code': { const o = M.for==='owner'; if(M.for==='del') return M.err?'29c':'28b'; return M.err?(o?'15a':'29a'):ready.code()?(o?'15':'29'):(o?'14':'28'); }
+    case 'code': { const o = M.for==='owner'||M.for==='person'; if(M.for==='del') return M.err?'29c':'28b'; return M.err?(o?'15a':'29a'):ready.code()?(o?'15':'29'):(o?'14':'28'); }
     case 'remove': return M.why.trim()?'18':'17'; case 'create': return nameUsed()?'22a':ready.create()?'22':'21';
     case 'edit': return editDirty()?'26':'25'; case 'confirm': return '27'; case 'del': return !holders(M.old).length?'32':ready.del()?'24b':'24a';
   }
@@ -372,6 +374,7 @@ const next = (id,t,b,a) => ui.next = {id,t,b,a};
 /* ---------- actions ---------- */
 function join(m){ m.s = 'Active'; m.exp = undefined; st.me = m.e; st.project = 1; st.link = ''; if(A.name && A.name.trim()){ const w = A.name.trim().split(/\s+/); m.f = w.shift(); m.l = w.join(' '); }
   const f = first(role(m.role).p); go(f ? 'page/'+f : 'members'); toast('You joined Project Name 1', `Your role is ${m.role}.`, '5e'); next('own','Next, see the new status as the Project Owner.','Back to the Project Owner','asowner'); setTimeout(()=>{ ui.key='5e'; render(); },0); }
+const setrole = (m, r) => { m.role = r; M = null; toast('Role changed',`${full(m)} is now ${an(r)}.`,'12'); };
 function codeTry(o, ok){ if(!/^\d{6}$/.test(o.code||'') || o.code === '000000'){ o.err = true; o.n = (o.n||0)+1; } else ok(); }
 function inviteOut(m, t, d, key){ m.s = 'Invited'; m.exp = days(7); st.invite = m.e; st.link = ''; st.signed = null; st.other = true; ui.q = ''; ui.page = Math.floor(shown().indexOf(m)/ui.per)+1; toast(t, d, key); next('ma',`Next, see what ${m.f} gets.`,'Open the invitation email','asinvited'); }
 const act = {
@@ -394,10 +397,10 @@ const act = {
   revoke: v => { const m = by(v); ui.menu = null; st.members.splice(st.members.indexOf(m),1); st.invite = m.e; st.guest = {...m}; st.signed = null; toast('Invitation revoked',`${full(m)} can no longer use the link to join this project.`,'6b'); next('rv',`Next, see what ${m.f} sees after opening the old link.`,'Open the old link','openinv'); },
   unlist: v => { const m = by(v); st.members.splice(st.members.indexOf(m),1); st.invite = m.e; st.guest = {...m}; ui.menu = null; },
   change: v => open({t:'change',e:v,role:''}), remove: v => open({t:'remove',e:v,why:''}),
-  dochange: () => { if(!ready.change()) return missing(); const m = by(M.e); if(M.role === PO){ M = {t:'code',for:'owner',e:m.e,code:''}; return; } m.role = M.role; M = null; toast('Role changed',`${full(m)} is now ${an(m.role)}.`,'12'); },
+  dochange: () => { if(!ready.change()) return missing(); const m = by(M.e); if(M.role === PO){ M = {t:'code',for:'owner',e:m.e,code:''}; return; } if(needsCode(m)){ M = {t:'code',for:'person',e:m.e,role:M.role,code:''}; return; } setrole(m, M.role); },
   doremove: () => { if(!ready.remove()) return missing(); const m = by(M.e); st.gone = {...m}; st.other = true; st.members.splice(st.members.indexOf(m),1); M = null; toast('Member removed',`${full(m)} can no longer access this project.`,'19'); next('rm',`Next, see what ${m.f} gets.`,'Open the email','mailgone'); },
   checkcode: () => !ready.code() ? missing() : codeTry(M, () => {
-    if(M.for === 'del') act.dodelete(); else if(M.for === 'owner'){ const m = by(M.e); owner().role = pmRole(); m.role = PO; M = null; toast('Project Owner changed',`${full(m)} is now the Project Owner. You are ${an(pmRole())}.`,'16'); }
+    if(M.for === 'del') act.dodelete(); else if(M.for === 'person') setrole(by(M.e), M.role); else if(M.for === 'owner'){ const m = by(M.e); owner().role = pmRole(); m.role = PO; M = null; toast('Project Owner changed',`${full(m)} is now the Project Owner. You are ${an(pmRole())}.`,'16'); }
     else { const r = role(M.old), n = M.name.trim(); st.members.forEach(m => { if(m.role === r.n) m.role = n; }); r.n = n; r.p = M.p; M = null; toast('Role updated',`The new permissions for ${n} now apply.`,'30'); } }),
   create: () => { const b = M; if(b){ if(b.t === 'del') b.at = ui.menu.slice(3); ui.menu = null; } else open({}); M = {t:'create',name:'',p:Array(16).fill(0),old:null,from:b}; },
   docreate: () => { if(!ready.create()) return missing(); const n = M.name.trim().replace(/\s+/g,' '), b = M.from; st.roles.push({n,p:M.p}); M = b || null; if(b && b.t === 'del') b.mv[b.at] = n; else if(b) b.role = n; toast('Role created',`You can now give ${n} to members.`,'23'); if(!b) setTimeout(()=>{ const t = $('rt'); if(t) t.scrollTo({left:t.scrollWidth,behavior:'smooth'}); },60); },
