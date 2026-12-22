@@ -51,7 +51,8 @@ const NOTES = {
    "Shown to every role with View Only for Project Settings. Client Observer is an example. Delete Project and Save Changes are hidden.",
    "The system must also reject edits and deletions sent by these roles, not only hide the buttons.",
    "Assumption: Upload project image is hidden, and all fields are read only.",
-   "Project Managers and the Project Owner have Edit Access, so they see the page with every control, as on the live site."
+   "Project Managers and the Project Owner have Edit Access, so they see the page with every control, as on the live site.",
+   "Show the View only label only when a page has fields the person can see but can’t edit. On hover or keyboard focus it says who to ask."
   ]
  ],
  "D1": [
@@ -75,7 +76,8 @@ const NOTES = {
   [
    "Hide the Action column. The live site shows the buttons but disables them.",
    "Filters, sorting and search still work.",
-   "The system must also reject these actions, not only hide the buttons."
+   "The system must also reject these actions, not only hide the buttons.",
+   "No View only label here, because this page has no locked fields."
   ]
  ],
  "P1": [
@@ -93,7 +95,8 @@ const NOTES = {
   [
    "All fields are read only, On and Off are labels, and Save Changes is hidden. On the live site, people can type in the fields but can’t save.",
    "People can still switch country and open each pay rate.",
-   "The system must also reject changes sent by these roles."
+   "The system must also reject changes sent by these roles.",
+   "Show the View only label only when a page has fields the person can see but can’t edit. On hover or keyboard focus it says who to ask."
   ]
  ],
  "2": [
