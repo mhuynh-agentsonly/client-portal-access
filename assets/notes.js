@@ -21,7 +21,8 @@ const NOTES = {
    "Roles with View Only access to Project Members see this screen, for example Project Manager. Hide Invite New, Manage Roles and the options menu, don’t disable them.",
    "Roles with No Access to Project Members, for example QA, can’t open this page, even with a direct link. See 1c and 1d.",
    "The system must also block these actions, not only hide the buttons.",
-   "Everyone who can open this page can search and sort."
+   "Everyone who can open this page can search and sort.",
+   "Show the View only label next to the Project Settings title. In Project Settings, the label follows the open tab: a Project Manager sees it on Project Members, but not on Project Details."
   ]
  ],
  "1c": [
@@ -52,14 +53,14 @@ const NOTES = {
    "The system must also reject edits and deletions sent by these roles, not only hide the buttons.",
    "Assumption: Upload project image is hidden, and all fields are read only.",
    "Project Managers and the Project Owner have Edit Access, so they see the page with every control, as on the live site.",
-   "Show the View only label only when a page has fields the person can see but can’t edit. On hover or keyboard focus it says who to ask."
+   "Show the View only label next to the page title on every page where the role has View Only. On hover or keyboard focus it says who to ask."
   ]
  ],
  "D1": [
   "Dashboard",
   "",
   [
-   "No design change. This page has nothing to edit, so View Only and Edit Access look the same.",
+   "No design change. This page has nothing to edit. With View Only, the only difference is the View only label next to the page title.",
    "Assumption: people with View Only can use Download All, as on the live site."
   ]
  ],
@@ -77,7 +78,7 @@ const NOTES = {
    "Hide the Action column. The live site shows the buttons but disables them.",
    "Filters, sorting and search still work.",
    "The system must also reject these actions, not only hide the buttons.",
-   "No View only label here, because this page has no locked fields."
+   "Show the View only label next to the page title on every page where the role has View Only."
   ]
  ],
  "P1": [
@@ -96,7 +97,7 @@ const NOTES = {
    "All fields are read only, On and Off are labels, and Save Changes is hidden. On the live site, people can type in the fields but can’t save.",
    "People can still switch country and open each pay rate.",
    "The system must also reject changes sent by these roles.",
-   "Show the View only label only when a page has fields the person can see but can’t edit. On hover or keyboard focus it says who to ask."
+   "Show the View only label next to the page title on every page where the role has View Only. On hover or keyboard focus it says who to ask."
   ]
  ],
  "2": [
@@ -552,7 +553,7 @@ Object.assign(NOTES, {
   "",
   [
    "Hide Create New and the edit icons. The live site shows them but disables them.",
-   "No View only label, because this page has no locked fields.",
+   "Show the View only label next to the page title on every page where the role has View Only.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
   ]
@@ -570,7 +571,7 @@ Object.assign(NOTES, {
   "",
   [
    "Hide Create Algorithm. Show Default and Live or Off as labels, not controls. The live site shows the controls but disables them.",
-   "The list has no locked fields, so it has no View only label. The Details page has locked fields, so it has the label.",
+   "Show the View only label next to the page title, on the list and on the Details page.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
   ]
@@ -587,7 +588,7 @@ Object.assign(NOTES, {
   "Platform Experience – View Only",
   "",
   [
-   "Show the View only label, because this page has fields the person can see but can’t edit.",
+   "Show the View only label next to the page title on every page where the role has View Only.",
    "All lists are read only and Save Changes is hidden, on all 3 tabs.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
@@ -607,7 +608,7 @@ Object.assign(NOTES, {
   [
    "Shifts: hide Bulk Schedule and adding or editing shifts. Export Data stays.",
    "Surge: hide Create a Surge.",
-   "Preferred Agents: show the View only label next to the title, because only this tab has locked fields.",
+   "Preferred Agents: all fields are read only and Save Changes is hidden. Show the View only label next to the page title on all 3 tabs.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
   ]
@@ -626,7 +627,7 @@ Object.assign(NOTES, {
   [
    "Search and contact details work the same as with Edit Access.",
    "Assumption: hide the question field, so people can read the AI chat but not ask questions. The live site shows the field but locks it.",
-   "No View only label, because this page has no locked fields.",
+   "Show the View only label next to the page title on every page where the role has View Only.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
   ]
@@ -635,14 +636,14 @@ Object.assign(NOTES, {
   "Project Invoices",
   "",
   [
-   "No design change. This page has nothing to edit, so View Only and Edit Access look the same."
+   "No design change. This page has nothing to edit. With View Only, the only difference is the View only label next to the page title."
   ]
  ],
  "AI2": [
   "Agent Invoices",
   "",
   [
-   "No design change. This page has nothing to edit, so View Only and Edit Access look the same.",
+   "No design change. This page has nothing to edit. With View Only, the only difference is the View only label next to the page title.",
    "The invoice pop-up isn’t part of this prototype. On the live site, people with View Only can also download the invoice as a PDF."
   ]
  ],
@@ -657,7 +658,7 @@ Object.assign(NOTES, {
   "Agent Requirements – View Only",
   "",
   [
-   "Show the View only label, because this page has fields the person can see but can’t edit.",
+   "Show the View only label next to the page title on every page where the role has View Only.",
    "All fields are read only, Skill Test shows Required or Not required, and Save Changes is hidden.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
@@ -675,7 +676,7 @@ Object.assign(NOTES, {
   "Training – View Only",
   "",
   [
-   "Show the View only label, because this page has fields the person can see but can’t edit.",
+   "Show the View only label next to the page title on every page where the role has View Only.",
    "People can still view the documents. Hide Remove, Add Document, Add LMS Integration and Save Changes.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
@@ -694,7 +695,7 @@ Object.assign(NOTES, {
   "",
   [
    "Hide Upload Project Contract. The Actions menu only has View. The live site already works this way.",
-   "No View only label, because this page has no locked fields.",
+   "Show the View only label next to the page title on every page where the role has View Only.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
   ]
@@ -711,7 +712,7 @@ Object.assign(NOTES, {
   "Integrations – View Only",
   "",
   [
-   "Show the View only label, because this page has fields the person can see but can’t edit.",
+   "Show the View only label next to the page title on every page where the role has View Only.",
    "Assumption: people with View Only can see the Instance ID, as on the live site. Check whether they should see any connection details.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."

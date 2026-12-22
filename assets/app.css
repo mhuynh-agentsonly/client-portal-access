@@ -149,7 +149,7 @@ h1 .btn{font-size:16px;line-height:21px}
 .dlg .sel .pop{position:fixed}
 
 /* Dashboard, Agents and Pay Rates */
-.lock.vo{vertical-align:middle}.lock.vo .bdg{background:var(--g200)}h2 .lock.vo{margin-left:12px}
+.lock.vo{vertical-align:middle}.lock.vo .bdg{background:var(--g200)}
 h1 .iv{width:160px;font-size:16px;line-height:21px;font-weight:400;color:var(--g900)}
 .card2{padding:24px}.card2 h2{margin:16px 0;font-size:24px;line-height:31px;color:var(--title)}.sh{font-size:24px;line-height:31px;color:var(--title);margin:40px 0 20px}
 .kp{display:flex;gap:8px}.kp button{border:0;background:none;border-radius:6px;padding:8px 12px;font-weight:500;color:var(--g500)}.kp button:hover{background:var(--g50)}.kp [aria-pressed=true]{background:#e8e8ff!important;color:var(--title)}

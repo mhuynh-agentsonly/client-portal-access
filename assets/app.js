@@ -83,7 +83,10 @@ addEventListener('hashchange', () => { ui.menu = null; M = null; A = {}; D = nul
 
 const sel = (id, val, ph, opts, act, cls='', top='') => `<div class="sel ${cls}" data-pop><button type="button" class="${val?'':'ph'}" data-a="menu" data-v="${id}" aria-haspopup="listbox" aria-expanded="${ui.menu===id}" ${cls==='sm'?'aria-label="Rows per page"':`aria-label="${esc(ph)}: ${esc(val||'none')}"`}>${esc(val||ph)}${ic('down')}</button>${ui.menu===id?`<div class="pop ${cls==='sm'?'':'w'}" role="listbox">${top}${opts.map(o=>`<button type="button" role="option" aria-selected="${o===val}" data-a="${act}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div>`;
 
+/* True when the open page is View Only for this person. In Project Settings it follows the open tab. */
+const viewOnly = (cur, p) => { if(!p || !cur) return false; if(cur === 'Project Settings') return path() === 'members' ? !isOwner() : path() === 'roles' ? false : p[SET] === 1; const n = NAV.find(x => x && x[0] === cur); return !!n && p[n[1]] === 1; };
 function shell(cur, inner, p){
+  if(viewOnly(cur, p)) inner = inner.replace(/(<h1>[\s\S]*?)(?=<span class="r |<\/h1>)/, m => m + VIEWONLY);
   const me = person(), proj = p ? 'Project Name '+st.project : '', list = [];
   if(active()) list.push('Project Name 1'); if(st.gone && st.gone.e === st.me && st.other) list.push('Project Name 2');
   return `<div class="app"><aside class="side"><div class="top"><img src="assets/logo.png" alt="Agents Only">${list.length?sel('proj', proj, 'Select a project', list, 'proj'):''}</div>
@@ -114,7 +117,7 @@ function detailsPage(p){
   const own = p[SET] === 2, d = own ? (D = D || clone(st.det)) : st.det, dis = own ? '' : 'disabled';
   const row = (a,b) => `<div class="kvr"><span>${a}</span><span>${esc(b)}</span></div>`, sec = x => `<div class="sec">${x}</div>`;
   const sw = (k,t,on) => `<button class="sw" role="switch" aria-checked="${on}" data-a="sw" data-v="${k}"><i></i>${t}</button>`;
-  return tabs(0,p) + `<div class="det"><div class="hh"><h2>Project Details${own?'':VIEWONLY}</h2>${own?sw('active',st.active?'Active':'Inactive',st.active):`<span class="bdg lg ${st.active?'g':''}">${st.active?'Active':'Inactive'}</span>`}</div>
+  return tabs(0,p) + `<div class="det"><div class="hh"><h2>Project Details</h2>${own?sw('active',st.active?'Active':'Inactive',st.active):`<span class="bdg lg ${st.active?'g':''}">${st.active?'Active':'Inactive'}</span>`}</div>
   <div class="secs">${sec(`<span>Details</span><label class="f"><span>Project name</span><input class="in" data-i="D.name" value="${esc(d.name)}" ${dis}></label><label class="f"><span>Description</span><textarea class="in" data-i="D.desc" ${dis}>${esc(d.desc)}</textarea></label><label class="f"><span>Project ID</span><input class="in" value="ExampleProjectId1234" disabled></label><label class="f"><span>Handle contacts link</span><input class="in" data-i="D.url" value="${esc(d.url)}" ${dis}></label>${own?`<div><span class="lb">Upload project image (optional)</span><button class="upl" data-a="np" data-v="Uploading an image">${ic('up','#667085')}<br><span class="lk">Click to upload</span> or drag and drop<br>SVG, PNG, JPG or GIF (max. 5MB/file)</button></div>`:''}`)}
   ${sec(row('Task Type','Data Labeling'))}${sec(row('Payout Timing','Real-time Pay'))}
   ${own?sec(`<span>Verification Required</span>${sw('ver','Full verification',d.ver)}`)+sec(`<span>Contact Type</span><div style="display:flex;gap:48px">${['Inbound','Outbound','Both'].map(c=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="radio" class="rad" name="ct" data-a="ct" data-v="${c}" ${d.contact===c?'checked':''} style="${d.contact===c?'border-color:#6938ef;background:radial-gradient(circle,#6938ef 0 5.5px,#fff 6px)':''}">${c}</label>`).join('')}</div>`)+sec(`<span>Hiring Status</span>${sw('hiring','Hiring',d.hiring)}`):sec(row('Full verification',d.ver?'Required':'Not required'))+sec(row('Contact Type',d.contact))+sec(row('Hiring Status',d.hiring?'Hiring':'Not hiring'))}
@@ -280,7 +283,7 @@ function hint(){
   if(!M && ui.next) return ui.next;
   if(ui.tip) return ui.tip;
   if(!M && p === 'page/Contacts' && !ui.tb && !ui.cr) return f('ct','Any search works here.','Search an example','ctex');
-  if(!M && role('Viewer') && p.startsWith('page/')){ const r = (active()||{}).role, n = p.slice(5), same = n === 'Dashboard' || (MORE[n] && !MORE[n][3]); if(r === 'Viewer' && same) return f('ax','This page has nothing to edit, so it looks the same for every role.'); if(r === 'Viewer') return f('ax','This is the view-only version.','See the Edit Access version','axswap'); if(r === PM && !same) return f('ax','This is the Edit Access version.','See the view-only version','axswap'); }
+  if(!M && role('Viewer') && p.startsWith('page/')){ const r = (active()||{}).role, n = p.slice(5), same = n === 'Dashboard' || (MORE[n] && !MORE[n][3]); if(r === 'Viewer' && same) return f('ax','This page has nothing to edit. Only the label is different.','See the Edit Access version','axswap'); if(r === 'Viewer') return f('ax','This is the view-only version.','See the Edit Access version','axswap'); if(r === PM) return f('ax','This is the Edit Access version.','See the view-only version','axswap'); }
   return null;
 }
 /* Pop-ups: the header and buttons stay in place and only the middle scrolls.
@@ -432,7 +435,7 @@ document.addEventListener('pointerup', () => { setTimeout(() => { down = false; 
 const later = f => { if(down) setTimeout(() => later(f), 30); else f(); };
 document.addEventListener('focusout', e => { const k = e.target.dataset.i; if(k === 'M.email') later(() => { if(M && M.t === 'invite' && !M.seen){ M.seen = true; render(); } }); if(k === 'A.pw') later(() => { if(A.f){ A.f = ''; render(); } }); });
 document.addEventListener('focusin', e => { if(e.target.dataset.i === 'A.pw' && path() === 'invite/create' && A.f !== 'pw'){ A.f = 'pw'; setTimeout(render,0); } });
-document.addEventListener('change', e => { if(e.target.dataset.s === 'me' && e.target.value){ st.me = e.target.value; st.project = 1; protoOpen = false; clean(); const p = perms(); go(p && !p[MEM] ? 'page/'+first(p) : 'members'); render(); } });
+document.addEventListener('change', e => { if(e.target.dataset.s === 'me' && e.target.value){ st.me = e.target.value; st.project = 1; protoOpen = false; const at = path(), p = perms(); if(p && /^(page\/|members$|details$)/.test(at)){ if(!denied(at, p)){ keepPlace(clean); return render(); } if(!at.startsWith('page/') && p[SET]){ clean(); go('details'); return render(); } } clean(); go(p && !p[MEM] ? 'page/'+first(p) : 'members'); render(); } });
 document.addEventListener('keydown', e => {
   if(e.key === 'Escape'){ if(protoOpen){ protoOpen = false; return tools(); } if(ui.menu){ ui.menu = null; return render(); } if(M){ act.close(); render(); } return; }
   if(e.key === 'Enter' && e.target.matches('.dlg input:not([type=radio])')){ e.preventDefault(); const b = document.querySelector('.dlg footer .btn:last-child'); if(M && M.t === 'invite') M.seen = true; if(!b.disabled) b.click(); else render(); return; }
