@@ -191,7 +191,7 @@ const editDirty = () => { const r = role(M.old); return M.name.trim() !== r.n ||
 /* Pop-up buttons are always enabled. If something is missing, show an error on it and move to the first one. */
 const need = (v, t) => M.tried && !String(v||'').trim() ? `<div class="hint bad" role="alert">${t}</div>` : '';
 function missing(){ M.tried = true; if('email' in M) M.seen = true;
-  setTimeout(() => { const t = document.querySelector('.dlg .in.bad, .dlg .sel.bad>button, .dlg .perm.bad input:checked, .dlg .hint.bad'); if(!t) return; if(t.matches('input,button,textarea')) t.focus({preventScroll:true}); const p = t.closest('.perm'); (p ? p.parentElement.querySelector('.hint.bad') : t).scrollIntoView({block:'center',behavior:'smooth'}); }, 0); }
+  setTimeout(() => { const t = document.querySelector('.dlg .in.bad, .dlg .sel.bad>button, .dlg .perm.bad input:checked, .dlg .hint.bad'); if(!t) return; if(t.matches('input,button,textarea')) t.focus({preventScroll:true}); const p = t.closest('.perm'); (p ? p.parentElement.querySelector('.hint.bad') : t).scrollIntoView({block:'center'}); }, 0); }
 const ready = {
   change: () => !!M.role, remove: () => M.why.trim(),
   invite: () => M.first.trim() && M.last.trim() && !mailErr(M.email) && M.role,
@@ -278,6 +278,17 @@ function hint(){
   if(!M && ui.next) return ui.next;
   return ui.tip || null;
 }
+/* Pop-ups: the header and buttons stay in place and only the middle scrolls.
+   An open list floats over the pop-up, so the scrolling part can't cut it off. */
+function fitModal(){
+  const d = document.querySelector('.dlg'); if(!d) return;
+  const bd = d.querySelector('.bd'), at = bd.scrollTop; d.classList.remove('scr'); d.classList.toggle('scr', bd.scrollHeight > bd.clientHeight + 1); if(bd.scrollTop !== at) bd.scrollTop = at;
+  const pop = d.querySelector('.sel .pop'); if(!pop) return;
+  const b = pop.parentElement.querySelector('button').getBoundingClientRect(), v = bd.getBoundingClientRect();
+  if(b.bottom < v.top || b.top > v.bottom){ ui.menu = null; return render(); }
+  const under = innerHeight - b.bottom - 24, over = b.top - 24, up = under < 200 && over > under;
+  Object.assign(pop.style, {position:'fixed', left:b.left+'px', right:'auto', width:b.width+'px', maxHeight:Math.min(308, up ? over : under)+'px', top:up ? 'auto' : b.bottom+8+'px', bottom:up ? innerHeight-b.top+8+'px' : 'auto'});
+}
 function render(){
   document.documentElement.style.setProperty('--dock', st.notes ? '340px' : '0px');
   document.body.classList.toggle('noted', !!st.notes);
@@ -287,6 +298,8 @@ function render(){
   const nv = document.querySelector('.side nav'), on = nv && nv.querySelector('.on');
   if(on && on.dataset.k !== ui.nav){ ui.nav = on.dataset.k; const n = nv.getBoundingClientRect(), o = on.getBoundingClientRect(); if(o.bottom + 24 > n.bottom) nv.scrollTop += o.bottom + 24 - n.bottom; else if(o.top < n.top) nv.scrollTop += o.top - n.top - 24; }
   const d = document.querySelector('.dlg');
+  if(d && d.dataset.k !== kind) d.querySelector('.bd').scrollTop = 0;
+  fitModal();
   if(d && d.dataset.k !== kind) (d.querySelector('input:not([type=radio]),textarea') || d.querySelector('footer .btn:last-child')).focus();
   if(!d && had && back && back.isConnected) back.focus({preventScroll:true});
   tools(); save();
@@ -418,7 +431,8 @@ document.addEventListener('keydown', e => {
   if(/^Arrow(Up|Down)$/.test(e.key) && ui.menu){ const l = [...document.querySelectorAll('.pop button')]; if(!l.length) return; e.preventDefault(); const i = l.indexOf(document.activeElement); l[(i + (e.key==='ArrowDown'?1:-1) + l.length) % l.length].focus(); return; }
   if(e.key === 'Tab' && M && !document.activeElement.closest('#strip,#hint,#notesbox')){ const f = [...document.querySelectorAll('.dlg button:not(:disabled),.dlg input:not(:disabled),.dlg textarea')], a = f[0], z = f[f.length-1]; if(!document.activeElement.closest('.dlg')){ e.preventDefault(); a.focus(); } else if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
 });
-addEventListener('scroll', e => { if(ui.menu && ui.menu.startsWith('r:')){ ui.menu = null; render(); } }, true);
+addEventListener('scroll', e => { if(ui.menu && ui.menu.startsWith('r:')){ ui.menu = null; render(); } else if(M && e.target.matches?.('.dlg .bd')) fitModal(); }, true);
+addEventListener('resize', fitModal);
 addEventListener('popstate', () => { M = null; });
 
 const want = new URLSearchParams(location.search).get('flow');
