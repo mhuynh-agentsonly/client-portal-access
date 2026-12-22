@@ -47,13 +47,16 @@ const PO = 'Project Owner', PM = 'Project Manager';
 /* label, permission it follows, icon number, icon background. Names and order match the live Client Portal. */
 const NAV = [['Dashboard',0,0,'#e9fef9'],['Project Metrics',1,1,'#f0f9ff'],['Star Rating',2,2,'#fffaeb'],['Pay Rates',3,3,'#e9fef9'],['Platform Experience',4,4,'#e0f2fe'],['Schedule',5,5,'#fffaeb'],['Contacts',6,6,'#e9fef9'],['Agents',7,7,'#e0f2fe'],['Project Invoices',8,9,'#e9fef9'],['Agent Invoices',9,10,'#f0f9ff'],null,['Project Settings',SET,11,'#f9f5ff'],['Agent Requirements',12,11,'#f9f5ff'],['Training',13,12,'#f9f5ff'],['Legal',14,13,'#f9f5ff'],['Integrations',15,14,'#f9f5ff']];
 const DAY = 864e5, days = n => Date.now() + n*DAY;
-const KEY = 'client-portal-access-prototype-v4';
+const KEY = 'client-portal-access-prototype-v5';
+/* Every new project starts with Project Owner, Project Manager and two starter roles. Starter roles can be edited and deleted like custom roles. */
+const TC = 'Team Coordinator', CO = 'Client Observer', CO_P = [1,1,1,1,0,1,0,1,0,0,1,0,0,0,0,0];
+const STARTERS = () => [{n:TC,p:[1,1,1,0,1,2,2,2,0,0,0,0,1,2,0,0]},{n:CO,p:CO_P.slice()}];
 function fresh(){
   const m = (f,l,e,role,s,exp) => ({f,l,e,role,s:s||'Active',exp});
   return {me:'janet@example.com', project:1, invite:'john@example.net', link:'', gone:null, signed:null, other:true, acct:false, notes:false, active:true, agents:newAgents(), pay:newPay(), pg:newPg(), algs:newAlgs(), def:0,
     det:{name:'Data Labeling Project', desc:'Lorem ipsum dolor sit amet', url:'https://contacts.example.com/start', ver:false, contact:'Inbound', hiring:true},
-    roles:[{n:PO,p:Array(16).fill(2)},{n:PM,p:[2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2]},{n:'Client Observer',p:[1,1,2,1,0,1,0,1,0,0,1,0,0,0,0,0]},{n:'QA',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0]},{n:'WFM',p:[1,1,0,0,0,2,0,1,0,0,0,0,0,0,0,0]}],
-    members:[m('Janet','Doe','janet@example.com',PO),m('Joseph','Smith','joseph@example.com',PM),m('Sam','Doe','sam@example.com',PM),m('Jessica','Chow','jessica@example.com','Client Observer'),m('Jenny','Brown','jenny@example.com','QA'),m('Chris','Smith','chris@example.com','WFM'),m('Anna','Lee','anna@example.org','Client Observer','Expired',days(-2)),m('Sunny','Chang','sunny@example.com',PM),m('Dan','Lee','dan@example.com','Client Observer')]};
+    roles:[{n:PO,p:Array(16).fill(2)},{n:PM,p:[2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2]},...STARTERS(),{n:'QA',p:[1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0]}],
+    members:[m('Janet','Doe','janet@example.com',PO),m('Joseph','Smith','joseph@example.com',PM),m('Sam','Doe','sam@example.com',PM),m('Jessica','Chow','jessica@example.com','Client Observer'),m('Jenny','Brown','jenny@example.com','QA'),m('Chris','Smith','chris@example.com',TC),m('Anna','Lee','anna@example.org','Client Observer','Expired',days(-2)),m('Sunny','Chang','sunny@example.com',PM),m('Dan','Lee','dan@example.com','Client Observer')]};
 }
 let st; try{ st = JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!st || !st.members) st = fresh();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
@@ -70,7 +73,7 @@ const owner = () => st.members.find(m => m.role === PO);
 const active = () => { const m = by(st.me); return m && m.s === 'Active' ? m : null; };
 const person = () => active() || (st.gone && st.gone.e === st.me ? st.gone : by(st.me)) || (st.signed && st.signed.e === st.me ? st.signed : null) || (st.invite === st.me ? guest() : null) || {f:st.me.split('@')[0], l:'', e:st.me, role:''};
 function perms(){
-  if(st.project === 2) return (role(st.gone && st.gone.role) || role('Client Observer') || {p:[1,1,2,1,0,1,0,1,0,0,1,0,0,0,0,0]}).p;
+  if(st.project === 2) return (role(st.gone && st.gone.role) || role(CO) || {p:CO_P}).p;
   const m = active(); return m ? (role(m.role)||{p:Array(16).fill(0)}).p : null;
 }
 /* The person's role in the open project, shown under their name. Empty if they have no access to it. */
@@ -454,7 +457,7 @@ function start(id){
     case 'code-wrong': then = () => { M = {t:'code',for:'person',e:jes,role:PM,code:'000000',err:true}; }; break;
     case 'remove': then = () => { M = {t:'remove',e:jes,why:''}; }; break;
     case 'removed-other': gone(); to = 'email/removed'; break; case 'removed-none': gone(); st.other = false; to = 'email/removed'; break;
-    case 'roles': to = 'roles'; break; case 'create-role': to = 'roles'; then = () => act.create(); break;
+    case 'roles': to = 'roles'; break; case 'new-project': st.members = [owner()]; st.roles = st.roles.slice(0,4); to = 'roles'; break; case 'create-role': to = 'roles'; then = () => act.create(); break;
     case 'role-used': to = 'roles'; then = () => { M = {t:'create',name:'qa',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0],old:null}; }; break;
     case 'edit-role': to = 'roles'; then = () => act.edit('QA'); break; case 'delete-used': to = 'roles'; then = () => { act.edit('Client Observer'); act.del(); }; break;
     case 'delete-role': lead(); to = 'roles'; then = () => { act.edit('Team Lead'); act.del(); }; break;

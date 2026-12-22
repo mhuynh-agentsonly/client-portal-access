@@ -43,6 +43,7 @@ const FLOWS = [
     ['link-revoked-in','Revoked link: already signed in'],
     ['link-used','Already accepted']], '05'],
   ['Roles', [
+    ['new-project','New project: the four roles it starts with'],
     ['roles','Manage Roles'],
     ['create-role','Create a role'],
     ['role-used','Error: role name in use']], '06 and 07'],

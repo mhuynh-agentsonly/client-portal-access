@@ -29,7 +29,7 @@ const NOTES = {
   "No access – side menu (QA)",
   "17787-37251",
   [
-   "Hide every page the role has No Access to. QA is the example here; WFM and Client Observer follow the same rule with their own pages.",
+   "Hide every page the role has No Access to. QA is the example here. Every other role follows the same rule with its own pages.",
    "If a role can open Project Settings but not Project Members, show Project Settings without the Project Members tab.",
    "Assumption: after signing in, open the first page in the side menu that the role can open."
   ]
@@ -407,7 +407,8 @@ const NOTES = {
    "Keep the Page column in place when the table scrolls sideways, and show its shadow only while it’s scrolled. Show the fade on the right only while there are more columns to see. If the columns don’t all fit, make them a little wider so the last one in view is cut in half.",
    "The Members row counts active members only, not invitations.",
    "The pencil opens Edit role, as on the live site. The padlock means the Project Owner role can’t be edited or deleted.",
-   "Assumption: use the same pages and order as the side menu."
+   "Assumption: use the same pages and order as the side menu.",
+   "Assumption: every new project starts with four roles. Project Owner and Project Manager are default roles. Team Coordinator and Client Observer are starter roles with less access, and can be edited or deleted like any custom role. QA is an example of a custom role."
   ]
  ],
  "21": [
@@ -448,7 +449,7 @@ const NOTES = {
   [
    "Continue is always enabled. If nothing has changed, say so and stay here.",
    "Delete role is here, not in the table, so it’s harder to click by accident.",
-   "Assumption: Project Manager can’t be deleted, because it’s a default role. All other roles, except Project Owner, are custom roles and can be deleted. Show a line of help text instead of the button."
+   "Assumption: Project Manager can’t be deleted, because it’s a default role. Starter roles and custom roles can be deleted. Show a line of help text instead of the button."
   ]
  ],
  "26": [
