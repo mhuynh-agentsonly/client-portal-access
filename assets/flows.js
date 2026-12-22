@@ -57,6 +57,6 @@ const FLOWS = [
     ['remove','Remove from project'],
     ['removed-other','Removed person: has other projects'],
     ['removed-none','Removed person: no other projects'],
-    ['delete-used','Delete a role: role in use'],
-    ['delete-role','Delete a role: not in use']], '10']
+    ['delete-used','Delete a role: people have it'],
+    ['delete-role','Delete a role: no one has it']], '10']
 ];

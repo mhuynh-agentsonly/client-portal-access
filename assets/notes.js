@@ -411,7 +411,7 @@ const NOTES = {
    "Only the Project Owner can open this page.",
    "Opens from Manage Roles on Project Members. The back arrow returns there.",
    "Keep the Page column in place when the table scrolls sideways.",
-   "The padlock means the Project Owner role can’t be edited or deleted.",
+   "The pencil opens Edit role, as on the live site. The padlock means the Project Owner role can’t be edited or deleted.",
    "Assumption: use the same pages and order as the side menu."
   ]
  ],
@@ -447,18 +447,13 @@ const NOTES = {
    "Ignore capital letters and extra spaces when checking the name."
   ]
  ],
- "24": [
-  "QA role – options open",
-  "17778-23379",
-  [
-   "Only the Project Owner sees this menu. Show it on every role column except Project Owner."
-  ]
- ],
  "25": [
   "Edit role – just opened",
   "17778-24025",
   [
-   "Continue is always enabled. If nothing has changed, say so and stay here."
+   "Continue is always enabled. If nothing has changed, say so and stay here.",
+   "Delete role is here, not in the table, so it’s harder to click by accident.",
+   "Assumption: Project Manager can’t be deleted, because the old Project Owner gets this role when ownership changes. Show a line of help text instead of the button."
   ]
  ],
  "26": [
@@ -498,17 +493,38 @@ const NOTES = {
   ]
  ],
  "24a": [
-  "Delete role – role in use",
+  "Delete role – choose new roles",
   "17778-28248",
   [
-   "Assumption: pending invitations with this role also stop it from being deleted.",
-   "Go to Members opens Project Members."
+   "Shown when people or invitations have this role. The Project Owner moves everyone here, without going to Project Members.",
+   "Every list starts empty, so no one gets access by accident. The role being deleted and Project Owner aren’t in the list.",
+   "Continue is always enabled. If someone has no new role, show an error on each and move to the first one.",
+   "Assumption: pending and expired invitations are listed too. They can get a new role, be revoked (pending) or be removed from the list (expired).",
+   "Back returns to Edit role."
   ]
  ],
- "31": [
-  "Team Lead role – options open",
-  "17778-28874",
-  []
+ "24b": [
+  "Delete role – new roles chosen",
+  "",
+  [
+   "Under each list, say if the person’s access will increase, decrease, change or stay the same."
+  ]
+ ],
+ "28b": [
+  "Email code – delete role",
+  "",
+  [
+   "Works the same as the email code for changing a role. Only needed when people or invitations have the role.",
+   "Move everyone and delete the role together. If one part fails, change nothing.",
+   "The system must check again who has the role. If someone new has it, go back to the list."
+  ]
+ ],
+ "29c": [
+  "Email code – delete role, wrong code",
+  "",
+  [
+   "Keep the pop-up open and change nothing."
+  ]
  ],
  "32": [
   "Delete role – confirm",
@@ -521,7 +537,8 @@ const NOTES = {
   "Role deleted",
   "17778-30089",
   [
-   "Record who deleted the role and when."
+   "The new roles work straight away, even if people are signed in.",
+   "Record who deleted the role, when, and each person’s old and new role."
   ]
  ],
  "29a": [
@@ -537,7 +554,7 @@ const NOTES = {
 /* What a note is about, where the note alone doesn't say. Screen: {note position: label} */
 const NOTE_ABOUT = {
   '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
-  '3':{0:'Role list'}, '10':{0:'New role list'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
+  '3':{0:'Role list'}, '20':{3:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
   '19b':{0:'Project list',1:'This page',3:'Go to Project Name 2 button'}, '19c':{0:'This page',4:'Sign out button'}
 };

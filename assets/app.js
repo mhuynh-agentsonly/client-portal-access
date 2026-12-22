@@ -69,7 +69,7 @@ const owner = () => st.members.find(m => m.role === PO);
 const active = () => { const m = by(st.me); return m && m.s === 'Active' ? m : null; };
 const person = () => active() || (st.gone && st.gone.e === st.me ? st.gone : by(st.me)) || (st.signed && st.signed.e === st.me ? st.signed : null) || (st.invite === st.me ? guest() : null) || {f:st.me.split('@')[0], l:'', e:st.me, role:''};
 function perms(){
-  if(st.project === 2) return (role(st.gone && st.gone.role) || role('Client Observer')).p;
+  if(st.project === 2) return (role(st.gone && st.gone.role) || role('Client Observer') || {p:[1,1,2,1,0,1,0,1,0,0,1,0,0,0,0,0]}).p;
   const m = active(); return m ? (role(m.role)||{p:Array(16).fill(0)}).p : null;
 }
 const isOwner = () => st.project === 1 && !!active() && active().role === PO;
@@ -81,7 +81,7 @@ const path = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'me
 function go(p){ ui.menu = null; ui.key = ''; if(path() === p) render(); else location.hash = '/' + encodeURI(p); }
 addEventListener('hashchange', () => { ui.menu = null; M = null; A = {}; D = null; pageUiReset(); scrollTo(0,0); render(); });
 
-const sel = (id, val, ph, opts, act, cls='', top='') => `<div class="sel ${cls}" data-pop><button type="button" class="${val?'':'ph'}" data-a="menu" data-v="${id}" aria-haspopup="listbox" aria-expanded="${ui.menu===id}" ${cls==='sm'?'aria-label="Rows per page"':`aria-label="${esc(ph)}: ${esc(val||'none')}"`}>${esc(val||ph)}${ic('down')}</button>${ui.menu===id?`<div class="pop ${cls==='sm'?'':'w'}" role="listbox">${top}${opts.map(o=>`<button type="button" role="option" aria-selected="${o===val}" data-a="${act}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div>`;
+const sel = (id, val, ph, opts, act, cls='', top='', end='') => `<div class="sel ${cls}" data-pop><button type="button" class="${val?'':'ph'}" data-a="menu" data-v="${id}" aria-haspopup="listbox" aria-expanded="${ui.menu===id}" ${cls==='sm'?'aria-label="Rows per page"':`aria-label="${esc(ph)}: ${esc(val||'none')}"`}>${esc(val||ph)}${ic('down')}</button>${ui.menu===id?`<div class="pop ${cls==='sm'?'':'w'}" role="listbox">${top}${opts.map(o=>`<button type="button" role="option" aria-selected="${o===val}" data-a="${act}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}${end}</div>`:''}</div>`;
 
 /* True when the open page is View Only for this person. In Project Settings it follows the open tab. */
 const viewOnly = (cur, p) => { if(!p || !cur) return false; if(cur === 'Project Settings') return path() === 'members' ? !isOwner() : path() === 'roles' ? false : p[SET] === 1; const n = NAV.find(x => x && x[0] === cur); return !!n && p[n[1]] === 1; };
@@ -126,13 +126,11 @@ function detailsPage(p){
   ${own?`<div style="display:flex;justify-content:flex-end;gap:20px"><button class="btn do" data-a="np" data-v="Deleting a project">Delete Project</button><button class="btn p" data-a="savedet" ${JSON.stringify(D)===JSON.stringify(st.det)?'disabled':''}>Save Changes</button></div>`:''}</div></div>`;
 }
 const cnt = n => st.members.filter(m => m.role === n && m.s === 'Active').length;
-const pend = n => st.members.filter(m => m.role === n && m.s === 'Invited').length;
 const mem = n => n ? n+' member'+(n>1?'s':'') : 'No members';
 const lvl = (v) => v ? `<span class="bdg ${v===2?'g':''}">${LV[v]}</span>` : '<span class="noacc">No Access</span>';
 function rolesPage(){
   return `<h1><button class="back" data-a="go" data-v="members" aria-label="Back to Project Members">${ic('back','currentColor',24)}</button>Manage Roles<button class="btn p r" data-a="create">${ic('plus','#fff')}Create New Role</button></h1>
-  <div class="box rt" id="rt"><table><thead><tr><th>Page</th>${st.roles.map(r=>`<th data-k="${esc(r.n)}"><div><span title="${esc(r.n)}">${esc(r.n)}<small>${mem(cnt(r.n))}</small></span>${r.n===PO?LOCK('This role can’t be edited or deleted. It always has full access.'):`<button class="dots" data-a="rmenu" data-v="${esc(r.n)}" aria-label="Options for ${esc(r.n)}" aria-haspopup="menu" aria-expanded="${ui.menu==='r:'+r.n}">${ic('dots')}</button>`}</div></th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${st.roles.map(r=>`<td data-k="${esc(r.n)}">${lvl(r.p[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  ${ui.menu&&ui.menu.startsWith('r:')?`<div class="pop rolepop" data-pop role="menu" style="left:${ui.at[0]}px;top:${ui.at[1]}px">${mi('edit',ui.menu.slice(2),'edit','Edit role')}${mi('del',ui.menu.slice(2),'trash','Delete role')}</div>`:''}`;
+  <div class="box rt" id="rt"><table><thead><tr><th>Page</th>${st.roles.map(r=>`<th data-k="${esc(r.n)}"><div><span title="${esc(r.n)}">${esc(r.n)}<small>${mem(cnt(r.n))}</small></span>${r.n===PO?LOCK('This role can’t be edited or deleted. It always has full access.'):`<button class="dots" data-a="edit" data-v="${esc(r.n)}" title="Edit role" aria-label="Edit ${esc(r.n)}">${i16('edit')}</button>`}</div></th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${st.roles.map(r=>`<td data-k="${esc(r.n)}">${lvl(r.p[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ---------- sign-in pages and emails ---------- */
@@ -188,7 +186,17 @@ function summary(n){
 const alertBox = (t, d, red) => `<div class="al ${red?'r':''}" role="status">${red?ic('err','#d92d20'):ic('warn','#dc6803')}<div><b>${esc(t)}</b>${esc(d)}</div></div>`;
 const foot = (a, b, act, off, red, sec='close') => `<footer><button type="button" class="btn" data-a="${sec}">${a}</button><button class="btn ${red?'d':'p'}" data-a="${act}" ${off?'disabled':''}>${b}</button></footer>`;
 const dlg = (t, b, f, n) => `<div class="ov"><form class="dlg ${n?'n':''}" role="dialog" aria-modal="true" aria-label="${esc(t)}" novalidate data-k="${M.t}"><header><h2>${esc(t)}</h2><button type="button" data-a="close" aria-label="Close">${XC}</button></header><div class="bd">${b}</div>${f}</form></div>`;
-const rolePick = (l, k, opts) => `<div><span class="lb">${l}</span>${sel('role', M.role, 'Select a role', opts, 'pickrole', M.tried && !M.role ? 'bad' : '', `<button type="button" role="option" aria-selected="false" class="add" data-a="create">${ic('plus','#5028cd')}Create New Role</button>`)}${need(M.role, l === 'Role' ? 'Select a role.' : 'Select a new role.')}</div>`;
+const rolePick = (l, k, opts) => `<div><span class="lb">${l}</span>${sel('role', M.role, 'Select a role', opts, 'pickrole', M.tried && !M.role ? 'bad' : '', NEWROLE)}${need(M.role, l === 'Role' ? 'Select a role.' : 'Select a new role.')}</div>`;
+const NEWROLE = `<button type="button" role="option" aria-selected="false" class="add" data-a="create">${ic('plus','#5028cd')}Create New Role</button>`;
+/* Deleting a role: everyone who has it, invitations included, needs a new one first. */
+const holders = n => st.members.filter(m => m.role === n).sort((a,b) => (a.s !== 'Active') - (b.s !== 'Active'));
+const plural = (n, a, b) => n ? n+' '+(n > 1 ? b : a) : '';
+/* The old Project Owner becomes a Project Manager, so that role always has to exist, even if it's renamed. */
+const pmRole = () => st.roles[1].n;
+function holderRow(m){
+  const v = M.mv[m.e], inv = m.s !== 'Active', off = m.s === 'Expired' ? 'Remove from list' : 'Revoke invitation', d = v && v !== '-' && !inv ? {up:'Access will increase.',down:'Access will decrease.',mix:'Access will change.'}[diff(m.role, v)] || 'Access stays the same.' : '';
+  return `<li data-k="${esc(m.e)}"><div class="pn"><b>${esc(full(m))}</b>${inv?`<span class="bdg ${BD[m.s]}">${m.s}</span>`:''}<small>${esc(m.e)}</small></div><div>${sel('mv:'+m.e, v === '-' ? off : v, 'Select a role', st.roles.map(r=>r.n).filter(n=>n!==PO&&n!==M.old), 'mvrole', M.tried && !v ? 'bad' : '', NEWROLE, inv ? `<button type="button" role="option" aria-selected="${v==='-'}" class="rv" data-a="mvrole" data-v="-">${off}</button>` : '')}${need(v,'Select a role.')}${d?`<div class="hint">${d}</div>`:''}</div></li>`;
+}
 const who = m => `<div class="sum">${kv('Member',full(m)+' ('+m.e+')')}${kv('Current role',m.role)}</div>`;
 const nameUsed = () => { const n = (M.name||'').trim().replace(/\s+/g,' ').toLowerCase(); return st.roles.some(r => r.n.toLowerCase() === n && r.n !== M.old); };
 const editDirty = () => { const r = role(M.old); return M.name.trim() !== r.n || JSON.stringify(M.p) !== JSON.stringify(r.p); };
@@ -200,6 +208,7 @@ const ready = {
   change: () => !!M.role, remove: () => M.why.trim(),
   invite: () => M.first.trim() && M.last.trim() && !mailErr(M.email) && M.role,
   create: () => M.name.trim() && !nameUsed() && M.p.some(Boolean), edit: () => M.name.trim() && !nameUsed() && M.p.some(Boolean) && editDirty(),
+  del: () => holders(M.old).every(m => M.mv[m.e]),
   code: () => /^\d{6}$/.test(M.code||'') && !M.err
 };
 function modal(){
@@ -211,27 +220,28 @@ function modal(){
   }
   if(M.t === 'change'){
     let a = '';
-    if(M.role === PO) a = alertBox('You will no longer be the Project Owner', `${full(m)} will become the Project Owner. You will become a Project Manager.`);
+    if(M.role === PO) a = alertBox('You will no longer be the Project Owner', `${full(m)} will become the Project Owner. You will become ${an(pmRole())}.`);
     else if(M.role){ const x = diff(m.role, M.role); a = x==='up' ? alertBox('Access will increase',`${full(m)} will be able to see and edit more of this project.`) : x==='down' ? alertBox('Access will decrease',`${full(m)} will lose access to some pages.`) : x==='mix' ? alertBox('Access will change',`${full(m)} will get more access to some pages and less to others.`) : ''; }
     return dlg('Change role',`<p>The new role starts as soon as you change it.</p>${who(m)}${rolePick('New role','role',st.roles.map(r=>r.n).filter(n=>n!==m.role))}${a}${M.role?summary(M.role):''}`, foot('Cancel',M.role===PO?'Continue':'Change role','dochange'));
   }
   if(M.t === 'code'){
-    const o = M.for === 'owner';
-    return dlg('Confirm it’s you',`<p>To change ${o?'the Project Owner':'this role'}, enter the 6-digit code we sent to ${esc(st.me)}.</p><label class="f"><span>Email code</span><input class="in ${M.err||(M.tried&&!ready.code())?'bad':''}" data-i="M.code" value="${esc(M.code)}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Enter 6-digit code">${M.err?`<div class="hint bad" role="alert">${CODE_ERR}</div>`:M.tried&&!ready.code()?`<div class="hint bad" role="alert">Enter the 6-digit code. <button type="button" class="lk" data-a="resendcode">Resend code</button></div>`:`<div class="hint">${M.re?'We sent a new code. ':'Didn’t get the code? '}<button type="button" class="lk" data-a="resendcode">Resend code</button></div>`}</label>`, foot('Cancel',o?'Change role':'Apply changes','checkcode'));
+    const o = M.for === 'owner', x = M.for === 'del';
+    return dlg('Confirm it’s you',`<p>To ${x?'delete this role':o?'change the Project Owner':'change this role'}, enter the 6-digit code we sent to ${esc(st.me)}.</p><label class="f"><span>Email code</span><input class="in ${M.err||(M.tried&&!ready.code())?'bad':''}" data-i="M.code" value="${esc(M.code)}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Enter 6-digit code">${M.err?`<div class="hint bad" role="alert">${CODE_ERR}</div>`:M.tried&&!ready.code()?`<div class="hint bad" role="alert">Enter the 6-digit code. <button type="button" class="lk" data-a="resendcode">Resend code</button></div>`:`<div class="hint">${M.re?'We sent a new code. ':'Didn’t get the code? '}<button type="button" class="lk" data-a="resendcode">Resend code</button></div>`}</label>`, foot('Cancel',x?'Delete role':o?'Change role':'Apply changes','checkcode',0,x));
   }
   if(M.t === 'remove') return dlg('Remove from project?',`<p>You can invite this person again later.</p>${who(m)}${alertBox('Access ends immediately',`${full(m)} will lose access to this project. Their account and other projects won’t change.`,1)}<label class="f"><span>Reason</span><textarea class="in ${M.tried&&!M.why.trim()?'bad':''}" data-i="M.why" placeholder="Enter a reason">${esc(M.why)}</textarea>${need(M.why,'Enter a reason.')}</label>`, foot('Cancel','Remove','doremove',0,1));
   if(M.t === 'create' || M.t === 'edit'){
     const c = M.t === 'create', e = nameUsed() ? 'This role name is already in use. Choose another name.' : (M.tried || !c) && !M.name.trim() ? 'Enter a role name.' : '', pe = (M.tried || !c) && !M.p.some(Boolean);
-    return dlg(c?'Create New Role':'Edit role',`<p>${c?'A new role starts with no access. Choose what it can see or edit.':'Changes apply to everyone with this role.'}</p><label class="f"><span>Role name</span><input class="in ${e?'bad':''}" data-i="M.name" value="${esc(M.name)}" placeholder="Enter a role name" maxlength="40">${e?`<div class="hint bad" role="alert">${e}</div>`:''}</label><div><div class="perm ${pe?'bad':''}"><table><thead><tr><th>Page</th>${LV.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${LV.map((l,v)=>`<td><input type="radio" name="p${i}" data-a="lvl" data-v="${i},${v}" aria-label="${x}: ${l}" ${M.p[i]===v?'checked':''} ${i===MEM&&v===2?'disabled':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>${!c&&M.tried&&!editDirty()?'<div class="hint bad" role="alert">Nothing has changed yet. Change the name or the access to at least one page.</div>':''}${pe?'<div class="hint bad" role="alert">Choose View Only or Edit Access for at least one page.</div>':''}<div class="hint" style="margin-top:${pe||(!c&&M.tried&&!editDirty())?6:16}px">Only the Project Owner can edit Project Members.</div></div>`, foot('Cancel',c?'Create role':'Continue',c?'docreate':'review'));
+    return dlg(c?'Create New Role':'Edit role',`<p>${c?'A new role starts with no access. Choose what it can see or edit.':'Changes apply to everyone with this role.'}</p><label class="f"><span>Role name</span><input class="in ${e?'bad':''}" data-i="M.name" value="${esc(M.name)}" placeholder="Enter a role name" maxlength="40">${e?`<div class="hint bad" role="alert">${e}</div>`:''}</label><div><div class="perm ${pe?'bad':''}"><table><thead><tr><th>Page</th>${LV.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${LV.map((l,v)=>`<td><input type="radio" name="p${i}" data-a="lvl" data-v="${i},${v}" aria-label="${x}: ${l}" ${M.p[i]===v?'checked':''} ${i===MEM&&v===2?'disabled':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>${!c&&M.tried&&!editDirty()?'<div class="hint bad" role="alert">Nothing has changed yet. Change the name or the access to at least one page.</div>':''}${pe?'<div class="hint bad" role="alert">Choose View Only or Edit Access for at least one page.</div>':''}<div class="hint" style="margin-top:${pe||(!c&&M.tried&&!editDirty())?6:16}px">Only the Project Owner can edit Project Members.${!c&&M.old===pmRole()?' This role can’t be deleted, because it’s given to the old Project Owner when ownership changes.':''}</div></div>`, foot('Cancel',c?'Create role':'Continue',c?'docreate':'review').replace('<footer>', c||M.old===pmRole()?'<footer>':'<footer class="del"><button type="button" class="btn do" data-a="del">Delete role</button>'));
   }
   if(M.t === 'confirm'){
     const r = role(M.old), rows = PAGES.map((x,i)=>[x,r.p[i],M.p[i]]).filter(x=>x[1]!==x[2]).map(x=>[x[0],LV[x[1]],LV[x[2]]]); if(M.name.trim()!==r.n) rows.unshift(['Role name',r.n,M.name.trim()]);
     return dlg('Confirm role changes',`<p>Everyone with this role gets the new permissions straight away.</p><div class="sum">${kv('Role',r.n)}${kv('People affected',mem(cnt(r.n)))}</div><div class="perm chg"><table><thead><tr><th>Permission</th><th>Before</th><th>After</th></tr></thead><tbody>${rows.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`, foot('Back','Verify &amp; apply changes','verify',0,0,'backedit'));
   }
   if(M.t === 'del'){
-    const c = cnt(M.old), i = pend(M.old);
-    if(c||i) return dlg(`You can’t delete ${M.old} yet`,`<p>${c&&i?`${mem(c)} and ${i} pending invitation${i>1?'s':''} have this role. Change or remove them first.`:c?`${mem(c)} ${c>1?'have':'has'} this role. Change their role or remove them from the project first.`:`${i} pending invitation${i>1?'s have':' has'} this role. Revoke ${i>1?'them':'it'} first.`}</p>`, foot('Cancel','Go to Members','tomembers'),1);
-    return dlg(`Delete ${M.old}?`,'<p>No one has this role, so no one will lose access. You can’t undo this.</p>', foot('Cancel','Delete','dodelete',0,1),1);
+    const l = holders(M.old), c = l.filter(m => m.s === 'Active').length, i = l.filter(m => m.s === 'Invited').length, x = l.length-c-i;
+    if(!l.length) return dlg(`Delete ${M.old}?`,'<p>No one has this role, so no one will lose access. You can’t undo this.</p>', foot('Back','Delete role','dodelete',0,1,'backedit'),1);
+    const p = [plural(c,'person','people'), plural(i,'pending invitation','pending invitations'), plural(x,'expired invitation','expired invitations')].filter(Boolean);
+    return dlg(`Delete ${M.old}?`,`<p>${p.join(', ').replace(/, ([^,]*)$/,' and $1')} ${l.length>1?'have':'has'} this role. Choose a new role for ${c===l.length?'each person':'each one'}. You can’t undo this.</p><ul class="mvl">${l.map(holderRow).join('')}</ul>`, foot('Back','Continue','delcode',0,0,'backedit'));
   }
 }
 function diff(a, b){ let u=0,d=0; const x=role(a)?role(a).p:Array(16).fill(0), y=role(b).p; x.forEach((v,i)=>{ if(y[i]>v)u++; if(y[i]<v)d++; }); return u&&d?'mix':u?'up':d?'down':''; }
@@ -241,9 +251,9 @@ function screenKey(){
   if(M) switch(M.t){
     case 'invite': { const e = M.seen && M.email ? mailErr(M.email) : ''; return e ? (/valid/.test(e)?'4a':/member/.test(e)?'4b':'4c') : ui.menu==='role'?'3':ready.invite()?'4':'2'; }
     case 'change': return M.role===PO?'13':ui.menu==='role'?'10':M.role?({down:'11a'}[diff(by(M.e).role,M.role)]||'11'):'9';
-    case 'code': { const o = M.for==='owner'; return M.err?(o?'15a':'29a'):ready.code()?(o?'15':'29'):(o?'14':'28'); }
+    case 'code': { const o = M.for==='owner'; if(M.for==='del') return M.err?'29c':'28b'; return M.err?(o?'15a':'29a'):ready.code()?(o?'15':'29'):(o?'14':'28'); }
     case 'remove': return M.why.trim()?'18':'17'; case 'create': return nameUsed()?'22a':ready.create()?'22':'21';
-    case 'edit': return editDirty()?'26':'25'; case 'confirm': return '27'; case 'del': return cnt(M.old)||pend(M.old)?'24a':'32';
+    case 'edit': return editDirty()?'26':'25'; case 'confirm': return '27'; case 'del': return !holders(M.old).length?'32':ready.del()?'24b':'24a';
   }
   const p = path(), q = perms();
   if(p === 'email/invite') return '5a'; if(p === 'email/removed') return '19a';
@@ -251,7 +261,6 @@ function screenKey(){
   if(p.startsWith('login')) return p === 'login/code' ? '5d' : '';
   if(!q) return st.gone && st.gone.e === st.me && st.other ? '19b' : '19c';
   if(ui.menu && ui.menu.startsWith('m:')) return {Active:'8',Invited:'6',Expired:'7'}[by(ui.menu.slice(2)).s];
-  if(ui.menu && ui.menu.startsWith('r:')) return cnt(ui.menu.slice(2))?'24':'31';
   if(ui.key) return ui.key;
   if(st.project === 2) return '';
   if(denied(p, q)) return '1d';
@@ -358,7 +367,6 @@ const act = {
   ...pageActs,
   go: v => go(v), nav: v => go(v === 'Project Settings' ? (perms()[MEM] ? 'members' : 'details') : 'page/'+v),
   menu: v => { ui.menu = ui.menu === v ? null : v; }, page: v => { ui.page = +v; }, sort: () => { ui.sort = ui.sort === 'asc' ? 'desc' : 'asc'; ui.page = 1; }, clearq: () => { ui.q = ''; ui.page = 1; document.querySelector('.srch input').focus(); }, per: v => { ui.per = parseInt(v); ui.page = 1; ui.menu = null; },
-  rmenu: (v, el) => { const r = el.getBoundingClientRect(); ui.at = [Math.max(8, r.right-240), r.bottom+4]; ui.menu = ui.menu === 'r:'+v ? null : 'r:'+v; },
   proj: v => { ui.menu = null; st.project = +v.slice(-1); const p = perms(); go(p ? 'page/'+first(p) : 'members'); },
   signout: () => { st.loginAs = st.me; st.project = 1; A = {}; go('login'); }, login: () => { const m = by(st.invite); st.loginAs = m ? m.e : st.invite; go('login'); },
   dologin: () => { A.tried = true; if(okMail(A.email) && A.pw){ st.loginAs = A.email.trim(); go('login/code'); } },
@@ -378,13 +386,13 @@ const act = {
   dochange: () => { if(!ready.change()) return missing(); const m = by(M.e); if(M.role === PO){ M = {t:'code',for:'owner',e:m.e,code:''}; return; } m.role = M.role; M = null; toast('Role changed',`${full(m)} is now ${an(m.role)}.`,'12'); },
   doremove: () => { if(!ready.remove()) return missing(); const m = by(M.e); st.gone = {...m}; st.other = true; st.members.splice(st.members.indexOf(m),1); M = null; toast('Member removed',`${full(m)} can no longer access this project.`,'19'); next('rm',`Next, see what ${m.f} gets.`,'Open the email','mailgone'); },
   checkcode: () => !ready.code() ? missing() : codeTry(M, () => {
-    if(M.for === 'owner'){ const m = by(M.e); owner().role = PM; m.role = PO; M = null; toast('Project Owner changed',`${full(m)} is now the Project Owner. You are a Project Manager.`,'16'); }
+    if(M.for === 'del') act.dodelete(); else if(M.for === 'owner'){ const m = by(M.e); owner().role = pmRole(); m.role = PO; M = null; toast('Project Owner changed',`${full(m)} is now the Project Owner. You are ${an(pmRole())}.`,'16'); }
     else { const r = role(M.old), n = M.name.trim(); st.members.forEach(m => { if(m.role === r.n) m.role = n; }); r.n = n; r.p = M.p; M = null; toast('Role updated',`The new permissions for ${n} now apply.`,'30'); } }),
-  create: () => { const b = M; if(b) ui.menu = null; else open({}); M = {t:'create',name:'',p:Array(16).fill(0),old:null,from:b}; },
-  docreate: () => { if(!ready.create()) return missing(); const n = M.name.trim().replace(/\s+/g,' '), b = M.from; st.roles.push({n,p:M.p}); M = b || null; if(b) b.role = n; toast('Role created',`You can now give ${n} to members.`,'23'); if(!b) setTimeout(()=>{ const t = $('rt'); if(t) t.scrollTo({left:t.scrollWidth,behavior:'smooth'}); },60); },
-  edit: v => open({t:'edit',old:v,name:v,p:role(v).p.slice()}), del: v => open({t:'del',old:v}),
-  lvl: v => { const [i,l] = v.split(',').map(Number); M.p[i] = l; }, review: () => { if(!ready.edit()) return missing(); M.t = 'confirm'; M.tried = false; }, backedit: () => { M.t = 'edit'; }, verify: () => { M.t = 'code'; M.for = 'role'; M.code = ''; M.err = false; },
-  dodelete: () => { const n = M.old; st.roles = st.roles.filter(r => r.n !== n); M = null; toast('Role deleted',`${n} is no longer available.`,'33'); }, tomembers: () => { M = null; go('members'); },
+  create: () => { const b = M; if(b){ if(b.t === 'del') b.at = ui.menu.slice(3); ui.menu = null; } else open({}); M = {t:'create',name:'',p:Array(16).fill(0),old:null,from:b}; },
+  docreate: () => { if(!ready.create()) return missing(); const n = M.name.trim().replace(/\s+/g,' '), b = M.from; st.roles.push({n,p:M.p}); M = b || null; if(b && b.t === 'del') b.mv[b.at] = n; else if(b) b.role = n; toast('Role created',`You can now give ${n} to members.`,'23'); if(!b) setTimeout(()=>{ const t = $('rt'); if(t) t.scrollTo({left:t.scrollWidth,behavior:'smooth'}); },60); },
+  edit: v => open({t:'edit',old:v,name:v,p:role(v).p.slice()}), del: () => { M.t = 'del'; M.mv = M.mv || {}; M.tried = false; }, mvrole: v => { M.mv[ui.menu.slice(3)] = v; ui.menu = null; }, delcode: () => { if(!ready.del()) return missing(); Object.assign(M,{t:'code',for:'del',code:'',err:false,tried:false,re:false}); },
+  lvl: v => { const [i,l] = v.split(',').map(Number); M.p[i] = l; }, review: () => { if(!ready.edit()) return missing(); M.t = 'confirm'; M.tried = false; }, backedit: () => { M.t = 'edit'; M.tried = false; }, verify: () => { M.t = 'code'; M.for = 'role'; M.code = ''; M.err = false; },
+  dodelete: () => { const n = M.old, l = holders(n), c = l.filter(m => m.s === 'Active').length, mv = M.mv; l.forEach(m => { if(mv[m.e] === '-'){ st.members.splice(st.members.indexOf(m),1); if(st.invite === m.e) st.guest = {...m}; } else m.role = mv[m.e]; }); st.roles = st.roles.filter(r => r.n !== n); M = null; ui.page = 1; toast('Role deleted',c ? `${plural(c,'person now has a new role','people now have new roles')}. ${n} is no longer available.` : `${n} is no longer available.`,'33'); },
   close: () => { const b = M.t === 'create' && M.from; M = b || null; ui.menu = null; },
   sw: v => { if(v === 'active') st.active = !st.active; else D[v] = !D[v]; }, ct: v => { D.contact = v; }, savedet: () => { st.det = clone(D); tip('Saved. The success message for this page isn’t part of this prototype.'); }, np: v => tip(v+' isn’t part of this prototype.'),
   untoast, off: v => { ui.off = v; ui.tip = null; }, notes: () => { st.notes = !st.notes; },
@@ -423,8 +431,8 @@ function start(id){
     case 'removed-other': gone(); to = 'email/removed'; break; case 'removed-none': gone(); st.other = false; to = 'email/removed'; break;
     case 'roles': to = 'roles'; break; case 'create-role': to = 'roles'; then = () => act.create(); break;
     case 'role-used': to = 'roles'; then = () => { M = {t:'create',name:'qa',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0],old:null}; }; break;
-    case 'edit-role': to = 'roles'; then = () => act.edit('QA'); break; case 'delete-used': to = 'roles'; then = () => act.del('QA'); break;
-    case 'delete-role': lead(); to = 'roles'; then = () => act.del('Team Lead'); break;
+    case 'edit-role': to = 'roles'; then = () => act.edit('QA'); break; case 'delete-used': to = 'roles'; then = () => { act.edit('Client Observer'); act.del(); }; break;
+    case 'delete-role': lead(); to = 'roles'; then = () => { act.edit('Team Lead'); act.del(); }; break;
   }
   history.pushState(null, '', location.pathname + '#/' + encodeURI(to)); scrollTo(0,0);
   if(then) then(); render(); const pop = document.querySelector('.act .pop'); if(pop) pop.scrollIntoView({block:'center'}); if(id === 'delete-role') $('rt').scrollLeft = 9999;
@@ -438,7 +446,7 @@ document.addEventListener('click', e => {
   if(!b){ if(ui.menu && !e.target.closest('[data-pop]')){ ui.menu = null; render(); } return; }
   if(b.type !== 'radio') e.preventDefault();
   if(b.disabled || !act[b.dataset.a]) return;
-  if(!/^(menu|rmenu|pickrole|notes|off)$/.test(b.dataset.a) && !b.closest('.pop')) ui.menu = null;
+  if(!/^(menu|pickrole|mvrole|notes|off)$/.test(b.dataset.a) && !b.closest('.pop')) ui.menu = null;
   if(!/^(off|savedet|np|notes)$/.test(b.dataset.a)) ui.tip = null;
   act[b.dataset.a](b.dataset.v, b); render();
 });
@@ -462,7 +470,7 @@ document.addEventListener('keydown', e => {
   if(/^Arrow(Up|Down)$/.test(e.key) && ui.menu){ const l = [...document.querySelectorAll('.pop button')]; if(!l.length) return; e.preventDefault(); const i = l.indexOf(document.activeElement); l[(i + (e.key==='ArrowDown'?1:-1) + l.length) % l.length].focus(); return; }
   if(e.key === 'Tab' && M && !document.activeElement.closest('#strip,#hint,#notesbox')){ const f = [...document.querySelectorAll('.dlg button:not(:disabled),.dlg input:not(:disabled),.dlg textarea')], a = f[0], z = f[f.length-1]; if(!document.activeElement.closest('.dlg')){ e.preventDefault(); a.focus(); } else if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
 });
-addEventListener('scroll', e => { if(ui.menu && ui.menu.startsWith('r:')){ ui.menu = null; render(); } else if(M && e.target.matches?.('.dlg .bd')) fitModal(); }, true);
+addEventListener('scroll', e => { if(M && e.target.matches?.('.dlg .bd')) fitModal(); }, true);
 addEventListener('resize', fitModal);
 addEventListener('popstate', () => { M = null; });
 
