@@ -130,7 +130,7 @@ const mem = n => n ? n+' member'+(n>1?'s':'') : 'No members';
 const lvl = (v) => v ? `<span class="bdg ${v===2?'g':''}">${LV[v]}</span>` : '<span class="noacc">No Access</span>';
 function rolesPage(){
   return `<h1><button class="back" data-a="go" data-v="members" aria-label="Back to Project Members">${ic('back','currentColor',24)}</button>Manage Roles<button class="btn p r" data-a="create">${ic('plus','#fff')}Create New Role</button></h1>
-  <div class="box rt" id="rt"><table><thead><tr><th>Page</th>${st.roles.map(r=>`<th data-k="${esc(r.n)}"><div><span title="${esc(r.n)}">${esc(r.n)}<small>${mem(cnt(r.n))}</small></span>${r.n===PO?LOCK('This role can’t be edited or deleted. It always has full access.'):`<button class="dots" data-a="edit" data-v="${esc(r.n)}" title="Edit role" aria-label="Edit ${esc(r.n)}">${i16('edit')}</button>`}</div></th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${st.roles.map(r=>`<td data-k="${esc(r.n)}">${lvl(r.p[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  <div class="box rtw"><div class="rt" id="rt" style="--cw:${ui.cw||172}px" tabindex="0" role="region" aria-label="Roles and their access"><table><thead><tr><th>Page</th>${st.roles.map(r=>`<th data-k="${esc(r.n)}"><div><span class="rn" title="${esc(r.n)}">${esc(r.n)}</span>${r.n===PO?LOCK('This role can’t be edited or deleted. It always has full access.'):`<button class="dots" data-a="edit" data-v="${esc(r.n)}" title="Edit role" aria-label="Edit ${esc(r.n)}">${i16('edit')}</button>`}</div></th>`).join('')}</tr><tr class="mc"><th>Members</th>${st.roles.map(r=>`<td data-k="${esc(r.n)}">${cnt(r.n)}</td>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${st.roles.map(r=>`<td data-k="${esc(r.n)}">${lvl(r.p[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><i class="fd"></i></div>`;
 }
 
 /* ---------- sign-in pages and emails ---------- */
@@ -308,6 +308,14 @@ function fitModal(){
   const under = innerHeight - b.bottom - 24, over = b.top - 24, up = under < 200 && over > under;
   Object.assign(pop.style, {position:'fixed', left:b.left+'px', right:'auto', width:b.width+'px', maxHeight:Math.min(308, up ? over : under)+'px', top:up ? 'auto' : b.bottom+8+'px', bottom:up ? innerHeight-b.top+8+'px' : 'auto'});
 }
+/* Roles table: a fade on the right while there are more columns, and a shadow on the Page column once it's scrolled. */
+function fitRoles(){
+  const t = $('rt'); if(!t) return;
+  /* If the columns don't all fit, size them so the last one in view is cut in half. That shows there's more. */
+  const min = 172, room = t.clientWidth - 190, w = room >= min*st.roles.length ? min : Math.max(min, Math.floor(room / Math.max(1.5, Math.floor(room/min - .5) + .5)));
+  if(ui.cw !== w){ ui.cw = w; t.style.setProperty('--cw', w+'px'); }
+  t.parentElement.classList.toggle('l', t.scrollLeft > 1); t.parentElement.classList.toggle('r', t.scrollLeft + t.clientWidth < t.scrollWidth - 1);
+}
 function render(){
   document.documentElement.style.setProperty('--dock', st.notes ? '340px' : '0px');
   document.body.classList.toggle('noted', !!st.notes);
@@ -318,7 +326,7 @@ function render(){
   if(on && on.dataset.k !== ui.nav){ ui.nav = on.dataset.k; const n = nv.getBoundingClientRect(), o = on.getBoundingClientRect(); if(o.bottom + 24 > n.bottom) nv.scrollTop += o.bottom + 24 - n.bottom; else if(o.top < n.top) nv.scrollTop += o.top - n.top - 24; }
   const d = document.querySelector('.dlg');
   if(d && d.dataset.k !== kind) d.querySelector('.bd').scrollTop = 0;
-  fitModal();
+  fitModal(); fitRoles();
   if(d && d.dataset.k !== kind) (d.querySelector('input:not([type=radio]),textarea') || d.querySelector('footer .btn:last-child')).focus();
   if(!d && had && back && back.isConnected) back.focus({preventScroll:true});
   tools(); save();
@@ -470,8 +478,8 @@ document.addEventListener('keydown', e => {
   if(/^Arrow(Up|Down)$/.test(e.key) && ui.menu){ const l = [...document.querySelectorAll('.pop button')]; if(!l.length) return; e.preventDefault(); const i = l.indexOf(document.activeElement); l[(i + (e.key==='ArrowDown'?1:-1) + l.length) % l.length].focus(); return; }
   if(e.key === 'Tab' && M && !document.activeElement.closest('#strip,#hint,#notesbox')){ const f = [...document.querySelectorAll('.dlg button:not(:disabled),.dlg input:not(:disabled),.dlg textarea')], a = f[0], z = f[f.length-1]; if(!document.activeElement.closest('.dlg')){ e.preventDefault(); a.focus(); } else if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
 });
-addEventListener('scroll', e => { if(M && e.target.matches?.('.dlg .bd')) fitModal(); }, true);
-addEventListener('resize', fitModal);
+addEventListener('scroll', e => { if(e.target.id === 'rt') fitRoles(); else if(M && e.target.matches?.('.dlg .bd')) fitModal(); }, true);
+addEventListener('resize', () => { fitModal(); fitRoles(); });
 addEventListener('popstate', () => { M = null; });
 
 const want = new URLSearchParams(location.search).get('flow');
