@@ -81,10 +81,11 @@ td{padding:0 24px;height:72px;border-top:1px solid var(--g150)}
 /* Roles table */
 /* Manage Roles fits the window: only the table scrolls. On very short windows the page scrolls instead. */
 .main:has(.rtw){height:100vh;min-height:520px;padding-bottom:40px;display:flex}.main:has(.rtw) .wrap{flex:1;min-width:0;display:flex;flex-direction:column}.main:has(.rtw) h1{flex:none}.main:has(.rtw)::before{max-height:100%}
-.rtw{position:relative;flex:0 1 auto;min-height:0;display:flex}.rt{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;border-radius:12px}
+.rtw{position:relative;flex:0 1 auto;min-height:0;display:flex}.rt{flex:1;min-width:0;overflow:auto;overscroll-behavior:none;border-radius:12px}
 .rt thead th,.rt thead td{position:sticky;top:0;z-index:3}.rt .mc>*{top:52px}.rt thead tr>:first-child{z-index:4}.rt thead .mc>*{box-shadow:inset 0 -1px var(--g150)}.rt thead .mc>:first-child{box-shadow:inset 0 -1px var(--g150),-2px 0 var(--g50)}.rt tbody tr:first-child td{border-top:0}
 .rtw::after{content:"";position:absolute;left:0;right:var(--sbw,0);bottom:var(--sbh,0);height:48px;border-radius:0 0 12px 12px;background:linear-gradient(rgba(255,255,255,0),#fff);opacity:0;transition:opacity .15s;pointer-events:none;z-index:5}.rtw.b::after{opacity:1}
-.rtw::before{content:"";position:absolute;left:0;right:var(--sbw,0);top:92px;height:10px;background:linear-gradient(rgba(16,24,40,.09),rgba(16,24,40,0));opacity:0;transition:opacity .15s;pointer-events:none;z-index:4}.rtw.t::before{opacity:1}.rt:focus-visible{outline:2px solid var(--line);outline-offset:2px}
+/* One shadow for the whole header, drawn from its fixed first cell so it always moves with the header. */
+.rt .mc>:first-child::before{content:"";position:absolute;left:0;width:var(--tw,100%);top:100%;height:8px;background:linear-gradient(rgba(16,24,40,.07),rgba(16,24,40,0));opacity:0;transition:opacity .15s;pointer-events:none}.rtw.t .mc>:first-child::before{opacity:1}.rt:focus-visible{outline:2px solid var(--line);outline-offset:2px}
 .rt table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}.rt th,.rt td{width:var(--cw,172px);min-width:var(--cw,172px);padding:0 8px 0 24px}
 .rt th:first-child,.rt td:first-child{width:190px;min-width:190px;position:sticky;left:0;background:#fff;z-index:2;white-space:nowrap}
 .rt tr>:first-child{box-shadow:-2px 0 #fff}.rt thead th{height:52px}.rt thead tr>:first-child{background:var(--g50);box-shadow:-2px 0 var(--g50)}.rt th>div{display:flex;align-items:center;gap:4px}.rt .rn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -201,3 +202,5 @@ h1 .iv{width:160px;font-size:16px;line-height:21px;font-weight:400;color:var(--g
 .mvl .pn b{font-weight:500;color:var(--g900);margin-right:8px}.mvl .pn small{display:block;font-size:14px;line-height:20px;color:var(--g500);overflow-wrap:anywhere}
 .sel .pop .rv{color:#b42318;border-top:1px solid var(--g200)}
 @media (max-width:640px){.mvl li{grid-template-columns:1fr;gap:8px}}
+/* Edit Access for Project Members can't be chosen: the tooltip says why. */
+.perm .lock{cursor:not-allowed;border-radius:50%;vertical-align:middle}.perm .lock input{pointer-events:none}.perm .lock .tt{left:auto;right:-36px;transform:none;width:max-content;max-width:none;white-space:nowrap}.perm .lock .tt::after{left:auto;right:46px;transform:translateX(50%);margin:0}
