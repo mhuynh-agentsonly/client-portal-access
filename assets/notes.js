@@ -394,11 +394,12 @@ const NOTES = {
   ]
  ],
  "19c": [
-  "Removed – no other projects",
+  "No projects",
   "17790-42467",
   [
-   "The person can still sign in, open their account and sign out.",
-   "Also shown the next time this person signs in.",
+   "Shown when someone signs in but isn’t an active member of any project: they were removed from their only project, or they have an account but never joined one. For example, their invitation was revoked, has expired or isn’t accepted yet.",
+   "After a removal, shown on the next click or page load, and each time the person signs in.",
+   "The person can still open their account and sign out.",
    "Assumption: their account stays active, so the Project Owner can invite them again.",
    "Signs the person out and opens Client Login."
   ]
@@ -538,7 +539,7 @@ const NOTE_ABOUT = {
   '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
   '3':{0:'Role list'}, '10':{0:'New role list'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
-  '19b':{0:'Project list',1:'This page',3:'Go to Project Name 2 button'}, '19c':{1:'This page',3:'Sign out button'}
+  '19b':{0:'Project list',1:'This page',3:'Go to Project Name 2 button'}, '19c':{0:'This page',4:'Sign out button'}
 };
 
 Object.assign(NOTES, {
