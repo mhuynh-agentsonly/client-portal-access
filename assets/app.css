@@ -91,7 +91,7 @@ td{padding:0 24px;height:72px;border-top:1px solid var(--g150)}
 /* sign-in pages */
 .auth{min-height:100vh;background:url(login.jpg) center/cover fixed;padding:min(200px,12vh) 120px 80px;position:relative}
 .card{width:440px;background:#fff;border-radius:12px;padding:32px 40px;box-shadow:0 20px 24px -4px rgba(16,24,40,.1),0 8px 8px -4px rgba(16,24,40,.04);display:grid;gap:32px;position:relative}
-.card .h{text-align:center}.card .h img{width:140px;height:48px;display:block;margin:0 auto 24px}.card h1{display:block;font-size:30px;line-height:39px;font-weight:500;color:var(--g900);margin:0}.card .h p{margin:12px 0 0;color:var(--g700);white-space:pre-line}
+.card .h{text-align:center}.card .h img{width:140px;height:48px;display:block;margin:0 auto 24px}.card h1{display:block;text-wrap:balance;font-size:30px;line-height:39px;font-weight:500;color:var(--g900);margin:0}.card .h p{margin:12px 0 0;color:var(--g700);white-space:pre-line}
 .card .fm{display:grid;gap:16px}.card .btn.p{background:var(--grad);border:0;padding:10px 18px;width:100%}.card .btn.p:hover{filter:brightness(.94)}.card .lk{color:#007460}.card .ft{text-align:center;color:var(--g700)}.card .fp{justify-self:start}
 .inv{background:var(--g50);border-radius:8px;padding:16px;display:grid;gap:12px}.inv div{display:flex;justify-content:space-between;color:var(--g700)}.inv b{font-weight:500;color:var(--g900)}
 .pw{position:relative}.pw .in{padding-right:44px}.pw button{position:absolute;right:10px;top:8px;border:0;background:none;padding:3px;display:flex;border-radius:4px}

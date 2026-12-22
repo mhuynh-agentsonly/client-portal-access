@@ -38,7 +38,9 @@ const FLOWS = [
   ['Link problems', [
     ['link-other','Signed in with a different email'],
     ['link-expired','Expired link'],
+    ['link-expired-in','Expired link: already signed in'],
     ['link-revoked','Revoked link'],
+    ['link-revoked-in','Revoked link: already signed in'],
     ['link-used','Already accepted']], '05'],
   ['Roles', [
     ['roles','Manage Roles'],

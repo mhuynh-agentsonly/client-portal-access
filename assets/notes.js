@@ -241,14 +241,16 @@ const NOTES = {
   "Invitation expired",
   "17793-33641",
   [
-   "Assumption: shown when the link is more than 7 days old. Don’t show the project, role or Project Owner’s name."
+   "Assumption: shown when the link is more than 7 days old. Don’t show the project, role or Project Owner’s name.",
+   "Shown when nobody is signed in on this browser. Also shown to people without an account. The page doesn’t know who has one until they sign in, so don’t mention it."
   ]
  ],
  "5h": [
   "Invitation revoked",
   "17793-33676",
   [
-   "Assumption: shown when the invitation was revoked, or replaced by a newer email. Don’t say which."
+   "Assumption: shown when the invitation was revoked, or replaced by a newer email. Don’t say which, because the email may have been forwarded to someone else.",
+   "Shown when nobody is signed in on this browser. Also shown to people without an account. The page doesn’t know who has one until they sign in, so don’t mention it."
   ]
  ],
  "5i": [
@@ -716,6 +718,27 @@ Object.assign(NOTES, {
    "Assumption: people with View Only can see the Instance ID, as on the live site. Check whether they should see any connection details.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
+  ]
+ ]
+});
+
+Object.assign(NOTES, {
+ "5k": [
+  "Invitation expired – already signed in",
+  "",
+  [
+   "Shown when someone is already signed in on this browser, for example because they have another project. Any account counts, not only the invited one.",
+   "Go to my projects replaces the Sign in link. It opens the first project in the person’s project list.",
+   "The rest of the page is the same as 5g."
+  ]
+ ],
+ "5l": [
+  "Invitation revoked – already signed in",
+  "",
+  [
+   "Shown when someone is already signed in on this browser, for example because they have another project. Any account counts, not only the invited one.",
+   "Go to my projects replaces the Sign in link. It opens the first project in the person’s project list.",
+   "The rest of the page is the same as 5h."
   ]
  ]
 });
