@@ -121,7 +121,7 @@ const NOTES = {
   "17764-4070",
   [
    "The summary changes with the selected role and uses that role’s saved permissions. Hide a row if it has no pages.",
-   "Assumption: if the role can view or edit Pay Rates, Contacts, Project Invoices, Agent Invoices or Integrations, or can edit Project Settings, the button says Continue and an email code is needed before the invitation is sent. For other roles, the button says Send invite.",
+   "Assumption: every invitation needs an email code, whatever the role. The button says Continue. If the Project Owner entered a code in the last 2 hours, it says Send invite and no code is needed.",
    "Assumption: a Project Manager has Edit Access to every page except Project Members, as on the live site. All other roles start at No Access for these 3 pages."
   ]
  ],
@@ -299,7 +299,7 @@ const NOTES = {
   "17769-10498",
   [
    "Compare the new role with the current role and show if access will increase or decrease. If both roles have the same permissions, show the grey “Access stays the same” message instead of a warning.",
-   "If the person gets more access to any page, the button says Continue and an email code is needed. Nothing changes until the code is correct. If access only decreases or stays the same, the button says Change role and no code is needed.",
+   "Assumption: every role change needs an email code, even if access decreases. The button says Continue, and nothing changes until the code is correct. If the Project Owner entered a code in the last 2 hours, it says Change role and no code is needed.",
    "The system must check that the signed-in person is the Project Owner before changing the role."
   ]
  ],
@@ -314,8 +314,8 @@ const NOTES = {
   "Change role – access decreases",
   "17769-11569",
   [
-   "Show this message when the new role has fewer permissions. No email code is needed. QA permissions are only an example.",
-   "If a role change adds and removes permissions, use the title “Access will change”. This needs an email code, the same as when access increases."
+   "Show this message when the new role has fewer permissions. QA permissions are only an example.",
+   "If a role change adds and removes permissions, use the title “Access will change”."
   ]
  ],
  "13": [
@@ -323,15 +323,18 @@ const NOTES = {
   "17769-12125",
   [
    "Assumption: the current Project Owner becomes a Project Manager.",
-   "A project always has one Project Owner. Continue sends the email code; nothing changes yet."
+   "A project always has one Project Owner. Continue sends the email code; nothing changes yet. This always needs a new code, even if one was entered in the last 2 hours."
   ]
  ],
  "14": [
   "Email code – just opened",
   "17769-12681",
   [
-   "Shown when the Project Owner gives someone more access, makes someone else the Project Owner, or invites someone whose role has sensitive access. The text says which one it is.",
-   "For an invitation, Back returns to Invite New and keeps the details.",
+   "Shown before inviting someone, changing someone’s role, removing someone, editing a role, or deleting a role that people have. The text says which one it is.",
+   "Assumption: after a correct code, don’t ask again for 2 hours. The time starts when the code is entered and doesn’t restart. Make the length easy to change.",
+   "Assumption: the 2 hours only count in the browser where the code was entered. Signing out or resetting the password ends them.",
+   "Assumption: changing the Project Owner always needs a new code, so leave out “We won’t ask again for 2 hours.”",
+   "When inviting or removing someone, Back returns to the last pop-up and keeps the details.",
    "Send the code to the signed-in Project Owner’s email.",
    "Assumption: the code works for 10 minutes. Resend code sends a new code and stops the old one.",
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
@@ -347,6 +350,7 @@ const NOTES = {
   "17769-13721",
   [
    "The previous Project Owner loses Invite New, Manage Roles and the options menu straight away.",
+   "Assumption: email the previous Project Owner, with a way to contact Agents Only if they didn’t make this change. This email isn’t designed yet.",
    "Change both roles together, only after the code is correct. Record the change."
   ]
  ],
@@ -354,7 +358,8 @@ const NOTES = {
   "Remove from project – just opened",
   "17769-15368",
   [
-   "Remove is always enabled. If there’s no reason, show “Enter a reason.”"
+   "The button is always enabled. If there’s no reason, show “Enter a reason.”",
+   "Assumption: removing someone needs an email code. The button says Continue. If the Project Owner entered a code in the last 2 hours, it says Remove and no code is needed."
   ]
  ],
  "18": [
@@ -480,7 +485,7 @@ const NOTES = {
   "Email code – just opened",
   "17778-26344",
   [
-   "Send the code when this pop-up opens.",
+   "Send the code when this pop-up opens. Skip it if the Project Owner entered a code in the last 2 hours.",
    "Assumption: the code works for 10 minutes. Resending stops the old code.",
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
   ]
@@ -521,7 +526,7 @@ const NOTES = {
   "Email code – delete role",
   "",
   [
-   "Works the same as the email code for changing a role. Only needed when people or invitations have the role.",
+   "Works the same as the email code for changing a role. Only needed when people or invitations have the role, and no code was entered in the last 2 hours.",
    "Move everyone and delete the role together. If one part fails, change nothing.",
    "The system must check again who has the role. If someone new has it, go back to the list."
   ]
