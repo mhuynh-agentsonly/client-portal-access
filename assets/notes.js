@@ -121,7 +121,7 @@ const NOTES = {
   "17764-4070",
   [
    "The summary changes with the selected role and uses that role’s saved permissions. Hide a row if it has no pages.",
-   "Assumption: if the role can edit Pay Rates, Project Settings or Integrations, the button says Continue and an email code is needed before the invitation is sent. For other roles, the button says Send invite.",
+   "Assumption: if the role can view or edit Pay Rates, Contacts, Project Invoices, Agent Invoices or Integrations, or can edit Project Settings, the button says Continue and an email code is needed before the invitation is sent. For other roles, the button says Send invite.",
    "Assumption: a Project Manager has Edit Access to every page except Project Members, as on the live site. All other roles start at No Access for these 3 pages."
   ]
  ],

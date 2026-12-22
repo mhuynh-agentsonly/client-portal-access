@@ -245,9 +245,10 @@ function modal(){
     return dlg(`Delete ${M.old}?`,`<p>${p.join(', ').replace(/, ([^,]*)$/,' and $1')} ${l.length>1?'have':'has'} this role. Choose a new role for ${c===l.length?'each person':'each one'}. You can’t undo this.</p><ul class="mvl">${l.map(holderRow).join('')}</ul>`, foot('Back','Continue','delcode',0,0,'backedit'));
   }
 }
-/* Roles that can edit these pages have sensitive access, so inviting someone with one needs an email code. */
-const SENSITIVE = ['Pay Rates','Project Settings','Integrations'].map(n => PAGES.indexOf(n));
-const sensitive = n => SENSITIVE.some(i => role(n).p[i] === 2);
+/* Roles that can view or edit these pages have sensitive access, so inviting someone with one needs an email code.
+   Project Settings only counts with Edit Access, because viewing it just shows the project details. */
+const SENSITIVE = ['Pay Rates','Contacts','Project Invoices','Agent Invoices','Integrations'].map(n => PAGES.indexOf(n));
+const sensitive = n => role(n).p[SET] === 2 || SENSITIVE.some(i => role(n).p[i] > 0);
 /* More access on any page needs an email code first. Less access or the same doesn't. */
 const needsCode = m => M.role && M.role !== PO && ['up','mix'].includes(diff(m.role, M.role));
 function diff(a, b){ let u=0,d=0; const x=role(a)?role(a).p:Array(16).fill(0), y=role(b).p; x.forEach((v,i)=>{ if(y[i]>v)u++; if(y[i]<v)d++; }); return u&&d?'mix':u?'up':d?'down':''; }
