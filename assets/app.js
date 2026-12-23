@@ -47,7 +47,8 @@ const PO = 'Project Owner', PM = 'Project Manager';
 /* label, permission it follows, icon number, icon background. Names and order match the live Client Portal. */
 const NAV = [['Dashboard',0,0,'#e9fef9'],['Project Metrics',1,1,'#f0f9ff'],['Star Rating',2,2,'#fffaeb'],['Pay Rates',3,3,'#e9fef9'],['Platform Experience',4,4,'#e0f2fe'],['Schedule',5,5,'#fffaeb'],['Contacts',6,6,'#e9fef9'],['Agents',7,7,'#e0f2fe'],['Project Invoices',8,9,'#e9fef9'],['Agent Invoices',9,10,'#f0f9ff'],null,['Project Settings',SET,11,'#f9f5ff'],['Agent Requirements',12,11,'#f9f5ff'],['Training',13,12,'#f9f5ff'],['Legal',14,13,'#f9f5ff'],['Integrations',15,14,'#f9f5ff']];
 const DAY = 864e5, days = n => Date.now() + n*DAY;
-const KEY = 'client-portal-access-prototype-v7';
+const KEY = 'client-portal-access-prototype-v8';
+/* Made-up companies: oakwellretail.com is this client, harborlinecx.com is another client, maplecrestcx.com is for agents. */
 /* A new project only has Project Owner. The other roles here are examples that this project's owner created. */
 const TC = 'Team Coordinator', CO = 'Client Observer', CO_P = [1,1,1,1,0,1,0,1,0,0,1,0,0,0,0,0];
 /* Project Name 1 has data. Project Name 2 is brand new: only the Project Owner, no other roles and no data (nd).
@@ -63,11 +64,11 @@ const inList = (l, e) => l.some(m => m.s === 'Active' && m.e.toLowerCase() === S
 const inProj = (n, e) => inList(n === st.ds ? st.members : st.rest.members, e);
 function fresh(){
   const m = (f,l,e,role,s,exp) => ({f,l,e,role,s:s||'Active',exp});
-  return {me:'janet@example.com', project:1, ds:1, nd:false,
-    rest:{members:[m('Janet','Doe','janet@example.com',PO)], roles:[{n:PO,p:Array(16).fill(2)}], det:{name:'Project Name 2', desc:'', url:'', ver:false, contact:'Inbound', hiring:false}, active:true, agents:[], pay:emptyPay(), pg:emptyPg(), algs:[], def:0, gone:null, invite:'john@example.net', signed:null, link:'', acct:false, nd:true}, invite:'john@example.net', link:'', gone:null, signed:null, other:true, acct:false, notes:false, active:true, agents:newAgents(), pay:newPay(), pg:newPg(), algs:newAlgs(), def:0,
+  return {me:'janet@oakwellretail.com', project:1, ds:1, nd:false,
+    rest:{members:[m('Janet','Doe','janet@oakwellretail.com',PO)], roles:[{n:PO,p:Array(16).fill(2)}], det:{name:'Project Name 2', desc:'', url:'', ver:false, contact:'Inbound', hiring:false}, active:true, agents:[], pay:emptyPay(), pg:emptyPg(), algs:[], def:0, gone:null, invite:'john@oakwellretail.com', signed:null, link:'', acct:false, nd:true}, invite:'john@oakwellretail.com', link:'', gone:null, signed:null, other:true, acct:false, notes:false, active:true, agents:newAgents(), pay:newPay(), pg:newPg(), algs:newAlgs(), def:0,
     det:{name:'Data Labeling Project', desc:'Lorem ipsum dolor sit amet', url:'https://contacts.example.com/start', ver:false, contact:'Inbound', hiring:true},
     roles:[{n:PO,p:Array(16).fill(2)},{n:PM,p:[2,2,2,2,2,2,2,2,2,2,1,1,2,2,2,2]},{n:TC,p:[1,1,1,0,1,2,2,2,0,0,0,0,1,2,0,0]},{n:CO,p:CO_P.slice()},{n:'QA',p:[1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0]}],
-    members:[m('Janet','Doe','janet@example.com',PO),m('Joseph','Smith','joseph@example.com',PM),m('Sam','Doe','sam@example.com',PM),m('Jessica','Chow','jessica@example.com','Client Observer'),m('Jenny','Brown','jenny@example.com','QA'),m('Chris','Smith','chris@example.com',TC),m('Anna','Lee','anna@example.org','Client Observer','Expired',days(-2)),m('Sunny','Chang','sunny@example.com',PM),m('Dan','Lee','dan@example.com','Client Observer')]};
+    members:[m('Janet','Doe','janet@oakwellretail.com',PO),m('Joseph','Smith','joseph@oakwellretail.com',PM),m('Sam','Doe','sam@oakwellretail.com',PM),m('Jessica','Chow','jessica@oakwellretail.com','Client Observer'),m('Jenny','Brown','jenny@oakwellretail.com','QA'),m('Chris','Smith','chris@oakwellretail.com',TC),m('Anna','Lee','anna@oakwellretail.com','Client Observer','Expired',days(-2)),m('Sunny','Chang','sunny@oakwellretail.com',PM),m('Dan','Lee','dan@oakwellretail.com','Client Observer')]};
 }
 let st; try{ st = JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!st || !st.members) st = fresh();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
@@ -194,7 +195,7 @@ const okMail = s => /^[^\s@]+@([a-z0-9-]+\.)+[a-z]{2,}$/i.test((s||'').trim());
 /* Free email providers. Company domains hosted by one of them still work. */
 const FREE = /@(gmail|googlemail|yahoo|ymail|rocketmail|outlook|hotmail|live|msn|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|zohomail|yandex|tutanota|tuta)\.(com?\.)?[a-z]{2,3}$/i;
 /* Example emails that already have another kind of account. */
-const TAKEN = {'alex@example.com':'agent','maya@example.org':'client','noah@example.net':'staff'};
+const TAKEN = {'alex@maplecrestcx.com':'agent','maya@harborlinecx.com':'client','noah@agentsonly.com':'staff'};
 const MAIL = {
   '4a':'Enter a valid email address.', '4b':'This person is already a member of this project.', '4c':'This person already has a pending invitation. You can resend it from Project Members.',
   '4d':'Enter a work email. Personal emails, such as Gmail or Yahoo, can’t be invited.', '4e':'This email is already used by an agent. Enter a different email.',
@@ -457,33 +458,33 @@ const act = {
   reset: () => { const n = st.notes; st = fresh(); st.notes = n; protoOpen = false; clean(); go('members'); },
   filltype: () => { M.code = typeWord(); },
   fillcode: () => { (M || A).code = '481920'; (M || A).err = false; },
-  fill: () => { if(M && M.t === 'invite') Object.assign(M,{first:'John',last:'Doe',email:by('john@example.net')?'maria@example.net':'john@example.net',role:role(PM)?PM:''}, by('john@example.net')?{first:'Maria',last:'Garcia'}:{}); else if(M){ M.name = role('Team Lead') ? 'Trainer' : 'Team Lead'; M.p = [1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]; } else { if(path() === 'login' && !A.email) A.email = 'janet@example.com'; A.pw = A.pw2 = 'Welcome2026!'; } }
+  fill: () => { if(M && M.t === 'invite') Object.assign(M,{first:'John',last:'Doe',email:by('john@oakwellretail.com')?'maria@oakwellretail.com':'john@oakwellretail.com',role:role(PM)?PM:''}, by('john@oakwellretail.com')?{first:'Maria',last:'Garcia'}:{}); else if(M){ M.name = role('Team Lead') ? 'Trainer' : 'Team Lead'; M.p = [1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]; } else { if(path() === 'login' && !A.email) A.email = 'janet@oakwellretail.com'; A.pw = A.pw2 = 'Welcome2026!'; } }
 };
 function clean(){ pageUiReset(); M = null; A = {}; D = null; back = null; untoast(); Object.assign(ui,{sort:'asc',q:'',menu:null,page:1,key:'',next:null,off:'',tip:null}); }
-const john = s => { const m = {f:'John',l:'Doe',e:'john@example.net',role:PM,s,exp:days(s==='Expired'?-1:7)}; st.members.splice(6,0,m); st.invite = m.e; return m; };
+const john = s => { const m = {f:'John',l:'Doe',e:'john@oakwellretail.com',role:PM,s,exp:days(s==='Expired'?-1:7)}; st.members.splice(6,0,m); st.invite = m.e; return m; };
 const lead = () => st.roles.push({n:'Team Lead',p:[1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]});
 /* The invited person is already signed in, because they have another project. */
-const inn = () => { st.me = 'john@example.net'; st.signed = {f:'John',l:'Doe',e:st.me,role:''}; };
-const gone = () => { const m = by('jessica@example.com'); st.gone = {...m}; st.members.splice(st.members.indexOf(m),1); };
+const inn = () => { st.me = 'john@oakwellretail.com'; st.signed = {f:'John',l:'Doe',e:st.me,role:''}; };
+const gone = () => { const m = by('jessica@oakwellretail.com'); st.gone = {...m}; st.members.splice(st.members.indexOf(m),1); };
 function start(id){
-  const n = st.notes; st = fresh(); st.notes = n; clean(); protoOpen = false; let to = 'members', then = null; const jes = 'jessica@example.com';
+  const n = st.notes; st = fresh(); st.notes = n; clean(); protoOpen = false; let to = 'members', then = null; const jes = 'jessica@oakwellretail.com';
   const inv = (first,last,email) => () => { M = {t:'invite',first,last,email,role:PM,seen:true}; };
   if(VIEWFLOW[id]){ viewerRole(); to = 'page/'+VIEWFLOW[id]; }
   switch(id){
-    case 'pm': st.me = 'joseph@example.com'; break; case 'owner-details': to = 'details'; break; case 'pm-dashboard': st.me = 'joseph@example.com'; to = 'page/Dashboard'; break; case 'pm-agents': st.me = 'joseph@example.com'; to = 'page/Agents'; break; case 'pm-pay': st.me = 'joseph@example.com'; to = 'page/Pay Rates'; break;
-    case 'view-agents': st.me = 'jessica@example.com'; to = 'page/Agents'; break; case 'view-pay': st.me = 'jessica@example.com'; to = 'page/Pay Rates'; break; case 'view-details': st.me = 'jessica@example.com'; to = 'details'; break;
-    case 'qa-menu': st.me = 'jenny@example.com'; to = 'page/Dashboard'; break; case 'qa-link': st.me = 'jenny@example.com'; break;
+    case 'pm': st.me = 'joseph@oakwellretail.com'; break; case 'owner-details': to = 'details'; break; case 'pm-dashboard': st.me = 'joseph@oakwellretail.com'; to = 'page/Dashboard'; break; case 'pm-agents': st.me = 'joseph@oakwellretail.com'; to = 'page/Agents'; break; case 'pm-pay': st.me = 'joseph@oakwellretail.com'; to = 'page/Pay Rates'; break;
+    case 'view-agents': st.me = 'jessica@oakwellretail.com'; to = 'page/Agents'; break; case 'view-pay': st.me = 'jessica@oakwellretail.com'; to = 'page/Pay Rates'; break; case 'view-details': st.me = 'jessica@oakwellretail.com'; to = 'details'; break;
+    case 'qa-menu': st.me = 'jenny@oakwellretail.com'; to = 'page/Dashboard'; break; case 'qa-link': st.me = 'jenny@oakwellretail.com'; break;
     case 'invite': then = () => act.invite(); break;
-    case 'invite-invalid': then = inv('John','Doe','john@example'); break; case 'invite-member': then = inv('Joseph','Smith','joseph@example.com'); break;
-    case 'invite-personal': then = inv('John','Doe','john.example@gmail.com'); break; case 'invite-agent': then = inv('Alex','Kim','alex@example.com'); break;
-    case 'invite-client': then = inv('Maya','Patel','maya@example.org'); break; case 'invite-staff': then = inv('Noah','Reed','noah@example.net'); break;
+    case 'invite-invalid': then = inv('John','Doe','john@oakwellretail'); break; case 'invite-member': then = inv('Joseph','Smith','joseph@oakwellretail.com'); break;
+    case 'invite-personal': then = inv('John','Doe','john.example@gmail.com'); break; case 'invite-agent': then = inv('Alex','Kim','alex@maplecrestcx.com'); break;
+    case 'invite-client': then = inv('Maya','Patel','maya@harborlinecx.com'); break; case 'invite-staff': then = inv('Noah','Reed','noah@agentsonly.com'); break;
     case 'invite-norole': load(2); then = () => { act.invite(); ui.menu = 'role'; }; break;
-    case 'invite-pending': john('Invited'); then = inv('John','Doe','john@example.net'); break;
-    case 'pending': john('Invited'); then = () => { ui.menu = 'm:john@example.net'; }; break; case 'expired': then = () => { ui.menu = 'm:anna@example.org'; }; break;
+    case 'invite-pending': john('Invited'); then = inv('John','Doe','john@oakwellretail.com'); break;
+    case 'pending': john('Invited'); then = () => { ui.menu = 'm:john@oakwellretail.com'; }; break; case 'expired': then = () => { ui.menu = 'm:anna@oakwellretail.com'; }; break;
     case 'join-new': john('Invited'); to = 'email/invite'; break; case 'join-account': john('Invited'); st.acct = true; to = 'email/invite'; break; case 'join-signed': john('Invited'); inn(); st.acct = true; to = 'invite'; break;
-    case 'link-expired': john('Expired'); to = 'invite'; break; case 'link-revoked': st.invite = 'john@example.net'; to = 'invite'; break;
-    case 'link-expired-in': john('Expired'); inn(); to = 'invite'; break; case 'link-revoked-in': st.invite = 'john@example.net'; inn(); to = 'invite'; break;
-    case 'link-other': john('Invited'); st.me = 'joseph@example.com'; st.link = 'other'; to = 'invite'; break; case 'link-used': john('Active'); to = 'invite'; break;
+    case 'link-expired': john('Expired'); to = 'invite'; break; case 'link-revoked': st.invite = 'john@oakwellretail.com'; to = 'invite'; break;
+    case 'link-expired-in': john('Expired'); inn(); to = 'invite'; break; case 'link-revoked-in': st.invite = 'john@oakwellretail.com'; inn(); to = 'invite'; break;
+    case 'link-other': john('Invited'); st.me = 'joseph@oakwellretail.com'; st.link = 'other'; to = 'invite'; break; case 'link-used': john('Active'); to = 'invite'; break;
     case 'change-role': then = () => { ui.menu = 'm:'+jes; }; break;
     case 'change-less': then = () => { M = {t:'change',e:jes,role:'QA'}; }; break;
     case 'code-recent': st.codeOk = {e:st.me,at:Date.now()}; then = () => { M = {t:'change',e:jes,role:PM}; }; break;

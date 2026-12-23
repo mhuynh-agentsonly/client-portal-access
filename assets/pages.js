@@ -5,7 +5,7 @@ let R = null;   // open pay rate changes, before they are saved
 
 /* ---------- made-up data ---------- */
 const newAgents = () => [['Ava Martin','Canada',4.6,'Approved'],['Ben Torres','Mexico',4.4,'Approved'],['Carla Ruiz','Mexico',null,'Pending'],['Daniel Park','US',4.2,'Approved'],['Elena Cruz','Philippines',4.8,'Approved'],['Felix Reed','US',null,'Training'],['Grace Kim','Canada',4.1,'Approved'],['Hugo Silva','Mexico',3.2,'Removed'],['Isla Novak','Canada',null,'Pending'],['James Cole','US',4.5,'Approved'],['Kara Diaz','Philippines',3.9,'Approved'],['Leo Grant','US',null,'Training'],['Mila Santos','Philippines',4.7,'Approved'],['Noah Evans','Canada',3.7,'Approved']]
-  .map(([n,c,r,s]) => ({n, c, r, s, e:n.toLowerCase().replace(' ','.')+'@example.com'}));
+  .map(([n,c,r,s]) => ({n, c, r, s, e:n.toLowerCase().replace(' ','.')+'@maplecrestcx.com'}));
 const PAYC = [['Canada','Canadian Dollar'],['Mexico','Mexican Peso'],['US','US Dollar']];
 const PAYT = [['od','On Demand','Per minute','Pay per minute for agents who handle contacts on demand.','b'],['sc','Scheduled','Per hour','Pay based on hourly productive time.','v'],['sh','Pay During Shift','Per minute','Pay per contact during a scheduled shift.','g']];
 const PAYF = ['pay','acw','b2','b3','b4','b5'];
@@ -168,16 +168,16 @@ function integPage(p){
 /* page name: [function, permission number, note key, has an edit version] */
 const MORE = {'Project Metrics':[metricsPage,1,'ME',1],'Star Rating':[starPage,2,'SR',1],'Platform Experience':[platformPage,4,'PX',1],'Schedule':[schedulePage,5,'SC',1],'Contacts':[contactsPage,6,'CO',1],'Project Invoices':[projInvPage,8,'PI',0],'Agent Invoices':[agentInvPage,9,'AI',0],'Agent Requirements':[reqPage,12,'RQ',1],'Training':[trainPage,13,'TR',1],'Legal':[legalPage,14,'LE',1],'Integrations':[integPage,15,'IG',1]};
 const VIEWFLOW = {'view-metrics':'Project Metrics','view-star':'Star Rating','view-platform':'Platform Experience','view-schedule':'Schedule','view-contacts':'Contacts','view-pinv':'Project Invoices','view-ainv':'Agent Invoices','view-req':'Agent Requirements','view-training':'Training','view-legal':'Legal','view-integ':'Integrations'};
-const viewerRole = () => { st.roles.push({n:'Viewer', p:Array(16).fill(1)}); const m = by('dan@example.com'); m.role = 'Viewer'; m.s = 'Active'; st.me = m.e; };
+const viewerRole = () => { st.roles.push({n:'Viewer', p:Array(16).fill(1)}); const m = by('dan@oakwellretail.com'); m.role = 'Viewer'; m.s = 'Active'; st.me = m.e; };
 Object.assign(pageActs, {
   ptab: v => { ui.tb = v; ui.menu = null; ui.cm = ''; }, fpick: v => { F[ui.menu.slice(2)] = v; ui.menu = null; }, fsw: v => { F[v] = !F[v]; }, fck: v => { F[v] = !F[v]; },
   fsave: () => { ui.ftry = true; const w = /^a\d/.test(FK) && (+F.w1)+(+F.w2)+(+F.w3) !== 100, em = empties(F); if(em.length || w || (FK === 'rq' && !hasType(F))){ if(FK === 'px' && em.includes('min')) ui.tb = 'Agent Insights'; setTimeout(() => { const i = document.querySelector('.in.bad'); if(i) i.focus(); }, 0); return; } st.pg[FK] = clone(F); ui.ftry = false; toast('Changes saved','Your changes now apply to this project.'); },
   alg: v => { ui.alg = v; scrollTo(0,0); }, algback: () => { delete ui.alg; F = null; FK = ''; }, algdef: v => { st.def = +v; }, algsw: v => { st.algs[v].on = !st.algs[v].on; },
   wk: v => { ui.wk = (ui.wk||0) + +v; }, isort: () => { ui.isort = !ui.isort; }, lact: v => { ui.menu = null; tip(v+' isn’t part of this prototype.'); },
-  cmode: v => { ui.cmode = v; ui.cq = ''; ui.cdt = ''; ui.cr = false; }, cfind: () => { ui.cr = true; }, ctex: () => { if(ui.cmode === 'e'){ ui.cq = 'ava.martin@example.com'; ui.cdt = '2026-12-21'; } else ui.cq = 'CT-1001'; ui.cr = true; }, copen: v => { ui.cd = +v; scrollTo(0,0); }, cback: () => { delete ui.cd; ui.cm = ''; },
+  cmode: v => { ui.cmode = v; ui.cq = ''; ui.cdt = ''; ui.cr = false; }, cfind: () => { ui.cr = true; }, ctex: () => { if(ui.cmode === 'e'){ ui.cq = 'ava.martin@maplecrestcx.com'; ui.cdt = '2026-12-21'; } else ui.cq = 'CT-1001'; ui.cr = true; }, copen: v => { ui.cd = +v; scrollTo(0,0); }, cback: () => { delete ui.cd; ui.cm = ''; },
   ask: v => { const c = ui.ch || {}; ui.ch = {...c, [v]:[...(c[v]||[]), [1,ui.cm.trim()], [0,st.nd?'There is no data to show for this project yet.':'This is an example answer.']]}; ui.cm = ''; setTimeout(() => { const l = document.querySelector('.msgs'); if(l) l.scrollTop = l.scrollHeight; }, 0); },
   tradd: () => { F.n++; F['t'+F.n] = ''; }, trdel: v => { for(let i = +v; i < 3; i++) F['t'+i] = F['t'+(i+1)]; F.t3 = ''; F.n--; },
-  axswap: () => { st.me = role(by(st.me).role).n === 'Viewer' ? 'joseph@example.com' : 'dan@example.com'; keepPlace(pageUiReset); }
+  axswap: () => { st.me = role(by(st.me).role).n === 'Viewer' ? 'joseph@oakwellretail.com' : 'dan@oakwellretail.com'; keepPlace(pageUiReset); }
 });
 /* Enter works like the button beside a search or chat field. */
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches && e.target.matches('.frow .in, .ask .in')){ const b = e.target.closest('.frow, .ask').querySelector('.btn.p'); if(b && !b.disabled) b.click(); } });
