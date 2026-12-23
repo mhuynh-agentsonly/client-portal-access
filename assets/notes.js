@@ -154,9 +154,8 @@ const NOTES = {
   "",
   [
    "Pia suggested blocking personal emails, so only work emails can be invited.",
-   "Assumption: block free providers, for example Gmail, Yahoo, Outlook, Hotmail, iCloud, AOL and Proton Mail. Keep them in one list that’s easy to change.",
-   "Check only the part after the @. Companies that use Google, Microsoft or Proton with their own domain can still be invited.",
-   "Assumption: people who already joined with a personal email keep their access."
+   "Assumption: block free providers, for example Gmail, Yahoo, Outlook, Hotmail, iCloud, AOL and Proton Mail. For Proton, block its own addresses, proton.me, protonmail.com and pm.me, because anyone can create one for free. Keep all of these in one list that’s easy to change.",
+   "Check only the part after the @. A company that uses Google, Microsoft or Proton with its own domain can still be invited, for example john@company.com."
   ]
  ],
  "4e": [
@@ -242,7 +241,7 @@ const NOTES = {
   [
    "Assumption: the person can’t change the role. If the Project Owner changes it before the invitation is accepted, show the new role.",
    "If john@example.net has no account, open Create Account. If it already has one with the same client, open Client Login, even if the person is already signed in. Pia asked for this.",
-   "Assumption: opening the link doesn’t give access. The person joins only after they enter the email code."
+   "Accept comes first, then sign in, so people see who invited them and to which project before they enter a password. Nothing is accepted until the email code is correct."
   ]
  ],
  "5c": [
@@ -260,7 +259,7 @@ const NOTES = {
   [
    "Same page and errors as the current login, including Remember this device for 30 days. A wrong or expired code doesn’t accept the invitation.",
    "A correct code accepts the invitation, adds the person to the project and changes their status from Invited to Active.",
-   "To check: Pia wants everyone to enter a code each time they sign in. Does Remember this device for 30 days skip it?"
+   "Assumption: accepting an invitation always needs a code, even on a remembered device. Remember this device for 30 days only applies to a normal sign-in."
   ]
  ],
  "5e": [
@@ -603,12 +602,20 @@ const NOTES = {
 /* What a note is about, where the note alone doesn't say. Screen: {note position: label} */
 const NOTE_ABOUT = {
   '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
-  '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Existing accounts'}, '4d':{1:'What to block',2:'Company domains',3:'Existing members'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
+  '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Existing accounts'}, '4d':{1:'What to block',2:'Company domains'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
-  '19b':{0:'Project list',1:'This page',3:'Go to Project Name 2 button'}, '19c':{0:'This page',4:'Sign out button'}, '24a':{4:'Expired invitations'}
+  '19b':{0:'Project list',1:'This page',3:'Go to Project Name 3 button'}, '19c':{0:'This page',4:'Sign out button'}, '24a':{4:'Expired invitations'}
 };
 
 Object.assign(NOTES, {
+ "N1": [
+  "New project – Dashboard",
+  "",
+  [
+   "Project Name 2 is an example of a brand new project: only the Project Owner, no other roles, and no data yet. Project Name 1 is the one with data.",
+   "No design change. The empty messages follow the live site where it has one."
+  ]
+ ],
  "ME1": [
   "Project Metrics – Edit Access",
   "",

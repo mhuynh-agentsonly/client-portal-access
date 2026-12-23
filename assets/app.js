@@ -47,12 +47,24 @@ const PO = 'Project Owner', PM = 'Project Manager';
 /* label, permission it follows, icon number, icon background. Names and order match the live Client Portal. */
 const NAV = [['Dashboard',0,0,'#e9fef9'],['Project Metrics',1,1,'#f0f9ff'],['Star Rating',2,2,'#fffaeb'],['Pay Rates',3,3,'#e9fef9'],['Platform Experience',4,4,'#e0f2fe'],['Schedule',5,5,'#fffaeb'],['Contacts',6,6,'#e9fef9'],['Agents',7,7,'#e0f2fe'],['Project Invoices',8,9,'#e9fef9'],['Agent Invoices',9,10,'#f0f9ff'],null,['Project Settings',SET,11,'#f9f5ff'],['Agent Requirements',12,11,'#f9f5ff'],['Training',13,12,'#f9f5ff'],['Legal',14,13,'#f9f5ff'],['Integrations',15,14,'#f9f5ff']];
 const DAY = 864e5, days = n => Date.now() + n*DAY;
-const KEY = 'client-portal-access-prototype-v6';
+const KEY = 'client-portal-access-prototype-v7';
 /* A new project only has Project Owner. The other roles here are examples that this project's owner created. */
 const TC = 'Team Coordinator', CO = 'Client Observer', CO_P = [1,1,1,1,0,1,0,1,0,0,1,0,0,0,0,0];
+/* Project Name 1 has data. Project Name 2 is brand new: only the Project Owner, no other roles and no data (nd).
+   st holds the open project's data and st.rest holds the other one. Project Name 3 is only for a removed or
+   invited person who also belongs to another project. Its pages are placeholders. */
+const DATA = ['members','roles','det','active','agents','pay','pg','algs','def','gone','invite','guest','signed','link','acct','nd'];
+function load(n){
+  if(n !== st.ds){ const cur = {}, nx = st.rest; DATA.forEach(k => { cur[k] = st[k]; st[k] = nx[k]; }); st.rest = cur; st.ds = n; }
+  st.project = n;
+}
+const PN = (n = st.ds) => 'Project Name '+n;
+const inList = (l, e) => l.some(m => m.s === 'Active' && m.e.toLowerCase() === String(e).toLowerCase());
+const inProj = (n, e) => inList(n === st.ds ? st.members : st.rest.members, e);
 function fresh(){
   const m = (f,l,e,role,s,exp) => ({f,l,e,role,s:s||'Active',exp});
-  return {me:'janet@example.com', project:1, invite:'john@example.net', link:'', gone:null, signed:null, other:true, acct:false, notes:false, active:true, agents:newAgents(), pay:newPay(), pg:newPg(), algs:newAlgs(), def:0,
+  return {me:'janet@example.com', project:1, ds:1, nd:false,
+    rest:{members:[m('Janet','Doe','janet@example.com',PO)], roles:[{n:PO,p:Array(16).fill(2)}], det:{name:'Project Name 2', desc:'', url:'', ver:false, contact:'Inbound', hiring:false}, active:true, agents:[], pay:emptyPay(), pg:emptyPg(), algs:[], def:0, gone:null, invite:'john@example.net', signed:null, link:'', acct:false, nd:true}, invite:'john@example.net', link:'', gone:null, signed:null, other:true, acct:false, notes:false, active:true, agents:newAgents(), pay:newPay(), pg:newPg(), algs:newAlgs(), def:0,
     det:{name:'Data Labeling Project', desc:'Lorem ipsum dolor sit amet', url:'https://contacts.example.com/start', ver:false, contact:'Inbound', hiring:true},
     roles:[{n:PO,p:Array(16).fill(2)},{n:PM,p:[2,2,2,2,2,2,2,2,2,2,1,1,2,2,2,2]},{n:TC,p:[1,1,1,0,1,2,2,2,0,0,0,0,1,2,0,0]},{n:CO,p:CO_P.slice()},{n:'QA',p:[1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0]}],
     members:[m('Janet','Doe','janet@example.com',PO),m('Joseph','Smith','joseph@example.com',PM),m('Sam','Doe','sam@example.com',PM),m('Jessica','Chow','jessica@example.com','Client Observer'),m('Jenny','Brown','jenny@example.com','QA'),m('Chris','Smith','chris@example.com',TC),m('Anna','Lee','anna@example.org','Client Observer','Expired',days(-2)),m('Sunny','Chang','sunny@example.com',PM),m('Dan','Lee','dan@example.com','Client Observer')]};
@@ -72,12 +84,12 @@ const owner = () => st.members.find(m => m.role === PO);
 const active = () => { const m = by(st.me); return m && m.s === 'Active' ? m : null; };
 const person = () => active() || (st.gone && st.gone.e === st.me ? st.gone : by(st.me)) || (st.signed && st.signed.e === st.me ? st.signed : null) || (st.invite === st.me ? guest() : null) || {f:st.me.split('@')[0], l:'', e:st.me, role:''};
 function perms(){
-  if(st.project === 2) return (role(st.gone && st.gone.role) || role(CO) || {p:CO_P}).p;
+  if(st.project === 3) return (role(st.gone && st.gone.role) || role(CO) || {p:CO_P}).p;
   const m = active(); return m ? (role(m.role)||{p:Array(16).fill(0)}).p : null;
 }
 /* The person's role in the open project, shown under their name. Empty if they have no access to it. */
-const myRole = () => st.project === 2 ? (role(st.gone && st.gone.role) ? st.gone.role : 'Client Observer') : active() ? active().role : '';
-const isOwner = () => st.project === 1 && !!active() && active().role === PO;
+const myRole = () => st.project === 3 ? (role(st.gone && st.gone.role) ? st.gone.role : 'Client Observer') : active() ? active().role : '';
+const isOwner = () => st.project !== 3 && !!active() && active().role === PO;
 const canNav = (n, p) => n[1] === SET ? p[SET] || p[MEM] : p[n[1]];
 const first = p => (NAV.find(n => n && canNav(n, p)) || [null])[0];
 
@@ -94,7 +106,7 @@ function shell(cur, inner, p){
   /* In Project Settings the label sits next to the open tab's title, because each tab has its own access. */
   if(viewOnly(cur, p)) inner = cur === 'Project Settings' ? inner.replace(/<h2>[^<]*(?=<\/h2>)/, m => m + viewLabel(path() === 'members' ? 'Only the Project Owner can invite members and manage roles.' : undefined)) : inner.replace(/(<h1>[\s\S]*?)(?=<span class="r |<\/h1>)/, m => m + viewLabel());
   const me = person(), proj = p ? 'Project Name '+st.project : '', list = [];
-  if(active()) list.push('Project Name 1'); if(st.gone && st.gone.e === st.me && st.other || st.signed && st.signed.e === st.me && st.other) list.push('Project Name 2');
+  [1,2].forEach(n => { if(inProj(n, st.me)) list.push(PN(n)); }); if(st.gone && st.gone.e === st.me && st.other || st.signed && st.signed.e === st.me && st.other) list.push(PN(3));
   return `<div class="app"><aside class="side"><div class="top"><img src="assets/logo.png" alt="Agents Only">${list.length?sel('proj', proj, 'Select a project', list, 'proj'):''}</div>
   <nav aria-label="Project">${p ? NAV.map(n => n ? (canNav(n,p) ? `<button data-k="${n[0]}" data-a="nav" data-v="${n[0]}" class="${cur===n[0]?'on'+(n[1]>=SET?' p':''):''}" ${cur===n[0]?'aria-current="page"':''}><span class="ic" style="background-color:${n[3]}"><i style="background-position:${-40*n[2]}px 0"></i></span>${n[0]}</button>`:'') : (NAV.slice(NAV.indexOf(null)+1).some(x=>canNav(x,p))?'<hr>':'')).join('') : ''}</nav>
   <div class="acct" data-pop><button data-a="menu" data-v="acct" aria-expanded="${ui.menu==='acct'}"><span class="av">${esc(ini(me))}</span><span><b style="font-weight:500">${esc(full(me))}</b>${myRole()?`<small>${esc(myRole())}</small>`:''}</span>${ic('down')}</button>${ui.menu==='acct'?'<div class="pop" style="bottom:80px;left:0;right:0"><button data-a="signout">Sign out</button></div>':''}</div></aside>
@@ -163,7 +175,7 @@ function invitePage(sub){
   }
   if(sub === 'login') return auth('Client Login','',`${locked(m.e)}${pwd('pw','Password',A.tried&&!A.pw?'Enter your password.':'')}<button type="button" class="lk fp" data-a="np" data-v="Resetting a password">Forgot password</button><button class="btn p" data-a="ilogin">Continue</button>`);
   if(sub === 'code') return codePage(m.e);
-  return auth('You’re Invited',`This invitation expires on ${fmt(m.exp)}.`,`<div class="inv"><div>Project<b>Project Name 1</b></div><div>Role<b>${esc(m.role)}</b></div><div>Invited by<b>${esc(full(owner()))}</b></div><div>Email<b>${esc(m.e)}</b></div></div><button class="btn p" data-a="accept">Accept invitation</button>`);
+  return auth('You’re Invited',`This invitation expires on ${fmt(m.exp)}.`,`<div class="inv"><div>Project<b>${PN()}</b></div><div>Role<b>${esc(m.role)}</b></div><div>Invited by<b>${esc(full(owner()))}</b></div><div>Email<b>${esc(m.e)}</b></div></div><button class="btn p" data-a="accept">Accept invitation</button>`);
 }
 function loginPage(){
   if(A.email === undefined) A.email = st.loginAs || '';
@@ -173,9 +185,9 @@ function loginPage(){
 const mail = (t, b, foot='') => `<div class="app"><main class="mail"><article><img src="assets/logo.png" alt="Agents Only"><h1>${esc(t)}</h1>${b}<p class="cl">Cheers,\nYour Agents Only team</p>${foot}</article></main></div>`;
 function mailInvite(){
   const m = guest(), o = full(owner()), u = 'https://clients.example.com/invitation/example-link';
-  return mail(o+' invited you to Project Name 1',`<p>Hi ${esc(m.f)},</p><p>${esc(o)} invited you to join Project Name 1 in the Client Portal as ${esc(an(m.role))}.</p><p>Accept the invitation by ${fmt(m.exp)}. The link only works for ${esc(m.e)}.</p><p>If you weren’t expecting this email, you can ignore it.</p><button class="btn p" data-a="openinv">View invitation</button>`,`<div class="fo">If the button doesn’t work, paste this link to your browser:<br><button class="lk" data-a="openinv">${u}</button></div>`);
+  return mail(o+' invited you to '+PN(),`<p>Hi ${esc(m.f)},</p><p>${esc(o)} invited you to join ${PN()} in the Client Portal as ${esc(an(m.role))}.</p><p>Accept the invitation by ${fmt(m.exp)}. The link only works for ${esc(m.e)}.</p><p>If you weren’t expecting this email, you can ignore it.</p><button class="btn p" data-a="openinv">View invitation</button>`,`<div class="fo">If the button doesn’t work, paste this link to your browser:<br><button class="lk" data-a="openinv">${u}</button></div>`);
 }
-const mailRemoved = () => mail('You were removed from Project Name 1',`<p>Hi ${esc((st.gone||{f:'Jessica'}).f)},</p><p>You can no longer open this project in the Client Portal. Your Agents Only account and any other projects haven’t changed.</p><p>If you think this is a mistake, contact the Project Owner.</p>`);
+const mailRemoved = () => mail('You were removed from '+PN(),`<p>Hi ${esc((st.gone||{f:'Jessica'}).f)},</p><p>You can no longer open this project in the Client Portal. Your Agents Only account and any other projects haven’t changed.</p><p>If you think this is a mistake, contact the Project Owner.</p>`);
 
 /* ---------- pop-ups ---------- */
 const okMail = s => /^[^\s@]+@([a-z0-9-]+\.)+[a-z]{2,}$/i.test((s||'').trim());
@@ -287,8 +299,9 @@ function screenKey(){
   if(!q) return st.gone && st.gone.e === st.me && st.other ? '19b' : '19c';
   if(ui.menu && ui.menu.startsWith('m:')) return {Active:'8',Invited:'6',Expired:'7'}[by(ui.menu.slice(2)).s];
   if(ui.key) return ui.key;
-  if(st.project === 2) return '';
+  if(st.project === 3) return '';
   if(denied(p, q)) return '1d';
+  if(st.nd && p === 'page/Dashboard') return 'N1';
   const mo = p.startsWith('page/') && MORE[p.slice(5)]; if(mo && q[mo[1]]) return mo[2] + (mo[3] && q[mo[1]] === 2 ? '1' : '2');
   if(p === 'page/Agents') return q[7] === 2 ? 'A1' : 'A2'; if(p === 'page/Pay Rates') return q[3] === 2 ? 'P1' : 'P2'; if(p === 'page/Dashboard' && q.every(v => v)) return 'D1';
   return p==='members'?(isOwner()?'1':'1b'):p==='details'?(q[SET]===2?'1f':'1e'):p==='roles'?'20':q.some(v=>!v)?'1c':'';
@@ -301,11 +314,11 @@ function view(){
   if(p === 'email/invite') return mailInvite(); if(p === 'email/removed') return mailRemoved();
   if(p.startsWith('invite')) return invitePage(p.split('/')[1]);
   if(p === 'login') return loginPage(); if(p === 'login/code') return codePage(st.loginAs);
-  if(!q) return shell('', st.gone && st.gone.e === st.me && st.other ? empty('You no longer have access to this project','You can still open your other projects. If you think this is a mistake, contact the Project Owner.','Go to Project Name 2','proj','Project Name 2') : empty('You don’t have access to any projects','If you think this is a mistake, contact the person who invited you.','Sign out','signout'), null);
+  if(!q) return shell('', st.gone && st.gone.e === st.me && st.other ? empty('You no longer have access to this project','You can still open your other projects. If you think this is a mistake, contact the Project Owner.','Go to '+PN(3),'proj',PN(3)) : empty('You don’t have access to any projects','If you think this is a mistake, contact the person who invited you.','Sign out','signout'), null);
   if(denied(p, q)) return shell('', empty('You don’t have access to this page','Ask the Project Owner if you need access.','Go to '+first(q),'nav',first(q)), q);
-  if(st.project === 1){ if(p === 'members') return shell('Project Settings', membersPage(q), q); if(p === 'details') return shell('Project Settings', detailsPage(q), q); if(p === 'roles') return shell('Project Settings', rolesPage(), q); }
+  if(st.project !== 3){ if(p === 'members') return shell('Project Settings', membersPage(q), q); if(p === 'details') return shell('Project Settings', detailsPage(q), q); if(p === 'roles') return shell('Project Settings', rolesPage(), q); }
   const n = p.startsWith('page/') ? p.slice(5) : 'Project Settings', own = {Dashboard:dashboardPage, Agents:agentsPage, 'Pay Rates':payPage}[n] || (MORE[n] && MORE[n][0]);
-  if(own && st.project === 1) return shell(n, own(q), q);
+  if(own && st.project !== 3) return shell(n, own(q), q);
   return shell(n, `<h1>${esc(n)}</h1><div class="box ph-page">Placeholder: the current ${esc(n)} page, no design change</div>`, q);
 }
 function hint(){
@@ -320,7 +333,7 @@ function hint(){
   if(!M && p==='email/removed') return f('gr',`Next, see what ${st.gone.f} sees in the Client Portal.`,'Open the Client Portal','asgone');
   if(!M && ui.next) return ui.next;
   if(ui.tip) return ui.tip;
-  if(!M && p === 'page/Contacts' && !ui.tb && !ui.cr) return f('ct','Any search works here.','Search an example','ctex');
+  if(!M && p === 'page/Contacts' && !st.nd && !ui.tb && !ui.cr) return f('ct','Any search works here.','Search an example','ctex');
   if(!M && role('Viewer') && p.startsWith('page/')){ const r = (active()||{}).role, n = p.slice(5), same = n === 'Dashboard' || (MORE[n] && !MORE[n][3]); if(r === 'Viewer' && same) return f('ax','This page has nothing to edit. Only the label is different.','See the Edit Access version','axswap'); if(r === 'Viewer') return f('ax','This is the view-only version.','See the Edit Access version','axswap'); if(r === PM) return f('ax','This is the Edit Access version.','See the view-only version','axswap'); }
   return null;
 }
@@ -381,7 +394,7 @@ const isGone = () => !!st.gone && st.gone.e === st.me, asPerson = m => ({f:m.f,l
 function tryInvite(what, v){
   const m = guest();
   if(what === 'acct'){ st.acct = v !== 'no'; st.signed = v === 'in' ? asPerson(m) : null; st.other = true; }
-  else if(what === 'other'){ st.other = v === 'yes'; if(!path().startsWith('invite') && path() !== 'email/removed'){ st.project = st.other && !isGone() ? 2 : 1; ui.next = null; untoast(); const p = perms(); return go(p ? 'page/'+first(p) : 'members'); } }
+  else if(what === 'other'){ st.other = v === 'yes'; if(!path().startsWith('invite') && path() !== 'email/removed'){ st.project = st.other && !isGone() ? 3 : st.ds; ui.next = null; untoast(); const p = perms(); return go(p ? 'page/'+first(p) : 'members'); } }
   else { const i = st.members.indexOf(m); if(i >= 0) st.members.splice(i,1); st.link = ''; Object.assign(m, v === 'expired' ? {s:'Expired',exp:days(-1)} : {s:'Invited',exp:days(7)}); st.guest = {...m}; if(v !== 'revoked') st.members.splice(i < 0 ? 6 : i, 0, m); }
   A = {}; ui.next = null; untoast(); if(path().startsWith('invite')) go('invite'); render();
 }
@@ -396,8 +409,8 @@ const open = o => { back = document.activeElement; M = o; ui.menu = null; ui.key
 const next = (id,t,b,a) => ui.next = {id,t,b,a};
 
 /* ---------- actions ---------- */
-function join(m){ m.s = 'Active'; m.exp = undefined; st.me = m.e; st.project = 1; st.link = ''; if(A.name && A.name.trim()){ const w = A.name.trim().split(/\s+/); m.f = w.shift(); m.l = w.join(' '); }
-  const f = first(role(m.role).p); go(f ? 'page/'+f : 'members'); toast('You joined Project Name 1', `Your role is ${m.role}.`, '5e'); next('own','Next, see the new status as the Project Owner.','Back to the Project Owner','asowner'); setTimeout(()=>{ ui.key='5e'; render(); },0); }
+function join(m){ m.s = 'Active'; m.exp = undefined; st.me = m.e; st.project = st.ds; st.link = ''; if(A.name && A.name.trim()){ const w = A.name.trim().split(/\s+/); m.f = w.shift(); m.l = w.join(' '); }
+  const f = first(role(m.role).p); go(f ? 'page/'+f : 'members'); toast('You joined '+PN(), `Your role is ${m.role}.`, '5e'); next('own','Next, see the new status as the Project Owner.','Back to the Project Owner','asowner'); setTimeout(()=>{ ui.key='5e'; render(); },0); }
 const setrole = (m, r) => { m.role = r; M = null; toast('Role changed',`${full(m)} is now ${an(r)}.`,'12'); };
 function codeTry(o, ok){ if(!/^\d{6}$/.test(o.code||'') || o.code === '000000'){ o.err = true; o.n = (o.n||0)+1; } else ok(); }
 function inviteOut(m, t, d, key){ m.s = 'Invited'; m.exp = days(7); st.invite = m.e; st.link = ''; st.signed = null; st.other = true; ui.q = ''; ui.page = Math.floor(shown().indexOf(m)/ui.per)+1; toast(t, d, key); next('ma',`Next, see what ${m.f} gets.`,'Open the invitation email','asinvited'); }
@@ -405,19 +418,19 @@ const act = {
   ...pageActs,
   go: v => go(v), nav: v => go(v === 'Project Settings' ? (perms()[MEM] ? 'members' : 'details') : 'page/'+v),
   menu: v => { ui.menu = ui.menu === v ? null : v; }, page: v => { ui.page = +v; }, sort: () => { ui.sort = ui.sort === 'asc' ? 'desc' : 'asc'; ui.page = 1; }, clearq: () => { ui.q = ''; ui.page = 1; document.querySelector('.srch input').focus(); }, per: v => { ui.per = parseInt(v); ui.page = 1; ui.menu = null; },
-  proj: v => { ui.menu = null; st.project = +v.slice(-1); const p = perms(); go(p ? 'page/'+first(p) : 'members'); },
-  signout: () => { st.loginAs = st.me; st.project = 1; A = {}; go('login'); }, login: () => { const m = by(st.invite); st.loginAs = m ? m.e : st.invite; go('login'); },
+  proj: v => { const n = +v.slice(-1); clean(); if(n === 3) st.project = 3; else load(n); const p = perms(); go(p ? 'page/'+first(p) : 'members'); },
+  signout: () => { st.loginAs = st.me; st.project = st.ds; A = {}; go('login'); }, login: () => { const m = by(st.invite); st.loginAs = m ? m.e : st.invite; go('login'); },
   dologin: () => { A.tried = true; if(okMail(A.email) && A.pw){ st.loginAs = A.email.trim(); go('login/code'); } },
-  myprojects: () => { st.link = ''; if(st.signed){ st.me = st.signed.e; st.project = st.other ? 2 : 1; } const p = perms(); go(p ? 'page/'+first(p) : 'members'); }, switch: () => { st.link = ''; go('invite'); },
+  myprojects: () => { st.link = ''; if(st.signed){ st.me = st.signed.e; st.project = st.other ? 3 : st.ds; } const p = perms(); go(p ? 'page/'+first(p) : 'members'); }, switch: () => { st.link = ''; go('invite'); },
   openinv: () => { ui.next = null; untoast(); go('invite'); }, accept: () => go(st.acct || st.signed ? 'invite/login' : 'invite/create'),
   mkacct: () => { A.tried = true; if(A.name.trim() && pwOk(A.pw).ok && A.pw === A.pw2){ st.newName = A.name.trim(); go('invite/code'); } },
   ilogin: () => { A.tried = true; if(A.pw) go('invite/code'); }, eye: v => { A['s'+v] = !A['s'+v]; },
-  acode: () => codeTry(A, () => { if(path() === 'login/code'){ const e = st.loginAs, m = by(e); st.me = m ? m.e : e; st.project = 1; if(!active() && st.invite === st.me && !isGone()){ if(!st.signed){ st.signed = asPerson(guest()); st.other = false; } if(st.other) st.project = 2; } const p = perms(); go(p ? 'page/'+first(p) : 'members'); } else { A.name = st.acct || st.signed ? '' : st.newName; st.newName = ''; join(by(st.invite)); } }),
+  acode: () => codeTry(A, () => { if(path() === 'login/code'){ const e = st.loginAs, m = by(e); st.me = m ? m.e : e; st.project = st.ds; if(!active() && inList(st.rest.members, e)) load(3 - st.ds); if(!active() && st.invite === st.me && !isGone()){ if(!st.signed){ st.signed = asPerson(guest()); st.other = false; } if(st.other) st.project = 3; } const p = perms(); go(p ? 'page/'+first(p) : 'members'); } else { A.name = st.acct || st.signed ? '' : st.newName; st.newName = ''; join(by(st.invite)); } }),
   resendcode: () => { const o = M || A; o.code = ''; o.err = false; o.re = true; o.n = 0; o.tried = false; },
   invite: () => open({t:'invite',first:'',last:'',email:'',role:''}), pickrole: v => { M.role = v; ui.menu = null; },
   send: () => { if(!ready.invite()) return missing(); act.sendnow(); },
   backcode: () => { M = M.prev; }, askagain: () => { st.codeOk = null; },
-  sendnow: () => { const o = by(M.email), m = {f:M.first.trim(),l:M.last.trim(),e:M.email.trim(),role:M.role}; if(o) st.members.splice(st.members.indexOf(o),1); const i = st.members.findIndex(x=>x.s==='Expired'); st.members.splice(i<0?st.members.length:i,0,m); M = null; ui.menu = null; inviteOut(m,'Invitation sent',`${full(m)} will get an email with a link to join this project.`,'5'); },
+  sendnow: () => { const o = by(M.email), m = {f:M.first.trim(),l:M.last.trim(),e:M.email.trim(),role:M.role}; if(o) st.members.splice(st.members.indexOf(o),1); const i = st.members.findIndex(x=>x.s==='Expired'); st.members.splice(i<0?st.members.length:i,0,m); st.acct = inList(st.rest.members, m.e); M = null; ui.menu = null; inviteOut(m,'Invitation sent',`${full(m)} will get an email with a link to join this project.`,'5'); },
   resend: v => { const m = by(v); ui.menu = null; inviteOut(m,'Invitation resent',`${full(m)} will get a new link. The old link no longer works.`,'6a'); },
   again: v => { const m = by(v); ui.menu = null; inviteOut(m,'Invitation sent',`${full(m)} will get an email with a new link to join this project.`,'7a'); },
   revoke: v => { const m = by(v); ui.menu = null; st.members.splice(st.members.indexOf(m),1); st.invite = m.e; st.guest = {...m}; st.signed = null; toast('Invitation revoked',`${full(m)} can no longer use the link to join this project.`,'6b'); next('rv',`Next, see what ${m.f} sees after opening the old link.`,'Open the old link','openinv'); },
@@ -439,8 +452,8 @@ const act = {
   close: () => { const b = M.t === 'create' && M.from; M = b || null; ui.menu = null; },
   sw: v => { if(v === 'active') st.active = !st.active; else D[v] = !D[v]; }, ct: v => { D.contact = v; }, savedet: () => { st.det = clone(D); tip('Saved. The success message for this page isn’t part of this prototype.'); }, np: v => tip(v+' isn’t part of this prototype.'),
   untoast, off: v => { ui.off = v; ui.tip = null; }, notes: () => { st.notes = !st.notes; },
-  asinvited: () => { ui.next = null; untoast(); go('email/invite'); }, asowner: () => { ui.next = null; untoast(); st.me = owner().e; st.project = 1; go('members'); },
-  mailgone: () => { ui.next = null; untoast(); go('email/removed'); }, asgone: () => { st.me = st.gone.e; st.project = 1; go('page/Dashboard'); },
+  asinvited: () => { ui.next = null; untoast(); go('email/invite'); }, asowner: () => { ui.next = null; untoast(); st.me = owner().e; st.project = st.ds; go('members'); },
+  mailgone: () => { ui.next = null; untoast(); go('email/removed'); }, asgone: () => { st.me = st.gone.e; st.project = st.ds; go('page/Dashboard'); },
   reset: () => { const n = st.notes; st = fresh(); st.notes = n; protoOpen = false; clean(); go('members'); },
   filltype: () => { M.code = typeWord(); },
   fillcode: () => { (M || A).code = '481920'; (M || A).err = false; },
@@ -464,7 +477,7 @@ function start(id){
     case 'invite-invalid': then = inv('John','Doe','john@example'); break; case 'invite-member': then = inv('Joseph','Smith','joseph@example.com'); break;
     case 'invite-personal': then = inv('John','Doe','john.example@gmail.com'); break; case 'invite-agent': then = inv('Alex','Kim','alex@example.com'); break;
     case 'invite-client': then = inv('Maya','Patel','maya@example.org'); break; case 'invite-staff': then = inv('Noah','Reed','noah@example.net'); break;
-    case 'invite-norole': st.members = [owner()]; st.roles = st.roles.slice(0,1); then = () => { act.invite(); ui.menu = 'role'; }; break;
+    case 'invite-norole': load(2); then = () => { act.invite(); ui.menu = 'role'; }; break;
     case 'invite-pending': john('Invited'); then = inv('John','Doe','john@example.net'); break;
     case 'pending': john('Invited'); then = () => { ui.menu = 'm:john@example.net'; }; break; case 'expired': then = () => { ui.menu = 'm:anna@example.org'; }; break;
     case 'join-new': john('Invited'); to = 'email/invite'; break; case 'join-account': john('Invited'); st.acct = true; to = 'email/invite'; break; case 'join-signed': john('Invited'); inn(); st.acct = true; to = 'invite'; break;
@@ -478,7 +491,7 @@ function start(id){
     case 'code-wrong': then = () => { M = {t:'code',for:'person',e:jes,role:PM,code:'000000',err:true}; }; break;
     case 'remove': then = () => { M = {t:'remove',e:jes,why:''}; }; break;
     case 'removed-other': gone(); to = 'email/removed'; break; case 'removed-none': gone(); st.other = false; to = 'email/removed'; break;
-    case 'roles': to = 'roles'; break; case 'new-project': st.members = [owner()]; st.roles = st.roles.slice(0,1); to = 'roles'; break; case 'create-role': to = 'roles'; then = () => act.create(); break;
+    case 'roles': to = 'roles'; break; case 'new-project': load(2); to = 'roles'; break; case 'new-empty': load(2); to = 'page/Dashboard'; break; case 'create-role': to = 'roles'; then = () => act.create(); break;
     case 'role-used': to = 'roles'; then = () => { M = {t:'create',name:'qa',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0],old:null}; }; break;
     case 'edit-role': to = 'roles'; then = () => act.edit('QA'); break; case 'delete-used': to = 'roles'; then = () => { act.edit('Client Observer'); act.del(); }; break;
     case 'delete-role': lead(); to = 'roles'; then = () => { act.edit('Team Lead'); act.del(); }; break;
@@ -512,7 +525,7 @@ document.addEventListener('pointerup', () => { setTimeout(() => { down = false; 
 const later = f => { if(down) setTimeout(() => later(f), 30); else f(); };
 document.addEventListener('focusout', e => { const k = e.target.dataset.i; if(k === 'M.email') later(() => { if(M && M.t === 'invite' && !M.seen){ M.seen = true; render(); } }); if(k === 'A.pw') later(() => { if(A.f){ A.f = ''; render(); } }); });
 document.addEventListener('focusin', e => { if(e.target.dataset.i === 'A.pw' && path() === 'invite/create' && A.f !== 'pw'){ A.f = 'pw'; setTimeout(render,0); } });
-document.addEventListener('change', e => { if(e.target.dataset.s === 'code'){ st.backup = e.target.value === 'type'; if(M && M.t === 'code'){ M.code = ''; M.err = M.tried = false; } st.codeOk = e.target.value === 'yes' ? {e:st.me,at:Date.now()} : null; return render(); } if(['acct','link','other'].includes(e.target.dataset.s)) return tryInvite(e.target.dataset.s, e.target.value); if(e.target.dataset.s === 'me' && e.target.value){ st.me = e.target.value; st.project = 1; protoOpen = false; const at = path(), p = perms(); if(p && /^(page\/|members$|details$)/.test(at)){ if(!denied(at, p)){ keepPlace(clean); return render(); } if(!at.startsWith('page/') && p[SET]){ clean(); go('details'); return render(); } } clean(); go(p && !p[MEM] ? 'page/'+first(p) : 'members'); render(); } });
+document.addEventListener('change', e => { if(e.target.dataset.s === 'code'){ st.backup = e.target.value === 'type'; if(M && M.t === 'code'){ M.code = ''; M.err = M.tried = false; } st.codeOk = e.target.value === 'yes' ? {e:st.me,at:Date.now()} : null; return render(); } if(['acct','link','other'].includes(e.target.dataset.s)) return tryInvite(e.target.dataset.s, e.target.value); if(e.target.dataset.s === 'me' && e.target.value){ st.me = e.target.value; st.project = st.ds; protoOpen = false; const at = path(), p = perms(); if(p && /^(page\/|members$|details$)/.test(at)){ if(!denied(at, p)){ keepPlace(clean); return render(); } if(!at.startsWith('page/') && p[SET]){ clean(); go('details'); return render(); } } clean(); go(p && !p[MEM] ? 'page/'+first(p) : 'members'); render(); } });
 document.addEventListener('keydown', e => {
   if(e.key === 'Escape'){ if(protoOpen){ protoOpen = false; return tools(); } if(ui.menu){ ui.menu = null; return render(); } if(M){ act.close(); render(); } return; }
   if(e.key === 'Enter' && e.target.matches('.dlg input:not([type=radio])')){ e.preventDefault(); const b = document.querySelector('.dlg footer .btn:last-child'); if(M && M.t === 'invite') M.seen = true; if(!b.disabled) b.click(); else render(); return; }

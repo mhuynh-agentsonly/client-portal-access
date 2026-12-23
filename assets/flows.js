@@ -7,7 +7,8 @@ const FLOWS = [
     ['owner-details','Project Owner: can edit project details'],
     ['view-details','Other roles: can only view project details'],
     ['qa-menu','QA: no Project Settings in the menu'],
-    ['qa-link','QA: opens a link without access']], '01 and 06'],
+    ['qa-link','QA: opens a link without access'],
+    ['new-empty','New project: no data yet (Project Name 2)']], '01 and 06'],
   ['Edit or view only on other pages', [
     ['pm-dashboard','Project Manager: Dashboard'],
     ['pm-agents','Project Manager: can approve agents'],
@@ -49,7 +50,7 @@ const FLOWS = [
     ['link-revoked-in','Revoked link: already signed in'],
     ['link-used','Already accepted']], '05'],
   ['Roles', [
-    ['new-project','New project: only Project Owner'],
+    ['new-project','New project: only Project Owner (Project Name 2)'],
     ['roles','Manage Roles'],
     ['create-role','Create a role'],
     ['role-used','Error: role name in use']], '06 and 07'],
