@@ -218,7 +218,9 @@ const dlg = (t, b, f, n) => `<div class="ov"><form class="dlg ${n?'n':''}" role=
 const rolePick = (l, k, opts) => `<div><span class="lb">${l}</span>${sel('role', M.role, 'Select a role', opts, 'pickrole', M.tried && !M.role ? 'bad' : '', NEWROLE)}${need(M.role, l === 'Role' ? 'Select a role.' : 'Select a new role.')}</div>`;
 const NEWROLE = `<button type="button" role="option" aria-selected="false" class="add" data-a="create">${ic('plus','#5028cd')}Create New Role</button>`;
 /* Deleting a role: everyone who has it, invitations included, needs a new one first. */
-const holders = n => st.members.filter(m => m.role === n).sort((a,b) => (a.s !== 'Active') - (b.s !== 'Active'));
+/* Active members first, then pending and expired invitations, each A to Z. */
+const GROUP = ['Active','Invited','Expired'];
+const holders = n => st.members.filter(m => m.role === n).sort((a,b) => GROUP.indexOf(a.s) - GROUP.indexOf(b.s) || full(a).localeCompare(full(b)));
 const plural = (n, a, b) => n ? n+' '+(n > 1 ? b : a) : '';
 /* Expired invitations don't need a new role: they're removed from the list with the role. */
 const movers = n => holders(n).filter(m => m.s !== 'Expired');

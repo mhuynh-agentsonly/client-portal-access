@@ -538,7 +538,8 @@ const NOTES = {
    "Continue is always enabled. If someone has no new role, show an error on each and move to the first one.",
    "Pending invitations are listed too. They can get a new role or be revoked.",
    "Expired invitations don’t need a new role. They’re removed from the list with the role, but still shown here, so the Project Owner knows who to invite again.",
-   "Back returns to Edit role."
+   "Back returns to Edit role.",
+   "Order: active members, then pending invitations, then expired ones. Each group is sorted A to Z by name."
   ]
  ],
  "24b": [
