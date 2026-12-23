@@ -22,7 +22,7 @@ const NOTES = {
    "Roles with No Access to Project Members, for example QA, can’t open this page, even with a direct link. See 1c and 1d.",
    "The system must also block these actions, not only hide the buttons.",
    "Everyone who can open this page can search and sort.",
-   "Show the View only label next to the Project Members title, not next to Project Settings. Each tab has its own access: a Project Manager can edit Project Details, but only view Project Members. On hover or keyboard focus it says “Only the Project Owner can invite members and manage roles.”"
+   "Show the View only label next to the Project Members title, not next to Project Settings. Each tab has its own access. On hover or keyboard focus it says “Only the Project Owner can invite members and manage roles.”"
   ]
  ],
  "1c": [
@@ -48,12 +48,20 @@ const NOTES = {
   "Project Details – view only (Client Observer)",
   "17790-41090",
   [
-   "A label, not a switch. Only roles with Edit Access for Project Settings can change the project status.",
-   "Shown to every role with View Only for Project Settings. Client Observer is an example. Delete Project and Save Changes are hidden.",
+   "A label, not a switch. Only the Project Owner can change the project status.",
+   "Shown to every role with View Only for Project Settings, for example Project Manager and Client Observer. Delete Project and Save Changes are hidden.",
    "The system must also reject edits and deletions sent by these roles, not only hide the buttons.",
    "Assumption: Upload project image is hidden, and all fields are read only.",
-   "Project Managers and the Project Owner have Edit Access, so they see the page with every control, as on the live site.",
+   "Only the Project Owner has Edit Access, so only they see the page with every control. Pia confirmed this. On the live site, Project Managers can also edit, turn off and delete a project.",
    "Show the View only label next to the Project Details title, not next to Project Settings, because each tab has its own access. On hover or keyboard focus it says who to ask."
+  ]
+ ],
+ "1f": [
+  "Project Details – Project Owner",
+  "",
+  [
+   "No design change. Only the Project Owner can edit project details, turn the project on or off, and delete it.",
+   "The system must also reject these changes from every other role, not only hide the buttons."
   ]
  ],
  "D1": [
@@ -86,7 +94,7 @@ const NOTES = {
   "",
   [
    "No design change. Project Managers can edit this page, as on the live site.",
-   "Pia’s Miro asks to check whether Project Managers really need to edit pay rates. If not, they see the view-only version.",
+   "Pia confirmed that a role like Project Manager can edit pay rates, if the Project Owner gives it Edit Access.",
    "This prototype leaves out some live fields: transactional rate, disposition rate, multiplier and pay formula note."
   ]
  ],
@@ -112,8 +120,9 @@ const NOTES = {
   "Invite New – choose a role",
   "17764-3520",
   [
-   "List Project Manager and every custom role. Never list Project Owner here.",
-   "Create New Role is the first item in the list. After the role is created, it’s selected here."
+   "List every role this project has. Never list Project Owner here.",
+   "Create New Role is the first item in the list. After the role is created, it’s selected here.",
+   "A new project has no roles to give yet, so the list only shows Create New Role, with a line of help text below."
   ]
  ],
  "4": [
@@ -121,8 +130,8 @@ const NOTES = {
   "17764-4070",
   [
    "The summary changes with the selected role and uses that role’s saved permissions. Hide a row if it has no pages.",
-   "Assumption: every invitation needs an email code, whatever the role. The button says Continue. If the Project Owner entered a code in the last 2 hours, it says Send invite and no code is needed.",
-   "Assumption: a Project Manager has Edit Access to every page except Project Members, as on the live site. All other roles start at No Access for these 3 pages."
+   "Invitations don’t need an email code. Changing or removing people still does.",
+   "If the email belongs to someone in the same client, send an invitation as usual. They join after they accept it. The live site adds them to the project straight away."
   ]
  ],
  "5": [
@@ -138,6 +147,38 @@ const NOTES = {
   "17764-8665",
   [
    "Check the email format when the person leaves the field."
+  ]
+ ],
+ "4d": [
+  "Invite New – personal email",
+  "",
+  [
+   "Pia suggested blocking personal emails, so only work emails can be invited.",
+   "Assumption: block free providers, for example Gmail, Yahoo, Outlook, Hotmail, iCloud, AOL and Proton Mail. Keep them in one list that’s easy to change.",
+   "Check only the part after the @. Companies that use Google, Microsoft or Proton with their own domain can still be invited.",
+   "Assumption: people who already joined with a personal email keep their access."
+  ]
+ ],
+ "4e": [
+  "Invite New – used by an agent",
+  "",
+  [
+   "Same rule as the live site, with a new message: an email used in the Agent Portal can’t be invited."
+  ]
+ ],
+ "4f": [
+  "Invite New – part of another client",
+  "",
+  [
+   "Same rule as the live site, with a new message: an email can only belong to one client.",
+   "The same person can join several projects of the same client. Don’t name the other client."
+  ]
+ ],
+ "4g": [
+  "Invite New – used by AO staff",
+  "",
+  [
+   "Same rule as the live site, with a clearer message: an email used in the Admin Portal can’t be invited."
   ]
  ],
  "4b": [
@@ -200,7 +241,7 @@ const NOTES = {
   "17793-33380",
   [
    "Assumption: the person can’t change the role. If the Project Owner changes it before the invitation is accepted, show the new role.",
-   "Assumption: if john@example.net has no account, open Create Account. If it has one, open Client Login.",
+   "If john@example.net has no account, open Create Account. If it already has one with the same client, open Client Login, even if the person is already signed in. Pia asked for this.",
    "Assumption: opening the link doesn’t give access. The person joins only after they enter the email code."
   ]
  ],
@@ -217,8 +258,9 @@ const NOTES = {
   "Email code",
   "17793-33545",
   [
-   "Same page and errors as the current login. A wrong or expired code doesn’t accept the invitation.",
-   "A correct code accepts the invitation, adds the person to the project and changes their status from Invited to Active."
+   "Same page and errors as the current login, including Remember this device for 30 days. A wrong or expired code doesn’t accept the invitation.",
+   "A correct code accepts the invitation, adds the person to the project and changes their status from Invited to Active.",
+   "To check: Pia wants everyone to enter a code each time they sign in. Does Remember this device for 30 days skip it?"
   ]
  ],
  "5e": [
@@ -235,7 +277,7 @@ const NOTES = {
   "17793-33610",
   [
    "Assumption: can’t be changed. The invitation only works for this email.",
-   "Assumption: if the person is already signed in with this email, skip this page and the email code."
+   "Always ask for the password and an email code, even if the person is already signed in with this email."
   ]
  ],
  "5g": [
@@ -267,7 +309,7 @@ const NOTES = {
   "17793-33752",
   [
    "Shown when the link is used again after the invitation was accepted.",
-   "Assumption: if the person is already signed in with the invited email, skip this page and open the project."
+   "Assumption: show this page even if the person is already signed in. They sign in again to open the project."
   ]
  ],
  "8": [
@@ -322,11 +364,11 @@ const NOTES = {
   "Email code – just opened",
   "17769-12681",
   [
-   "Shown before inviting someone, changing someone’s role or removing someone. The text and the button say which one it is.",
+   "Shown before changing someone’s role or removing someone. Inviting someone doesn’t need a code. The text and the button say which one it is.",
    "Assumption: after a correct code, don’t ask again for 2 hours, including for editing or deleting a role. Count actual time from when the code was entered. It doesn’t restart, and signing out doesn’t change it. Make the length easy to change.",
    "Send the code to the signed-in Project Owner’s email.",
    "Assumption: the code works for 5 minutes, the same as login. Resend code sends a new code and stops the old one.",
-   "When inviting or removing someone, Back returns to the last pop-up and keeps the details.",
+   "When removing someone, Back returns to the last pop-up and keeps the details.",
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
   ]
  ],
@@ -392,7 +434,7 @@ const NOTES = {
    "Shown when someone signs in but isn’t an active member of any project: they were removed from their only project, or they have an account but never joined one. For example, their invitation was revoked, has expired or isn’t accepted yet.",
    "After a removal, shown on the next click or page load, and each time the person signs in.",
    "The person can still open their account and sign out.",
-   "Assumption: their account stays active, so the Project Owner can invite them again.",
+   "Assumption: their account stays active, so the Project Owner of any project of the same client can invite them again.",
    "Signs the person out and opens Client Login."
   ]
  ],
@@ -408,7 +450,7 @@ const NOTES = {
    "The Members row counts active members only, not invitations.",
    "The pencil opens Edit role, as on the live site. The padlock means the Project Owner role can’t be edited or deleted.",
    "Assumption: use the same pages and order as the side menu.",
-   "Assumption: every new project starts with four roles. Project Owner and Project Manager are default roles. Team Coordinator and Client Observer are starter roles with less access, and can be edited or deleted like any custom role. QA is an example of a custom role."
+   "A new project only has Project Owner. The owner creates every other role, so they choose the access themselves. Pia asked for this. The other roles here are examples, and all of them can be edited or deleted."
   ]
  ],
  "21": [
@@ -424,7 +466,7 @@ const NOTES = {
   "Create New Role – ready to create",
   "17778-21109",
   [
-   "Edit Access to Project Members can’t be chosen, because only the Project Owner has it. A tooltip on the disabled option says why, on hover, tap or keyboard focus.",
+   "Edit Access to Project Settings and Project Members can’t be chosen, because only the Project Owner has it. A tooltip on the disabled option says why, on hover, tap or keyboard focus.",
    "Assumption: creating a role doesn’t need an email code, because no one has the role yet."
   ]
  ],
@@ -449,7 +491,7 @@ const NOTES = {
   [
    "Continue is always enabled. If nothing has changed, say so and stay here.",
    "Delete role is here, not in the table, so it’s harder to click by accident.",
-   "Assumption: Project Manager can’t be deleted, because it’s a default role. Starter roles and custom roles can be deleted. Show a line of help text instead of the button."
+   "Every role except Project Owner can be deleted."
   ]
  ],
  "26": [
@@ -495,7 +537,8 @@ const NOTES = {
    "Shown when people or invitations have this role. The Project Owner moves everyone here, without going to Project Members.",
    "Every list starts empty, so no one gets access by accident. The role being deleted and Project Owner aren’t in the list.",
    "Continue is always enabled. If someone has no new role, show an error on each and move to the first one.",
-   "Assumption: pending and expired invitations are listed too. They can get a new role, be revoked (pending) or be removed from the list (expired).",
+   "Pending invitations are listed too. They can get a new role or be revoked.",
+   "Expired invitations don’t need a new role. They’re removed from the list with the role, but still shown here, so the Project Owner knows who to invite again.",
    "Back returns to Edit role."
   ]
  ],
@@ -510,7 +553,7 @@ const NOTES = {
   "Email code – delete role",
   "",
   [
-   "Works the same as the email code for changing a role. Only needed when people or invitations have the role, and no code was entered in the last 2 hours.",
+   "Works the same as the email code for changing a role. Only needed when members or pending invitations have the role, and no code was entered in the last 2 hours.",
    "Move everyone and delete the role together. If one part fails, change nothing.",
    "The system must check again who has the role. If someone new has it, go back to the list."
   ]
@@ -520,6 +563,16 @@ const NOTES = {
   "",
   [
    "Keep the pop-up open and change nothing."
+  ]
+ ],
+ "B1": [
+  "Backup – type to confirm",
+  "",
+  [
+   "Only use this if codes can’t be sent outside login (question 4 for the devs). It replaces every email code pop-up after sign-in.",
+   "Pia suggested typing “delete role”. The other actions work the same way: “change role”, “remove” and “apply changes”.",
+   "Ask every time. There’s no 2-hour rule, because typing doesn’t prove who the person is.",
+   "Capital letters don’t matter."
   ]
  ],
  "32": [
@@ -550,9 +603,9 @@ const NOTES = {
 /* What a note is about, where the note alone doesn't say. Screen: {note position: label} */
 const NOTE_ABOUT = {
   '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
-  '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
+  '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Existing accounts'}, '4d':{1:'What to block',2:'Company domains',3:'Existing members'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
-  '19b':{0:'Project list',1:'This page',3:'Go to Project Name 2 button'}, '19c':{0:'This page',4:'Sign out button'}
+  '19b':{0:'Project list',1:'This page',3:'Go to Project Name 2 button'}, '19c':{0:'This page',4:'Sign out button'}, '24a':{4:'Expired invitations'}
 };
 
 Object.assign(NOTES, {
@@ -729,7 +782,7 @@ Object.assign(NOTES, {
   "",
   [
    "Show the View only label next to the page title on every page where the role has View Only.",
-   "Assumption: people with View Only can see the Instance ID, as on the live site. Check whether they should see any connection details.",
+   "People with View Only can see the connection details. Pia confirmed this. The Project Owner can choose No Access to hide them.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
   ]
