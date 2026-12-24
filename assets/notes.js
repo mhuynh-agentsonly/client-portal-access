@@ -257,9 +257,9 @@ const NOTES = {
   "Email code",
   "17793-33545",
   [
-   "Same page and errors as the current login, including Remember this device for 30 days. A wrong or expired code doesn’t accept the invitation.",
+   "Same page and errors as the current login, but without Remember this device for 30 days when accepting an invitation. A wrong or expired code doesn’t accept the invitation.",
    "A correct code accepts the invitation, adds the person to the project and changes their status from Invited to Active.",
-   "Assumption: accepting an invitation always needs a code, even on a remembered device. Remember this device for 30 days only applies to a normal sign-in."
+   "Assumption: accepting an invitation always needs a code, even on a remembered device, so the checkbox isn’t shown. It stays on the normal login, where it skips the code for 30 days."
   ]
  ],
  "5e": [
