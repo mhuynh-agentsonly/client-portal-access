@@ -130,7 +130,7 @@ h1 .btn{font-size:16px;line-height:21px}
 
 /* Design notes: light */
 #notes{background:#fff;color:#344054;border-left:1px solid #e4e7ec;box-shadow:-8px 0 24px rgba(16,24,40,.08)}
-#notes h2{color:#101828}#notes small,#notes a{color:#5028cd}#notes li{background:#f9fafb;border:1px solid #e4e7ec}#notes li em{color:#b54708}#notes .x{color:#667085}#notes .x:hover{color:#101828}
+#notes h2{color:#101828}#notes small,#notes a{color:#5028cd}#notes li{background:#f9fafb;border:1px solid #e4e7ec}#notes li em{color:#b54708}#notes li em.dd{color:#067647}#notes .x{color:#667085}#notes .x:hover{color:#101828}
 #notes li b{display:block;font-weight:600;color:#101828}
 
 /* Members table: sort, search, padlock tooltip */
