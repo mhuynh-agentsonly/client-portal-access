@@ -240,7 +240,7 @@ const NOTES = {
   "17793-33380",
   [
    "Assumption: the person can’t change the role. If the Project Owner changes it before the invitation is accepted, show the new role.",
-   "If john@oakwellretail.com has no Client Portal account, open Create Account. If it already has one with this client, meaning the same client ID, open Client Login, even if the person is already signed in. Pia asked for this. Emails used in Agent Portal, Admin Portal or by another client can’t be invited, so they don’t get this far.",
+   "If john@oakwellretail.com has no Client Portal account, open Create Account. If it already has one with this client, meaning the same client ID, open Client Login, even if the person is already signed in. Emails used in Agent Portal, Admin Portal or by another client can’t be invited, so they don’t get this far.",
    "Accept comes first, then sign in, so people see who invited them and to which project before they enter a password. Nothing is accepted until the email code is correct."
   ]
  ],
@@ -449,7 +449,7 @@ const NOTES = {
    "The Members row counts active members only, not invitations.",
    "The pencil opens Edit role, as on the live site. The padlock means the Project Owner role can’t be edited or deleted.",
    "Assumption: use the same pages and order as the side menu.",
-   "A new project only has Project Owner. The owner creates every other role, so they choose the access themselves. Pia asked for this. The other roles here are examples, and all of them can be edited or deleted."
+   "A new project only has Project Owner. The owner creates every other role, so they choose the access themselves. The other roles here are examples, and all of them can be edited or deleted."
   ]
  ],
  "21": [
