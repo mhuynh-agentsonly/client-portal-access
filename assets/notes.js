@@ -52,7 +52,7 @@ const NOTES = {
    "Shown to every role with View Only for Project Settings, for example Project Manager and Client Observer. Delete Project and Save Changes are hidden.",
    "The system must also reject edits and deletions sent by these roles, not only hide the buttons.",
    "Assumption: Upload project image is hidden, and all fields are read only.",
-   "Only the Project Owner has Edit Access, so only they see the page with every control. Pia confirmed this. On the live site, Project Managers can also edit, turn off and delete a project.",
+   "Only the Project Owner has Edit Access, so only they see the page with every control. On the live site, Project Managers can also edit, turn off and delete a project.",
    "Show the View only label next to the Project Settings title. It stays there on both tabs, because only the Project Owner can edit them. On hover or keyboard focus it says “Only the Project Owner can edit project details, invite members and manage roles.”"
   ]
  ],
@@ -94,7 +94,7 @@ const NOTES = {
   "",
   [
    "No design change. Project Managers can edit this page, as on the live site.",
-   "Pia confirmed that a role like Project Manager can edit pay rates, if the Project Owner gives it Edit Access.",
+   "A role like Project Manager can edit pay rates, if the Project Owner gives it Edit Access.",
    "This prototype leaves out some live fields: transactional rate, disposition rate, multiplier and pay formula note."
   ]
  ],
@@ -153,7 +153,7 @@ const NOTES = {
   "Invite New – personal email",
   "",
   [
-   "Pia suggested blocking personal emails, so only work emails can be invited.",
+   "Personal emails are blocked, so only work emails can be invited.",
    "Assumption: block free providers, for example Gmail, Yahoo, Outlook, Hotmail, iCloud, AOL and Proton Mail. For Proton, block its own addresses, proton.me, protonmail.com and pm.me, because anyone can create one for free. Keep all of these in one list that’s easy to change.",
    "Check only the part after the @. A company that uses Google, Microsoft or Proton with its own domain can still be invited, for example john@company.com."
   ]
@@ -259,7 +259,7 @@ const NOTES = {
   [
    "Same page and errors as the current login, but without the Remember this device for 30 days checkbox. A wrong or expired code doesn’t accept the invitation.",
    "A correct code accepts the invitation, adds the person to the project and changes their status from Invited to Active.",
-   "Design decision: every login and every accepted invitation needs a password and an email code, so the checkbox is removed from both. This follows Pia’s comment. Devices remembered before this change need a code too."
+   "Design decision: every login and every accepted invitation needs a password and an email code, so the checkbox is removed from both. Devices remembered before this change need a code too."
   ]
  ],
  "5e": [
@@ -570,7 +570,7 @@ const NOTES = {
   "",
   [
    "Only use this if codes can’t be sent outside login (question 4 for the devs). It replaces every email code pop-up after sign-in.",
-   "Pia suggested typing “delete role”. The other actions work the same way: “change role”, “remove” and “apply changes”.",
+   "To delete a role, type “delete role”. The other actions work the same way: “change role”, “remove” and “apply changes”.",
    "Ask every time. There’s no 2-hour rule, because typing doesn’t prove who the person is.",
    "Capital letters don’t matter."
   ]
@@ -790,7 +790,7 @@ Object.assign(NOTES, {
   "",
   [
    "Show the View only label next to the page title on every page where the role has View Only.",
-   "People with View Only can see the connection details. Pia confirmed this. The Project Owner can choose No Access to hide them.",
+   "People with View Only can see the connection details. The Project Owner can choose No Access to hide them.",
    "The system must also reject changes sent by these roles, not only hide the buttons.",
    "Viewer is an example custom role, made for this prototype. It has View Only on every page."
   ]
