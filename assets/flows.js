@@ -40,7 +40,7 @@ const FLOWS = [
     ['expired','Expired invitation: send again or remove']], '02'],
   ['Accept the invitation', [
     ['join-new','New to Agents Only'],
-    ['join-account','Already has an account'],
+    ['join-account','Already has an account with this client'],
     ['join-signed','Already signed in: signs in again']], '04'],
   ['Link problems', [
     ['link-other','Signed in with a different email'],

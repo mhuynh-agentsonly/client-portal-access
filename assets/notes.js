@@ -131,7 +131,7 @@ const NOTES = {
   [
    "The summary changes with the selected role and uses that role’s saved permissions. Hide a row if it has no pages.",
    "Invitations don’t need an email code. Changing or removing people still does.",
-   "If the email belongs to someone in the same client, send an invitation as usual. They join after they accept it. The live site adds them to the project straight away."
+   "If the email already has an account with this client, meaning the same client ID, send an invitation as usual. They join after they accept it. The live site adds them to the project straight away."
   ]
  ],
  "5": [
@@ -240,7 +240,7 @@ const NOTES = {
   "17793-33380",
   [
    "Assumption: the person can’t change the role. If the Project Owner changes it before the invitation is accepted, show the new role.",
-   "If john@oakwellretail.com has no account, open Create Account. If it already has one with the same client, open Client Login, even if the person is already signed in. Pia asked for this.",
+   "If john@oakwellretail.com has no account with this client, open Create Account. If it already has one with this client, meaning the same client ID, open Client Login, even if the person is already signed in. Pia asked for this.",
    "Accept comes first, then sign in, so people see who invited them and to which project before they enter a password. Nothing is accepted until the email code is correct."
   ]
  ],
@@ -272,7 +272,7 @@ const NOTES = {
   ]
  ],
  "5f": [
-  "Client Login – existing account",
+  "Client Login – existing account with this client",
   "17793-33610",
   [
    "Assumption: can’t be changed. The invitation only works for this email.",
@@ -603,7 +603,7 @@ const NOTES = {
 /* What a note is about, where the note alone doesn't say. Screen: {note position: label} */
 const NOTE_ABOUT = {
   '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
-  '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Existing accounts'}, '4d':{1:'What to block',2:'Company domains'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
+  '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Account with this client'}, '4d':{1:'What to block',2:'Company domains'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
   '19b':{0:'Project list',1:'This page',3:'Go to Project Name 3 button'}, '19c':{0:'This page',4:'Sign out button'}, '24a':{4:'Expired invitations'}
 };
