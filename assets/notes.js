@@ -257,9 +257,9 @@ const NOTES = {
   "Email code",
   "17793-33545",
   [
-   "Same page and errors as the current login, but without the Remember this device for 30 days checkbox. A wrong or expired code doesn’t accept the invitation.",
+   "Same page and errors as the current login, but without the “Remember this device for 30 days” checkbox when accepting an invitation. A wrong or expired code doesn’t accept the invitation.",
    "A correct code accepts the invitation, adds the person to the project and changes their status from Invited to Active.",
-   "Design decision: every login and every accepted invitation needs a password and an email code, so the “Remember this device for 30 days” checkbox is removed from both the login and invitation code pages. Devices remembered before this change need a code too."
+   "Design decision: accepting an invitation always needs a password and an email code, even on a remembered device. A normal login works as it does today: it keeps the “Remember this device for 30 days” checkbox, and ticking it skips the code on that device for 30 days."
   ]
  ],
  "5e": [
