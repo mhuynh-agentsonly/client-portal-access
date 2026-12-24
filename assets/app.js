@@ -105,7 +105,7 @@ const sel = (id, val, ph, opts, act, cls='', top='', end='') => `<div class="sel
 const viewOnly = (cur, p) => { if(!p || !cur) return false; if(cur === 'Project Settings') return path() === 'members' ? !isOwner() : path() === 'roles' ? false : p[SET] === 1; const n = NAV.find(x => x && x[0] === cur); return !!n && p[n[1]] === 1; };
 function shell(cur, inner, p){
   /* In Project Settings the label sits next to the open tab's title, because each tab has its own access. */
-  if(viewOnly(cur, p)) inner = cur === 'Project Settings' ? inner.replace(/<h2>[^<]*(?=<\/h2>)/, m => m + viewLabel(path() === 'members' ? 'Only the Project Owner can invite members and manage roles.' : undefined)) : inner.replace(/(<h1>[\s\S]*?)(?=<span class="r |<\/h1>)/, m => m + viewLabel());
+  if(viewOnly(cur, p)) inner = inner.replace(/(<h1>[\s\S]*?)(?=<span class="r |<\/h1>)/, m => m + viewLabel(cur === 'Project Settings' ? 'Only the Project Owner can edit project details, invite members and manage roles.' : undefined));
   const me = person(), proj = p ? 'Project Name '+st.project : '', list = [];
   [1,2].forEach(n => { if(inProj(n, st.me)) list.push(PN(n)); }); if(st.gone && st.gone.e === st.me && st.other || st.signed && st.signed.e === st.me && st.other) list.push(PN(3));
   return `<div class="app"><aside class="side"><div class="top"><img src="assets/logo.png" alt="Agents Only">${list.length?sel('proj', proj, 'Select a project', list, 'proj'):''}</div>

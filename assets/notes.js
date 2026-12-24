@@ -22,7 +22,7 @@ const NOTES = {
    "Roles with No Access to Project Members, for example QA, can’t open this page, even with a direct link. See 1c and 1d.",
    "The system must also block these actions, not only hide the buttons.",
    "Everyone who can open this page can search and sort.",
-   "Show the View only label next to the Project Members title, not next to Project Settings. Each tab has its own access. On hover or keyboard focus it says “Only the Project Owner can invite members and manage roles.”"
+   "Show the View only label next to the Project Settings title. It stays there on both tabs, because only the Project Owner can edit them. On hover or keyboard focus it says “Only the Project Owner can edit project details, invite members and manage roles.”"
   ]
  ],
  "1c": [
@@ -53,7 +53,7 @@ const NOTES = {
    "The system must also reject edits and deletions sent by these roles, not only hide the buttons.",
    "Assumption: Upload project image is hidden, and all fields are read only.",
    "Only the Project Owner has Edit Access, so only they see the page with every control. Pia confirmed this. On the live site, Project Managers can also edit, turn off and delete a project.",
-   "Show the View only label next to the Project Details title, not next to Project Settings, because each tab has its own access. On hover or keyboard focus it says who to ask."
+   "Show the View only label next to the Project Settings title. It stays there on both tabs, because only the Project Owner can edit them. On hover or keyboard focus it says “Only the Project Owner can edit project details, invite members and manage roles.”"
   ]
  ],
  "1f": [
