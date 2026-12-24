@@ -397,7 +397,7 @@ const isGone = () => !!st.gone && st.gone.e === st.me, asPerson = m => ({f:m.f,l
 function tryInvite(what, v){
   const m = guest();
   if(what === 'acct'){ st.acct = v !== 'no'; st.signed = v === 'in' ? asPerson(m) : null; st.other = true; }
-  else if(what === 'other'){ st.other = v === 'yes'; if(!path().startsWith('invite') && path() !== 'email/removed'){ st.project = st.other && !isGone() ? 3 : st.ds; ui.next = null; untoast(); const p = perms(); return go(p ? 'page/'+first(p) : 'members'); } }
+  else if(what === 'other'){ st.other = v === 'yes'; if(!/^(invite|email\/)/.test(path())){ st.project = st.other && !isGone() ? 3 : st.ds; ui.next = null; untoast(); const p = perms(); return go(p ? 'page/'+first(p) : 'members'); } }
   else { const i = st.members.indexOf(m); if(i >= 0) st.members.splice(i,1); st.link = ''; Object.assign(m, v === 'expired' ? {s:'Expired',exp:days(-1)} : {s:'Invited',exp:days(7)}); st.guest = {...m}; if(v !== 'revoked') st.members.splice(i < 0 ? 6 : i, 0, m); }
   A = {}; ui.next = null; untoast(); if(path().startsWith('invite')) go('invite'); render();
 }
