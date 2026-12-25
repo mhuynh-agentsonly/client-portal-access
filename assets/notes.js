@@ -14,6 +14,17 @@ const NOTES = {
    "After an invitation is sent, open the page of the table that shows the new person."
   ]
  ],
+ "1g": [
+  "Project Members – filter by role",
+  "17764-2534",
+  [
+   "People choose one role at a time, like the Country and Status filters on Agents. All is the default.",
+   "The list has every role in the project, in the same order as Manage Roles, including Project Owner.",
+   "The filter works together with the search, and includes invited and expired people.",
+   "If no one matches, show “No members found” and what to try next.",
+   "After an invitation is sent, set the filter back to All so the new person shows."
+  ]
+ ],
  "1b": [
   "Project Members – Project Manager",
   "17764-5096",
@@ -21,7 +32,7 @@ const NOTES = {
    "Roles with View Only access to Project Members see this screen, for example Project Manager. Hide Invite New, Manage Roles and the options menu, don’t disable them.",
    "Roles with No Access to Project Members, for example QA, can’t open this page, even with a direct link. See 1c and 1d.",
    "The system must also block these actions, not only hide the buttons.",
-   "Everyone who can open this page can search and sort.",
+   "Everyone who can open this page can search, filter and sort.",
    "Show the View only label next to the Project Settings title. It stays there on both tabs, because only the Project Owner can edit them. On hover or keyboard focus it says “Only the Project Owner can edit project details, invite members and manage roles.”"
   ]
  ],
@@ -120,6 +131,7 @@ const NOTES = {
   "Invite New – choose a role",
   "17764-3520",
   [
+   "Each role shows its description below the name. A role without one, such as QA here, shows only the name.",
    "List every role this project has. Never list Project Owner here.",
    "Create New Role is the first item in the list. After the role is created, it’s selected here.",
    "A new project has no roles to give yet, so the list only shows Create New Role, with a line of help text below."
@@ -192,6 +204,13 @@ const NOTES = {
   "17764-9735",
   [
    "One pending invitation per email in each project."
+  ]
+ ],
+ "2b": [
+  "Invite New – over the character limit",
+  "17819-41231",
+  [
+   "First name and last name can each have up to 60 characters. The rules are the same as in Create New Role."
   ]
  ],
  "6": [
@@ -330,6 +349,7 @@ const NOTES = {
   "Change role – choose a role",
   "17769-9936",
   [
+   "Each role shows its description below the name. A role without one, such as QA here, shows only the name.",
    "Don’t list the person’s current role.",
    "Assumption: don’t list Project Owner. AO ops handles every ownership transfer, outside the Client Portal.",
    "Create New Role is the first item in the list. After the role is created, it’s selected here."
@@ -401,6 +421,13 @@ const NOTES = {
    "Save the reason with the record of the removal. Assumption: only the Project Owner and AO admins can see it."
   ]
  ],
+ "17b": [
+  "Remove from project – over the character limit",
+  "17819-41231",
+  [
+   "The reason can have up to 150 characters. The rules are the same as in Create New Role."
+  ]
+ ],
  "19": [
   "Member removed",
   "17769-16446",
@@ -447,6 +474,7 @@ const NOTES = {
    "Fit the table to the window height, with 40px below it. Only the table scrolls, so the back arrow, Create New Role and both header rows stay in view. On windows shorter than 520px, the page scrolls instead.",
    "Keep the Page column in place when the table scrolls sideways, and show its shadow only while it’s scrolled. Show the fade on the right only while there are more columns to see. If the columns don’t all fit, make them a little wider so the last one in view is cut in half.",
    "The Members row counts active members only, not invitations.",
+   "Pointing at a role name, or moving to it with the keyboard, shows its description. A role without one shows nothing.",
    "The pencil opens Edit role, as on the live site. The padlock means the Project Owner role can’t be edited or deleted.",
    "Assumption: use the same pages and order as the side menu.",
    "A new project only has Project Owner. The owner creates every other role, so they choose the access themselves. The other roles here are examples, and all of them can be edited or deleted."
@@ -458,7 +486,7 @@ const NOTES = {
   [
    "This pop-up also opens from the role list in Invite New and Change role.",
    "Every page starts with No Access.",
-   "Description is optional, up to 150 characters. The counter always shows.",
+   "Description is optional. It shows under the role name in every role list, and when someone points at a role name on Manage Roles.",
    "Create role is always enabled. If the name is empty or no page has access, show an error on each and move to the first one."
   ]
  ],
@@ -486,10 +514,12 @@ const NOTES = {
   ]
  ],
  "22d": [
-  "Create New Role – description too long",
+  "Create New Role – over the character limit",
   "17819-41231",
   [
-   "People can type past 150 characters. The counter and the field turn red, and Create role stays on this pop-up and moves to the field. Edit role works the same way."
+   "People can type past the limit. The field turns red and a red counter shows below it, on the right. Below the limit, there’s no counter.",
+   "Create role stays on this pop-up and moves to the first red field. Edit role works the same way.",
+   "Assumption: names can have up to 60 characters, and descriptions and reasons up to 150. The live site has no limits for these."
   ]
  ],
  "25": [

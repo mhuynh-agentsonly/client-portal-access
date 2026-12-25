@@ -3,6 +3,7 @@
 const FLOWS = [
   ['Who sees what', [
     ['owner','Project Owner: can manage members'],
+    ['role-filter','Project Members: filter by role'],
     ['pm','Project Manager: can only view members'],
     ['owner-details','Project Owner: can edit project details'],
     ['view-details','Other roles: can only view project details'],
@@ -36,6 +37,7 @@ const FLOWS = [
     ['invite-staff','Error: used by AO staff'],
     ['invite-member','Error: already a member'],
     ['invite-pending','Error: already invited'],
+    ['invite-long','Error: over the character limit'],
     ['pending','Pending invitation: resend or revoke'],
     ['expired','Expired invitation: send again or remove']], '02'],
   ['Accept the invitation', [
@@ -54,7 +56,7 @@ const FLOWS = [
     ['roles','Manage Roles'],
     ['create-role','Create a role'],
     ['role-used','Error: role name in use'],
-    ['role-long','Error: description too long']], '06 and 07'],
+    ['role-long','Error: over the character limit']], '06 and 07'],
   ['Change someone’s role', [
     ['change-role','Change a role and confirm with a code'],
     ['change-less','Access decreases'],
@@ -64,6 +66,7 @@ const FLOWS = [
     ['edit-role','Edit a role and confirm with a code']], '09'],
   ['Remove and delete', [
     ['remove','Remove from project'],
+    ['remove-long','Error: over the character limit'],
     ['removed-other','Removed person: has other projects'],
     ['removed-none','Removed person: no other projects'],
     ['delete-used','Delete a role: people have it'],
