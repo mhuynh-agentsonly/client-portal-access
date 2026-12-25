@@ -76,7 +76,7 @@ td{padding:0 24px;height:72px;border-top:1px solid var(--g150)}
 .al.n{border-color:var(--g150);background:var(--g50);color:#475467}.al.n b{color:var(--g900)}.al.r{border-color:#fda29b;background:#fffbfa;color:#b42318}.al.r b{color:#912018}
 .perm{border:1px solid var(--g200);border-radius:12px;overflow:hidden}.perm th{font-size:12px;line-height:16px;font-weight:600;color:var(--g500);text-transform:uppercase;padding:8px 0;text-align:center}.perm th:first-child,.perm td:first-child{text-align:left;padding-left:16px}.perm td{height:36px;border:0;padding:0;text-align:center}.perm tbody tr:hover{background:#fcfcfd}
 .perm input,.rad{appearance:none;width:20px;height:20px;border:1px solid var(--g300);border-radius:50%;margin:0;vertical-align:middle;cursor:pointer;background:#fff}.perm input:checked{border-color:var(--pri);background:radial-gradient(circle,var(--pri) 0 5.5px,#fff 6px)}.perm input:disabled{background:var(--g100);cursor:not-allowed}
-.chg td{height:46px;border-top:1px solid var(--g200);text-align:left!important}.chg th{text-align:left!important}.chg td:nth-child(2){color:var(--g500)}.chg td{font-weight:500}.chg td:nth-child(2){font-weight:400}
+.chg td{height:46px;border-top:1px solid var(--g200);text-align:left!important}.chg th{text-align:left!important}.chg td:nth-child(2){color:var(--g500)}.chg td{font-weight:500}.chg td:nth-child(2){font-weight:400}.perm.chg td{height:auto;padding-top:12px;padding-bottom:12px;padding-right:16px;overflow-wrap:anywhere;vertical-align:top}.chg table{table-layout:fixed}.chg td:first-child,.chg th:first-child{width:176px}
 /* roles table */
 /* Roles table */
 /* Manage Roles fits the window: only the table scrolls. On very short windows the page scrolls instead. */

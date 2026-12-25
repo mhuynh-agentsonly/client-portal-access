@@ -458,6 +458,7 @@ const NOTES = {
   [
    "This pop-up also opens from the role list in Invite New and Change role.",
    "Every page starts with No Access.",
+   "Description is optional. It stops at 150 characters, and the counter below shows how many are used.",
    "Create role is always enabled. If the name is empty or no page has access, show an error on each and move to the first one."
   ]
  ],
@@ -502,7 +503,7 @@ const NOTES = {
   "Confirm role changes",
   "17778-25695",
   [
-   "List only the permissions that changed.",
+   "List only what changed: the name, the description or the permissions.",
    "Back returns to Edit role and keeps the changes."
   ]
  ],
