@@ -231,7 +231,8 @@ function holderRow(m){
 }
 const who = m => `<div class="sum">${kv('Member',full(m)+' ('+m.e+')')}${kv('Current role',m.role)}</div>`;
 const nameUsed = () => { const n = (M.name||'').trim().replace(/\s+/g,' ').toLowerCase(); return st.roles.some(r => r.n.toLowerCase() === n && r.n !== M.old); };
-const DESC_MAX = 150;
+/* People can type past the limit but can't save. The counter turns red. */
+const DESC_MAX = 150, descLong = () => (M.desc||'').length > DESC_MAX;
 const editDirty = () => { const r = role(M.old); return M.name.trim() !== r.n || (M.desc||'').trim() !== (r.d||'') || JSON.stringify(M.p) !== JSON.stringify(r.p); };
 /* Pop-up buttons are always enabled. If something is missing, show an error on it and move to the first one. */
 const need = (v, t) => M.tried && !String(v||'').trim() ? `<div class="hint bad" role="alert">${t}</div>` : '';
@@ -240,7 +241,7 @@ function missing(){ M.tried = true; if('email' in M) M.seen = true;
 const ready = {
   change: () => !!M.role, remove: () => M.why.trim(),
   invite: () => M.first.trim() && M.last.trim() && !mailErr(M.email) && M.role,
-  create: () => M.name.trim() && !nameUsed() && M.p.some(Boolean), edit: () => M.name.trim() && !nameUsed() && M.p.some(Boolean) && editDirty(),
+  create: () => M.name.trim() && !nameUsed() && !descLong() && M.p.some(Boolean), edit: () => M.name.trim() && !nameUsed() && !descLong() && M.p.some(Boolean) && editDirty(),
   del: () => movers(M.old).every(m => M.mv[m.e]),
   code: () => st.backup ? (M.code||'').trim().toLowerCase() === typeWord() : /^\d{6}$/.test(M.code||'') && !M.err
 };
@@ -265,7 +266,7 @@ function modal(){
   if(M.t === 'remove') return dlg('Remove from project?',`<p>You can invite this person again later.</p>${who(m)}${alertBox('Access ends immediately',`${full(m)} will lose access to this project. Their account and other projects won’t change.`,1)}<label class="f"><span>Reason</span><textarea class="in ${M.tried&&!M.why.trim()?'bad':''}" data-i="M.why" placeholder="Enter a reason">${esc(M.why)}</textarea>${need(M.why,'Enter a reason.')}</label>`, foot('Cancel',needsCode()?'Continue':'Remove','doremove',0,!needsCode()));
   if(M.t === 'create' || M.t === 'edit'){
     const c = M.t === 'create', e = nameUsed() ? 'This role name is already in use. Choose another name.' : (M.tried || !c) && !M.name.trim() ? 'Enter a role name.' : '', pe = (M.tried || !c) && !M.p.some(Boolean);
-    return dlg(c?'Create New Role':'Edit role',`<p>${c?'A new role starts with no access. Choose what it can see or edit.':'Changes apply to everyone with this role.'}</p><label class="f"><span>Role name</span><input class="in ${e?'bad':''}" data-i="M.name" value="${esc(M.name)}" placeholder="Enter a role name" maxlength="40">${e?`<div class="hint bad" role="alert">${e}</div>`:''}</label><label class="f"><span>Description (optional)</span><textarea class="in" data-i="M.desc" placeholder="Enter a description" maxlength="${DESC_MAX}" aria-describedby="desc-n">${esc(M.desc||'')}</textarea><div class="hint" id="desc-n">${(M.desc||'').length}/${DESC_MAX}</div></label><div><div class="perm ${pe?'bad':''}"><table><thead><tr><th>Page</th>${LV.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${LV.map((l,v)=>(i===MEM||i===SET)&&v===2?`<td><span class="lock" tabindex="0" role="img" aria-label="${x}: ${l} isn’t available. ${ONLYPO(x)}"><input type="radio" disabled><span class="tt" role="tooltip">${ONLYPO(x)}</span></span></td>`:`<td><input type="radio" name="p${i}" data-a="lvl" data-v="${i},${v}" aria-label="${x}: ${l}" ${M.p[i]===v?'checked':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>${!c&&M.tried&&!editDirty()?'<div class="hint bad" role="alert">Nothing has changed yet. Change the name, the description or the access to at least one page.</div>':''}${pe?'<div class="hint bad" role="alert">Choose View Only or Edit Access for at least one page.</div>':''}</div>`, foot('Cancel',c?'Create role':'Continue',c?'docreate':'review').replace('<footer>', c?'<footer>':'<footer class="del"><button type="button" class="btn do" data-a="del">Delete role</button>'));
+    return dlg(c?'Create New Role':'Edit role',`<p>${c?'A new role starts with no access. Choose what it can see or edit.':'Changes apply to everyone with this role.'}</p><label class="f"><span>Role name</span><input class="in ${e?'bad':''}" data-i="M.name" value="${esc(M.name)}" placeholder="Enter a role name" maxlength="40">${e?`<div class="hint bad" role="alert">${e}</div>`:''}</label><label class="f"><span>Description (optional)</span><textarea class="in ${descLong()?'bad':''}" data-i="M.desc" placeholder="Enter a description" aria-describedby="desc-n" aria-invalid="${descLong()}">${esc(M.desc||'')}</textarea><div class="hint cnt ${descLong()?'bad':''}" id="desc-n">${(M.desc||'').length}/${DESC_MAX}<span class="vh"> characters used</span></div></label><div><div class="perm ${pe?'bad':''}"><table><thead><tr><th>Page</th>${LV.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${PAGES.map((x,i)=>`<tr><td>${x}</td>${LV.map((l,v)=>(i===MEM||i===SET)&&v===2?`<td><span class="lock" tabindex="0" role="img" aria-label="${x}: ${l} isn’t available. ${ONLYPO(x)}"><input type="radio" disabled><span class="tt" role="tooltip">${ONLYPO(x)}</span></span></td>`:`<td><input type="radio" name="p${i}" data-a="lvl" data-v="${i},${v}" aria-label="${x}: ${l}" ${M.p[i]===v?'checked':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>${!c&&M.tried&&!editDirty()?'<div class="hint bad" role="alert">Nothing has changed yet. Change the name, the description or the access to at least one page.</div>':''}${pe?'<div class="hint bad" role="alert">Choose View Only or Edit Access for at least one page.</div>':''}</div>`, foot('Cancel',c?'Create role':'Continue',c?'docreate':'review').replace('<footer>', c?'<footer>':'<footer class="del"><button type="button" class="btn do" data-a="del">Delete role</button>'));
   }
   if(M.t === 'confirm'){
     const r = role(M.old), rows = PAGES.map((x,i)=>[x,r.p[i],M.p[i]]).filter(x=>x[1]!==x[2]).map(x=>[x[0],LV[x[1]],LV[x[2]]]); if(M.name.trim()!==r.n) rows.unshift(['Role name',r.n,M.name.trim()]); const nd = (M.desc||'').trim(); if(nd!==(r.d||'')) rows.splice(M.name.trim()!==r.n?1:0,0,['Description',r.d||'None',nd||'None']);
@@ -293,7 +294,7 @@ function screenKey(){
     case 'invite': { const e = M.seen && M.email ? mailErr(M.email) : ''; return e ? mailBad(M.email) : ui.menu==='role'?'3':ready.invite()?'4':'2'; }
     case 'change': return ui.menu==='role'?'10':M.role?({down:'11a'}[diff(by(M.e).role,M.role)]||'11'):'9';
     case 'code': return st.backup ? 'B1' : ({role:['28','29','29a'],del:['28b','28b','29c']}[M.for] || ['14','15','15a'])[M.err?2:ready.code()?1:0];
-    case 'remove': return M.why.trim()?'18':'17'; case 'create': return nameUsed()?'22a':ready.create()?'22':'21';
+    case 'remove': return M.why.trim()?'18':'17'; case 'create': return nameUsed()?'22a':descLong()?'22d':ready.create()?'22':'21';
     case 'edit': return editDirty()?'26':'25'; case 'confirm': return '27'; case 'del': return !holders(M.old).length?'32':ready.del()?'24b':'24a';
   }
   const p = path(), q = perms();
@@ -497,6 +498,7 @@ function start(id){
     case 'remove': then = () => { M = {t:'remove',e:jes,why:''}; }; break;
     case 'removed-other': gone(); to = 'email/removed'; break; case 'removed-none': gone(); st.other = false; to = 'email/removed'; break;
     case 'roles': to = 'roles'; break; case 'new-project': load(2); to = 'roles'; break; case 'new-empty': load(2); to = 'page/Dashboard'; break; case 'create-role': to = 'roles'; then = () => act.create(); break;
+    case 'role-long': to = 'roles'; then = () => { M = {t:'create',name:'Team Lead',desc:'Runs shifts and reviews star ratings for the chat team, checks contact quality, shares feedback with agents every week and helps new people learn the tools.',p:[1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0],old:null}; }; break;
     case 'role-used': to = 'roles'; then = () => { M = {t:'create',name:'qa',p:[1,1,2,0,0,0,0,1,0,0,0,0,0,0,0,0],old:null}; }; break;
     case 'edit-role': to = 'roles'; then = () => act.edit('QA'); break; case 'delete-used': to = 'roles'; then = () => { act.edit('Client Observer'); act.del(); }; break;
     case 'delete-role': lead(); to = 'roles'; then = () => { act.edit('Team Lead'); act.del(); }; break;

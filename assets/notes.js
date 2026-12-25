@@ -458,7 +458,7 @@ const NOTES = {
   [
    "This pop-up also opens from the role list in Invite New and Change role.",
    "Every page starts with No Access.",
-   "Description is optional. It stops at 150 characters, and the counter below shows how many are used.",
+   "Description is optional, up to 150 characters. The counter always shows.",
    "Create role is always enabled. If the name is empty or no page has access, show an error on each and move to the first one."
   ]
  ],
@@ -483,6 +483,13 @@ const NOTES = {
   "17778-22544",
   [
    "Ignore capital letters and extra spaces when checking the name."
+  ]
+ ],
+ "22d": [
+  "Create New Role – description too long",
+  "17819-41231",
+  [
+   "People can type past 150 characters. The counter and the field turn red, and Create role stays on this pop-up and moves to the field. Edit role works the same way."
   ]
  ],
  "25": [

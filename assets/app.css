@@ -58,7 +58,7 @@ td{padding:0 24px;height:72px;border-top:1px solid var(--g150)}
 .in{width:100%;border:1px solid var(--g300);border-radius:8px;padding:9px 13px;background:#fff;line-height:21px;height:41px}textarea.in{height:128px;resize:vertical;display:block}
 .in::placeholder{color:var(--g500)}.in:focus{outline:0;border-color:#bdb4fe;box-shadow:0 0 0 4px #ebe9fe}.in:disabled{background:var(--g100);color:var(--g500)}
 .in.bad{border-color:#fda29b}.in.bad:focus{box-shadow:0 0 0 4px #fee4e2}
-.hint{font-size:14px;line-height:20px;color:var(--g500);margin-top:6px}.hint.bad{color:var(--err)}
+.hint{font-size:14px;line-height:20px;color:var(--g500);margin-top:6px}.hint.bad{color:var(--err)}.hint.cnt{text-align:right}
 .lk{border:0;background:none;padding:0;color:var(--pri-d);font-weight:500;font-size:inherit;line-height:inherit;text-decoration:none}.lk:hover{text-decoration:underline}.hint.bad .lk{color:inherit;text-decoration:underline}
 .sel{position:relative}.sel>button{width:100%;height:41px;border:1px solid var(--g300);border-radius:8px;background:#fff;padding:0 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
 .sel>button.ph{color:var(--g500)}.sel>button[aria-expanded=true]{border-color:#bdb4fe;box-shadow:0 0 0 4px #ebe9fe}.sel>button[aria-expanded=true] svg{transform:rotate(180deg)}

@@ -53,7 +53,8 @@ const FLOWS = [
     ['new-project','New project: only Project Owner (Project Name 2)'],
     ['roles','Manage Roles'],
     ['create-role','Create a role'],
-    ['role-used','Error: role name in use']], '06 and 07'],
+    ['role-used','Error: role name in use'],
+    ['role-long','Error: description too long']], '06 and 07'],
   ['Change someone’s role', [
     ['change-role','Change a role and confirm with a code'],
     ['change-less','Access decreases'],
