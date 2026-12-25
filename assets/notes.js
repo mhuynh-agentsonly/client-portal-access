@@ -648,7 +648,7 @@ const NOTES = {
 /* What a note is about, where the note alone doesn't say. Screen: {note position: label} */
 const NOTE_ABOUT = {
   '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
-  '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Role names',7:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Account with this client'}, '4d':{1:'What to block',2:'Company domains'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
+  '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Role names',7:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Account with this client'}, '4d':{1:'What to block',2:'Company domains'}, '5c':{0:'Full name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
   '19b':{0:'Project list',1:'This page'}, '19c':{0:'This page',4:'Sign out button'}, '24a':{4:'Expired invitations'}
 };

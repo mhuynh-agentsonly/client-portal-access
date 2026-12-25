@@ -177,7 +177,7 @@ function invitePage(sub){
   if(sub === 'create'){
     if(A.name === undefined) A.name = full(m);
     const r = pwOk(A.pw), y = v => v?'class="y"':'';
-    return auth('Create Account','',`<label class="f"><span>Full Name</span><input class="in ${A.tried&&!A.name.trim()?'bad':''}" data-i="A.name" value="${esc(A.name)}">${A.tried&&!A.name.trim()?'<div class="hint bad">Enter your full name.</div>':''}</label>${locked(m.e)}${pwd('pw','Password',A.tried&&!r.ok?'Choose a stronger password.':'')}${pwd('pw2','Confirm Password',A.tried&&r.ok&&A.pw!==A.pw2?'The passwords don’t match.':'')}<button class="btn p" data-a="mkacct">Continue</button>`,'',
+    return auth('Create Account','',`<label class="f"><span>Full name</span><input class="in ${A.tried&&!A.name.trim()?'bad':''}" data-i="A.name" value="${esc(A.name)}">${A.tried&&!A.name.trim()?'<div class="hint bad">Enter your full name.</div>':''}</label>${locked(m.e)}${pwd('pw','Password',A.tried&&!r.ok?'Choose a stronger password.':'')}${pwd('pw2','Confirm password',A.tried&&r.ok&&A.pw!==A.pw2?'The passwords don’t match.':'')}<button class="btn p" data-a="mkacct">Continue</button>`,'',
       A.f==='pw'||(A.tried&&!r.ok)?`<div class="rules"><p>Your password must contain:</p><p ${y(r.len)}>At least 8 characters</p><p>At least 3 of the following:</p><ul><li ${y(r.k[0])}>Lower case letters (a-z)</li><li ${y(r.k[1])}>Upper case letters (A-Z)</li><li ${y(r.k[2])}>Numbers (0-9)</li><li ${y(r.k[3])}>Special characters (e.g. !@#$%^&*)</li></ul></div>`:'');
   }
   if(sub === 'login') return auth('Client Login','',`${locked(m.e)}<button class="btn p" data-a="iemail">Continue</button>`);
