@@ -107,7 +107,7 @@ td{padding:0 24px;height:72px;border-top:1px solid var(--g150)}
 .card .h{text-align:center}.card .h img{width:140px;height:48px;display:block;margin:0 auto 24px}.card h1{display:block;text-wrap:balance;font-size:30px;line-height:39px;font-weight:500;color:var(--g900);margin:0}.card .h p{margin:12px 0 0;color:var(--g700);white-space:pre-line}
 .card .fm{display:grid;gap:16px}.card .btn.p{background:var(--grad);border:0;padding:10px 18px;width:100%}.card .btn.p:hover{filter:brightness(.94)}.card .lk{color:#007460}.card .ft{text-align:center;color:var(--g700)}.card .fp{justify-self:start}
 .inv{background:var(--g50);border-radius:8px;padding:16px;display:grid;gap:12px}.inv div{display:flex;justify-content:space-between;color:var(--g700)}.inv b{font-weight:500;color:var(--g900)}
-.pw{position:relative}.pw .in{padding-right:44px}.pw button{position:absolute;right:10px;top:8px;border:0;background:none;padding:3px;display:flex;border-radius:4px}
+.pw{position:relative}.pw .in{padding-right:44px}.pw button{position:absolute;right:9px;top:7px;border:0;background:none;padding:5px;display:flex;border-radius:4px}
 .rules{position:absolute;left:calc(100% + 14px);top:206px;width:318px;background:#fff;border-radius:8px;box-shadow:0 12px 16px -4px rgba(16,24,40,.16);padding:12px 16px;font-size:14px;line-height:20px;color:var(--g700)}.rules p{margin:0 0 8px}.rules ul{margin:0;padding:0 0 0 20px;list-style:none;display:grid;gap:8px}.rules li{width:max-content;background:var(--pri-50);border-radius:4px;padding:0 6px}.rules .y{color:#006650}.rules li.y{background:#ebfff8}
 .ck{display:flex;gap:8px;align-items:center;font-size:14px;line-height:20px;font-weight:500;color:var(--g700)}.ck input{width:16px;height:16px;margin:0;accent-color:#007460}
 /* emails */
