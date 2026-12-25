@@ -3,13 +3,15 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 /* Updates the page in place, so typing, focus and scrolling are kept. */
+/* Browser tools like Grammarly add their own elements next to a field. Only elements marked as ours are updated, so the field keeps its focus. */
+const mark = n => { n.ours = true; n.childNodes.forEach(mark); return n; };
 function morph(el, html){ const t = el.cloneNode(false); t.innerHTML = html; walk(el, t); }
 function walk(a, b){
-  const x = [...a.childNodes], y = [...b.childNodes];
+  const x = [...a.childNodes].filter(n => n.ours), y = [...b.childNodes];
   y.forEach((n, i) => {
     const o = x[i];
-    if(!o) return a.appendChild(n);
-    if(o.nodeType !== n.nodeType || o.nodeName !== n.nodeName || (o.dataset && o.dataset.k !== n.dataset.k)) return o.replaceWith(n);
+    if(!o) return a.appendChild(mark(n));
+    if(o.nodeType !== n.nodeType || o.nodeName !== n.nodeName || (o.dataset && o.dataset.k !== n.dataset.k)) return o.replaceWith(mark(n));
     if(n.nodeType === 3){ if(o.data !== n.data) o.data = n.data; return; }
     if(n.nodeType !== 1) return;
     [...o.attributes].forEach(t => { if(!n.hasAttribute(t.name)) o.removeAttribute(t.name); });
