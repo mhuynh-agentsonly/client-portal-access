@@ -314,7 +314,7 @@ function screenKey(){
   if(st.nd && p === 'page/Dashboard') return 'N1';
   const mo = p.startsWith('page/') && MORE[p.slice(5)]; if(mo && q[mo[1]]) return mo[2] + (mo[3] && q[mo[1]] === 2 ? '1' : '2');
   if(p === 'page/Agents') return q[7] === 2 ? 'A1' : 'A2'; if(p === 'page/Pay Rates') return q[3] === 2 ? 'P1' : 'P2'; if(p === 'page/Dashboard' && q.every(v => v)) return 'D1';
-  return p==='members'?(ui.menu==='rf'||ui.rf?'1g':isOwner()?'1':'1b'):p==='details'?(q[SET]===2?'1f':'1e'):p==='roles'?'20':q.some(v=>!v)?'1c':'';
+  return p==='members'?(ui.menu==='rf'||ui.rf?'1h':isOwner()?'1':'1b'):p==='details'?(q[SET]===2?'1f':'1e'):p==='roles'?'20':q.some(v=>!v)?'1c':'';
 }
 const denied = (p, q) => p==='roles' ? !isOwner() : p==='members' ? !q[MEM] : p==='details' ? !q[SET] : p.startsWith('page/') ? !NAV.some(n => n && n[0]===p.slice(5) && canNav(n,q)) : false;
 

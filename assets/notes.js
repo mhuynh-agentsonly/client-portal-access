@@ -14,9 +14,9 @@ const NOTES = {
    "After an invitation is sent, open the page of the table that shows the new person."
   ]
  ],
- "1g": [
+ "1h": [
   "Project Members – filter by role",
-  "17764-2534",
+  "17898-117107",
   [
    "People choose one role at a time, like the Country and Status filters on Agents. All is the default.",
    "The list has every role in the project, in the same order as Manage Roles, including Project Owner.",
@@ -208,7 +208,7 @@ const NOTES = {
  ],
  "2b": [
   "Invite New – over the character limit",
-  "17819-41231",
+  "17898-121029",
   [
    "First name and last name can each have up to 60 characters. The rules are the same as in Create New Role."
   ]
@@ -423,7 +423,7 @@ const NOTES = {
  ],
  "17b": [
   "Remove from project – over the character limit",
-  "17819-41231",
+  "17898-121725",
   [
    "The reason can have up to 150 characters. The rules are the same as in Create New Role."
   ]
@@ -515,7 +515,7 @@ const NOTES = {
  ],
  "22d": [
   "Create New Role – over the character limit",
-  "17819-41231",
+  "17898-124759",
   [
    "People can type past the limit. The field turns red and a red counter shows below it, on the right. Below the limit, there’s no counter.",
    "Create role stays on this pop-up and moves to the first red field. Edit role works the same way.",
@@ -641,7 +641,7 @@ const NOTES = {
 /* What a note is about, where the note alone doesn't say. Screen: {note position: label} */
 const NOTE_ABOUT = {
   '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
-  '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Account with this client'}, '4d':{1:'What to block',2:'Company domains'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
+  '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Role names',7:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Account with this client'}, '4d':{1:'What to block',2:'Company domains'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
   '19b':{0:'Project list',1:'This page',3:'Go to Project Name 3 button'}, '19c':{0:'This page',4:'Sign out button'}, '24a':{4:'Expired invitations'}
 };
