@@ -116,7 +116,7 @@ function shell(cur, inner, p){
   <div class="acct" data-pop><button data-a="menu" data-v="acct" aria-expanded="${ui.menu==='acct'}"><span class="av">${esc(ini(me))}</span><span><b style="font-weight:500">${esc(full(me))}</b>${myRole()?`<small>${esc(myRole())}</small>`:''}</span>${ic('down')}</button>${ui.menu==='acct'?'<div class="pop" style="bottom:80px;left:0;right:0"><button data-a="signout">Sign out</button></div>':''}</div></aside>
   <main class="main"><div class="wrap">${inner}</div></main></div>`;
 }
-const empty = (t, d, b, a, v='') => `<div class="empty"><img src="assets/empty.png" alt=""><h2>${esc(t)}</h2><p>${esc(d)}</p><button class="btn s" data-a="${a}" data-v="${esc(v)}">${esc(b)}</button></div>`;
+const empty = (t, d, b, a, v='') => `<div class="empty"><img src="assets/empty.png" alt=""><h2>${esc(t)}</h2><p>${esc(d)}</p>${b?`<button class="btn s" data-a="${a}" data-v="${esc(v)}">${esc(b)}</button>`:''}</div>`;
 const tabs = (cur, p) => `<h1>Project Settings</h1><div class="box"><div class="tabs" role="tablist">${p[SET]?`<button role="tab" aria-selected="${cur===0}" class="${cur===0?'on':''}" data-a="go" data-v="details">Project Details</button>`:''}${p[MEM]?`<button role="tab" aria-selected="${cur===1}" class="${cur===1?'on':''}" data-a="go" data-v="members">Project Members</button>`:''}</div>`;
 const BD = {Active:'g',Invited:'b',Expired:''};
 
@@ -178,14 +178,17 @@ function invitePage(sub){
     return auth('Create Account','',`<label class="f"><span>Full Name</span><input class="in ${A.tried&&!A.name.trim()?'bad':''}" data-i="A.name" value="${esc(A.name)}">${A.tried&&!A.name.trim()?'<div class="hint bad">Enter your full name.</div>':''}</label>${locked(m.e)}${pwd('pw','Password',A.tried&&!r.ok?'Choose a stronger password.':'')}${pwd('pw2','Confirm Password',A.tried&&r.ok&&A.pw!==A.pw2?'The passwords don’t match.':'')}<button class="btn p" data-a="mkacct">Continue</button>`,'',
       A.f==='pw'||(A.tried&&!r.ok)?`<div class="rules"><p>Your password must contain:</p><p ${y(r.len)}>At least 8 characters</p><p>At least 3 of the following:</p><ul><li ${y(r.k[0])}>Lower case letters (a-z)</li><li ${y(r.k[1])}>Upper case letters (A-Z)</li><li ${y(r.k[2])}>Numbers (0-9)</li><li ${y(r.k[3])}>Special characters (e.g. !@#$%^&*)</li></ul></div>`:'');
   }
-  if(sub === 'login') return auth('Client Login','',`${locked(m.e)}${pwd('pw','Password',A.tried&&!A.pw?'Enter your password.':'')}<button type="button" class="lk fp" data-a="np" data-v="Resetting a password">Forgot password</button><button class="btn p" data-a="ilogin">Continue</button>`);
+  if(sub === 'login') return auth('Client Login','',`${locked(m.e)}<button class="btn p" data-a="iemail">Continue</button>`);
+  if(sub === 'password') return pwPage('ilogin');
   if(sub === 'code') return codePage(m.e);
   return auth('You’re Invited',`This invitation expires on ${fmt(m.exp)}.`,`<div class="inv"><div>Project<b>${PN()}</b></div><div>Role<b>${esc(m.role)}</b></div><div>Invited by<b>${esc(full(owner()))}</b></div><div>Email<b>${esc(m.e)}</b></div></div><button class="btn p" data-a="accept">Accept invitation</button>`);
 }
+/* Email and password are separate steps, like the current login. */
+const pwPage = act => auth('Client Login','',`${pwd('pw','Password',A.tried&&!A.pw?'Enter your password.':'')}<button type="button" class="lk fp" data-a="np" data-v="Resetting a password">Forgot password</button><button class="btn p" data-a="${act}">Continue</button>`);
 function loginPage(){
   if(A.email === undefined) A.email = st.loginAs || '';
   const bad = A.tried && !okMail(A.email);
-  return auth('Client Login','',`<label class="f"><span>Email</span><input class="in ${bad?'bad':''}" data-i="A.email" value="${esc(A.email)}" inputmode="email" placeholder="name@company.com">${bad?'<div class="hint bad">Enter a valid email address.</div>':''}</label>${pwd('pw','Password',A.tried&&!A.pw?'Enter your password.':'')}<button type="button" class="lk fp" data-a="np" data-v="Resetting a password">Forgot password</button><button class="btn p" data-a="dologin">Continue</button>`);
+  return auth('Client Login','',`<label class="f"><span>Email</span><input class="in ${bad?'bad':''}" data-i="A.email" value="${esc(A.email)}" inputmode="email" placeholder="name@company.com">${bad?'<div class="hint bad">Enter a valid email address.</div>':''}</label><button class="btn p" data-a="lemail">Continue</button>`);
 }
 const mail = (t, b, foot='') => `<div class="app"><main class="mail"><article><img src="assets/logo.png" alt="Agents Only"><h1>${esc(t)}</h1>${b}<p class="cl">Cheers,\nYour Agents Only team</p>${foot}</article></main></div>`;
 function mailInvite(){
@@ -304,7 +307,7 @@ function screenKey(){
   }
   const p = path(), q = perms();
   if(p === 'email/invite') return '5a'; if(p === 'email/removed') return '19a';
-  if(p.startsWith('invite')){ const s = linkState(); return {expired:st.signed?'5k':'5g',revoked:st.signed?'5l':'5h',other:'5i',accepted:'5j'}[s] || {create:'5c',login:'5f',code:'5d'}[p.split('/')[1]] || '5b'; }
+  if(p.startsWith('invite')){ const s = linkState(); return {expired:st.signed?'5k':'5g',revoked:st.signed?'5l':'5h',other:'5i',accepted:'5j'}[s] || {create:'5c',login:'5f',password:'5f2',code:'5d'}[p.split('/')[1]] || '5b'; }
   if(p.startsWith('login')) return p === 'login/code' ? '5d' : '';
   if(!q) return st.gone && st.gone.e === st.me && st.other ? '19b' : '19c';
   if(ui.menu && ui.menu.startsWith('m:')) return {Active:'8',Invited:'6',Expired:'7'}[by(ui.menu.slice(2)).s];
@@ -323,8 +326,8 @@ function view(){
   const p = path(), q = perms();
   if(p === 'email/invite') return mailInvite(); if(p === 'email/removed') return mailRemoved();
   if(p.startsWith('invite')) return invitePage(p.split('/')[1]);
-  if(p === 'login') return loginPage(); if(p === 'login/code') return codePage(st.loginAs);
-  if(!q) return shell('', st.gone && st.gone.e === st.me && st.other ? empty('You no longer have access to this project','You can still open your other projects. If you think this is a mistake, contact the Project Owner.','Go to '+PN(3),'proj',PN(3)) : empty('You don’t have access to any projects','If you think this is a mistake, contact the person who invited you.','Sign out','signout'), null);
+  if(p === 'login') return loginPage(); if(p === 'login/password') return pwPage('dologin'); if(p === 'login/code') return codePage(st.loginAs);
+  if(!q) return shell('', st.gone && st.gone.e === st.me && st.other ? empty('You no longer have access to this project','You can still open your other projects. If you think this is a mistake, contact the Project Owner.') : empty('You don’t have access to any projects','If you think this is a mistake, contact the person who invited you.','Sign out','signout'), null);
   if(denied(p, q)) return shell('', empty('You don’t have access to this page','Ask the Project Owner if you need access.','Go to '+first(q),'nav',first(q)), q);
   if(st.project !== 3){ if(p === 'members') return shell('Project Settings', membersPage(q), q); if(p === 'details') return shell('Project Settings', detailsPage(q), q); if(p === 'roles') return shell('Project Settings', rolesPage(), q); }
   const n = p.startsWith('page/') ? p.slice(5) : 'Project Settings', own = {Dashboard:dashboardPage, Agents:agentsPage, 'Pay Rates':payPage}[n] || (MORE[n] && MORE[n][0]);
@@ -338,7 +341,8 @@ function hint(){
   if(M && M.t==='invite' && k==='2') return f('fi','Type your own details, or use an example.','Fill in an example','fill');
   if(M && M.t==='create' && k==='21') return f('fc','Name the role and give it access, or use an example.','Fill in an example','fill');
   if(p==='invite/create' && !A.pw && linkState()==='ok') return f('fa','Any password that follows the rules works.','Fill in a password','fill');
-  if(/^(invite\/login|login)$/.test(p) && !A.pw && (p==='login' || linkState()==='ok')) return f('fl','Any password works.','Fill in an example','fill');
+  if(p==='login' && !A.email) return f('fe','Any email works.','Fill in an example','fill');
+  if(/^(invite|login)\/password$/.test(p) && !A.pw && (p==='login/password' || linkState()==='ok')) return f('fl','Any password works.','Fill in an example','fill');
   if(M && trusted() && (/^(change|remove|confirm)$/.test(M.t) || M.t==='del' && movers(M.old).length)) return f('tr','You entered an email code less than 2 hours ago, so this won’t ask for one.','Ask for a code again','askagain');
   if(!M && p==='email/removed') return f('gr',`Next, see what ${st.gone.f} sees in the Client Portal.`,'Open the Client Portal','asgone');
   if(!M && ui.next) return ui.next;
@@ -430,11 +434,11 @@ const act = {
   menu: v => { ui.menu = ui.menu === v ? null : v; }, page: v => { ui.page = +v; }, sort: () => { ui.sort = ui.sort === 'asc' ? 'desc' : 'asc'; ui.page = 1; }, rolef: v => { ui.rf = v === 'All' ? '' : v; ui.page = 1; ui.menu = null; setTimeout(() => { const b = document.querySelector('.srch .sel>button'); if(b) b.focus({preventScroll:true}); }, 0); }, clearq: () => { ui.q = ''; ui.page = 1; document.querySelector('.srch input').focus(); }, per: v => { ui.per = parseInt(v); ui.page = 1; ui.menu = null; },
   proj: v => { const n = +v.slice(-1); clean(); if(n === 3) st.project = 3; else load(n); const p = perms(); go(p ? 'page/'+first(p) : 'members'); },
   signout: () => { st.loginAs = st.me; st.project = st.ds; A = {}; go('login'); }, login: () => { const m = by(st.invite); st.loginAs = m ? m.e : st.invite; go('login'); },
-  dologin: () => { A.tried = true; if(okMail(A.email) && A.pw){ st.loginAs = A.email.trim(); go('login/code'); } },
+  lemail: () => { A.tried = true; if(okMail(A.email)){ st.loginAs = A.email.trim(); go('login/password'); } }, dologin: () => { A.tried = true; if(A.pw) go('login/code'); },
   myprojects: () => { st.link = ''; if(st.signed){ st.me = st.signed.e; st.project = st.other ? 3 : st.ds; } const p = perms(); go(p ? 'page/'+first(p) : 'members'); }, switch: () => { st.link = ''; go('invite'); },
   openinv: () => { ui.next = null; untoast(); go('invite'); }, accept: () => go(st.acct || st.signed ? 'invite/login' : 'invite/create'),
   mkacct: () => { A.tried = true; if(A.name.trim() && pwOk(A.pw).ok && A.pw === A.pw2){ st.newName = A.name.trim(); go('invite/code'); } },
-  ilogin: () => { A.tried = true; if(A.pw) go('invite/code'); }, eye: v => { A['s'+v] = !A['s'+v]; },
+  iemail: () => go('invite/password'), ilogin: () => { A.tried = true; if(A.pw) go('invite/code'); }, eye: v => { A['s'+v] = !A['s'+v]; },
   acode: () => codeTry(A, () => { if(path() === 'login/code'){ const e = st.loginAs, m = by(e); st.me = m ? m.e : e; st.project = st.ds; if(!active() && inList(st.rest.members, e)) load(3 - st.ds); if(!active() && st.invite === st.me && !isGone()){ if(!st.signed){ st.signed = asPerson(guest()); st.other = false; } if(st.other) st.project = 3; } const p = perms(); go(p ? 'page/'+first(p) : 'members'); } else { A.name = st.acct || st.signed ? '' : st.newName; st.newName = ''; join(by(st.invite)); } }),
   resendcode: () => { const o = M || A; o.code = ''; o.err = false; o.re = true; o.n = 0; o.tried = false; },
   invite: () => open({t:'invite',first:'',last:'',email:'',role:''}), pickrole: v => { M.role = v; ui.menu = null; },
@@ -467,7 +471,7 @@ const act = {
   reset: () => { const n = st.notes; st = fresh(); st.notes = n; protoOpen = false; clean(); go('members'); },
   filltype: () => { M.code = typeWord(); },
   fillcode: () => { (M || A).code = '481920'; (M || A).err = false; },
-  fill: () => { if(M && M.t === 'invite') Object.assign(M,{first:'John',last:'Doe',email:by('john@oakwellretail.com')?'maria@oakwellretail.com':'john@oakwellretail.com',role:role(PM)?PM:''}, by('john@oakwellretail.com')?{first:'Maria',last:'Garcia'}:{}); else if(M){ const x = role('Team Lead'); M.name = x ? 'Trainer' : 'Team Lead'; M.desc = x ? 'Creates and updates training for the chat team.' : LEAD_D; M.p = [1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]; } else { if(path() === 'login' && !A.email) A.email = 'janet@oakwellretail.com'; A.pw = A.pw2 = 'Welcome2026!'; } }
+  fill: () => { if(M && M.t === 'invite') Object.assign(M,{first:'John',last:'Doe',email:by('john@oakwellretail.com')?'maria@oakwellretail.com':'john@oakwellretail.com',role:role(PM)?PM:''}, by('john@oakwellretail.com')?{first:'Maria',last:'Garcia'}:{}); else if(M){ const x = role('Team Lead'); M.name = x ? 'Trainer' : 'Team Lead'; M.desc = x ? 'Creates and updates training for the chat team.' : LEAD_D; M.p = [1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]; } else { if(path() === 'login') A.email = 'janet@oakwellretail.com'; else A.pw = A.pw2 = 'Welcome2026!'; } }
 };
 function clean(){ pageUiReset(); M = null; A = {}; D = null; back = null; untoast(); Object.assign(ui,{sort:'asc',q:'',rf:'',menu:null,page:1,key:'',next:null,off:'',tip:null}); }
 const john = s => { const m = {f:'John',l:'Doe',e:'john@oakwellretail.com',role:PM,s,exp:days(s==='Expired'?-1:7)}; st.members.splice(6,0,m); st.invite = m.e; return m; };

@@ -18,7 +18,7 @@ const NOTES = {
   "Project Members – filter by role",
   "17898-117107",
   [
-   "People choose one role at a time, like the Country and Status filters on Agents. All is the default.",
+   "The filter is on the far right, and the search is on the left. People choose one role at a time, like the Country and Status filters on Agents. All is the default.",
    "The list has every role in the project, in the same order as Manage Roles, including Project Owner.",
    "The filter works together with the search, and includes invited and expired people.",
    "If no one matches, show “No members found” and what to try next.",
@@ -291,11 +291,18 @@ const NOTES = {
   ]
  ],
  "5f": [
-  "Client Login – existing account with this client",
+  "Client Login – email, existing account with this client",
   "17793-33610",
   [
    "Assumption: can’t be changed. The invitation only works for this email.",
-   "Always ask for the password and an email code, even if the person is already signed in with this email."
+   "Email and password are two steps, like the current Client Login. Shown even if the person is already signed in with this email."
+  ]
+ ],
+ "5f2": [
+  "Client Login – password, existing account with this client",
+  "",
+  [
+   "Always ask for the password, then an email code, even if the person is already signed in with this email."
   ]
  ],
  "5g": [
@@ -450,7 +457,7 @@ const NOTES = {
    "The removed project is no longer in this list. The side menu comes back after the person selects a project.",
    "Shown on the next click, page load or link to the removed project. Unsaved changes are not saved.",
    "The system must block the project’s pages and data right away, not wait for the next sign-in.",
-   "Assumption: opens the first project in the person’s project list, and the label uses its name."
+   "No button here, because the person may have more than one other project. They choose one from the project list."
   ]
  ],
  "19c": [
@@ -643,7 +650,7 @@ const NOTE_ABOUT = {
   '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
   '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Role names',7:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Account with this client'}, '4d':{1:'What to block',2:'Company domains'}, '5c':{0:'Full Name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
-  '19b':{0:'Project list',1:'This page',3:'Go to Project Name 3 button'}, '19c':{0:'This page',4:'Sign out button'}, '24a':{4:'Expired invitations'}
+  '19b':{0:'Project list',1:'This page'}, '19c':{0:'This page',4:'Sign out button'}, '24a':{4:'Expired invitations'}
 };
 
 Object.assign(NOTES, {
