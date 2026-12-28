@@ -265,7 +265,7 @@ function modal(){
   if(M.t === 'details'){
     const r = role(m.role), l = v => PAGES.filter((_,i) => r.p[i] === v).join(', '), row = (v, i, t) => l(v) ? `<div${v?'':' class="no"'}><dt>${i16(i)}${t}</dt><dd>${l(v)}</dd></div>` : '';
     return dlg('Member details',`<div class="pp1"><span class="av">${esc(ini(m))}</span><div><b>${esc(full(m))}<span class="bdg ${BD[m.s]}">${m.s}</span></b><span>${esc(m.e)}</span></div></div>
-    <section class="uac" aria-label="Role and access"><div class="uah"><div><small>Role</small><b>${esc(r.n)}</b>${r.d?`<p>${esc(r.d)}</p>`:''}</div>${m.s==='Active'?`<button type="button" class="btn s" data-a="change" data-v="${esc(m.e)}">Change role</button>`:''}</div><dl>${row(2,'edit','Can edit')}${row(1,'eye','View only')}${row(0,'slash','No access')}</dl></section>
+    <section class="uac" aria-label="Role and access"><div class="uah"><div><b><span class="vh">Role: </span>${esc(r.n)}</b>${r.d?`<p>${esc(r.d)}</p>`:''}</div>${m.s==='Active'?`<button type="button" class="btn s" data-a="change" data-v="${esc(m.e)}">Change role</button>`:''}</div><dl>${row(2,'edit','Can edit')}${row(1,'eye','View only')}${row(0,'slash','No access')}</dl></section>
     ${m.s==='Active'?'':`<p class="by1">The invitation ${m.s==='Invited'?'expires':'expired'} on ${new Date(m.exp).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.</p>`}`,'');
   }
   if(M.t === 'change'){
