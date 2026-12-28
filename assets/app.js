@@ -38,7 +38,7 @@ const XC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="
 const M16 = {
   edit:'<path d="M11.330 2a1.890 1.890 0 0 1 2.670 2.660l-9 9-3.670 1 1-3.670 9-9Z"/>',
   trash:'<path d="M2 4h12M3.330 4v9.330c0 .740.600 1.330 1.330 1.330h6.670c.730 0 1.330-.600 1.330-1.330V4M5.330 4V2.670c0-.740.600-1.340 1.330-1.340h2.670c.740 0 1.340.600 1.340 1.340V4M6.670 7.330v4m2.670-4v4"/>',
-  refresh:'<path d="M14.670 2.670v4h-4M14.400 6.670A6.670 6.670 0 1 0 13.800 9.600"/>', slash:'<circle cx="8" cy="8" r="6.600"/><path d="m3.400 3.400 9.200 9.200"/>'
+  refresh:'<path d="M14.670 2.670v4h-4M14.400 6.670A6.670 6.670 0 1 0 13.800 9.600"/>', eye:'<path d="M1 8s2.550-4.700 7-4.700S15 8 15 8s-2.550 4.700-7 4.700S1 8 1 8Z"/><circle cx="8" cy="8" r="2"/>', slash:'<circle cx="8" cy="8" r="6.600"/><path d="m3.400 3.400 9.200 9.200"/>'
 };
 const i16 = n => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#344054" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${M16[n]}</svg>`;
 
@@ -135,7 +135,7 @@ function membersPage(p){
   <div class="pg"><button class="sq" data-a="page" data-v="${ui.page-1}" ${ui.page<2?'disabled':''} aria-label="Previous page">${ic('left')}</button><span class="no">${Array.from({length:n},(_,i)=>`<button data-a="page" data-v="${i+1}" class="${ui.page===i+1?'on':''}">${i+1}</button>`).join('')}</span><button class="sq" data-a="page" data-v="${ui.page+1}" ${ui.page>=n?'disabled':''} aria-label="Next page">${ic('right')}</button>${sel('per', ui.per+'/page','Rows',['10/page','25/page','50/page'],'per','sm')}</div>`:`<div class="none" role="status"><b>No members found</b>${ui.rf&&ui.q.trim()?'Try another search, or choose another role.':ui.rf?'No one has this role yet. Choose another role.':'Check the spelling, or search for another name or email.'}</div>`}</div>`;
 }
 const mi = (a,v,i,t) => `<button role="menuitem" data-a="${a}" data-v="${esc(v)}">${i16(i)}${t}</button>`;
-const memberMenu = m => `<div class="pop" role="menu">${m.s==='Active'?mi('change',m.e,'edit','Change role')+mi('remove',m.e,'trash','Remove from project'):m.s==='Invited'?mi('resend',m.e,'refresh','Resend invitation')+mi('revoke',m.e,'slash','Revoke invitation'):mi('again',m.e,'refresh','Send new invitation')+mi('unlist',m.e,'trash','Remove from list')}</div>`;
+const memberMenu = m => `<div class="pop" role="menu">${mi('details',m.e,'eye','View details')}${m.s==='Active'?mi('change',m.e,'edit','Change role')+mi('remove',m.e,'trash','Remove from project'):m.s==='Invited'?mi('resend',m.e,'refresh','Resend invitation')+mi('revoke',m.e,'slash','Revoke invitation'):mi('again',m.e,'refresh','Send new invitation')+mi('unlist',m.e,'trash','Remove from list')}</div>`;
 
 function detailsPage(p){
   const own = p[SET] === 2, d = own ? (D = D || clone(st.det)) : st.det, dis = own ? '' : 'disabled';
@@ -262,10 +262,16 @@ function modal(){
     const e = M.email.trim() ? (M.seen ? mailErr(M.email) : '') : M.tried ? 'Enter an email address.' : '', f = need(M.first,'Enter a first name.') || cntr('first'), l = need(M.last,'Enter a last name.') || cntr('last');
     return dlg('Invite New',`<p>They can access this project only after they accept the invitation. The invitation expires in 7 days.</p><div class="two"><label class="f"><span>First name</span><input class="in ${f?'bad':''}" data-i="M.first" value="${esc(M.first)}" placeholder="Enter first name">${f}</label><label class="f"><span>Last name</span><input class="in ${l?'bad':''}" data-i="M.last" value="${esc(M.last)}" placeholder="Enter last name">${l}</label></div><label class="f"><span>Email</span><input class="in ${e?'bad':''}" data-i="M.email" value="${esc(M.email)}" inputmode="email" placeholder="name@company.com" aria-invalid="${!!e}">${e?`<div class="hint bad" role="alert">${e}</div>`:''}</label>${rolePick('Role','role',st.roles.map(r=>r.n).filter(n=>n!==PO))}${st.roles.length===1?'<div class="hint" style="margin-top:-14px">This project has no roles to give yet. Create one in the list.</div>':''}${M.role?summary(M.role):''}`, foot('Cancel','Send invite','send'));
   }
+  if(M.t === 'details'){
+    const r = role(m.role), l = v => PAGES.filter((_,i) => r.p[i] === v).join(', '), row = (v, i, t) => l(v) ? `<div${v?'':' class="no"'}><dt>${i16(i)}${t}</dt><dd>${l(v)}</dd></div>` : '';
+    return dlg('Member details',`<div class="pp1"><span class="av">${esc(ini(m))}</span><div><b>${esc(full(m))}<span class="bdg ${BD[m.s]}">${m.s}</span></b><span>${esc(m.e)}</span></div></div>
+    <section class="uac" aria-label="Role and access"><div class="uah"><div><small>Role</small><b>${esc(r.n)}</b>${r.d?`<p>${esc(r.d)}</p>`:''}</div>${m.s==='Active'?`<button type="button" class="btn s" data-a="change" data-v="${esc(m.e)}">Change role</button>`:''}</div><dl>${row(2,'edit','Can edit')}${row(1,'eye','View only')}${row(0,'slash','No access')}</dl></section>
+    ${m.s==='Active'?'':`<p class="by1">The invitation ${m.s==='Invited'?'expires':'expired'} on ${new Date(m.exp).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.</p>`}`,'');
+  }
   if(M.t === 'change'){
     let a = '';
     if(M.role){ const x = diff(m.role, M.role); a = x==='up' ? alertBox('Access will increase',`${full(m)} will be able to see and edit more of this project.`) : x==='down' ? alertBox('Access will decrease',`${full(m)} will lose access to some pages.`) : x==='mix' ? alertBox('Access will change',`${full(m)} will get more access to some pages and less to others.`) : `<div class="al n" role="status">${ic('info')}<div><b>Access stays the same</b>${esc(m.role)} and ${esc(M.role)} have the same permissions.</div></div>`; }
-    return dlg('Change role',`<p>The new role starts as soon as you change it.</p>${who(m)}${rolePick('New role','role',st.roles.map(r=>r.n).filter(n=>n!==PO&&n!==m.role))}${a}${M.role?summary(M.role):''}`, foot('Cancel',needsCode()?'Continue':'Change role','dochange'));
+    return dlg('Change role',`<p>The new role starts as soon as you change it.</p>${who(m)}${rolePick('New role','role',st.roles.map(r=>r.n).filter(n=>n!==PO&&n!==m.role))}${a}${M.role?summary(M.role):''}`, foot(M.from?'Back':'Cancel',needsCode()?'Continue':'Change role','dochange'));
   }
   if(M.t === 'code'){
     const x = M.for === 'del', p = M.for === 'person', r = M.for === 'remove', bad = M.err||(M.tried&&!ready.code());
@@ -299,10 +305,11 @@ const typeWord = () => ({del:'delete role',person:'change role',remove:'remove'}
 function diff(a, b){ let u=0,d=0; const x=role(a)?role(a).p:Array(16).fill(0), y=role(b).p; x.forEach((v,i)=>{ if(y[i]>v)u++; if(y[i]<v)d++; }); return u&&d?'mix':u?'up':d?'down':''; }
 
 /* ---------- which Figma screen is this? ---------- */
+const m1 = m => m.s === 'Active' ? '8a' : '8b';
 function screenKey(){
   if(M) switch(M.t){
     case 'invite': { const e = M.seen && M.email ? mailErr(M.email) : ''; return e ? mailBad(M.email) : over('first','last') ? '2b' : ui.menu==='role'?'3':ready.invite()?'4':'2'; }
-    case 'change': return ui.menu==='role'?'10':M.role?({down:'11a'}[diff(by(M.e).role,M.role)]||'11'):'9';
+    case 'details': return m1(by(M.e)); case 'change': return ui.menu==='role'?'10':M.role?({down:'11a'}[diff(by(M.e).role,M.role)]||'11'):'9';
     case 'code': return st.backup ? 'B1' : ({role:['28','29','29a'],del:['28b','28b','29c']}[M.for] || ['14','15','15a'])[M.err?2:ready.code()?1:0];
     case 'remove': return over('why')?'17b':M.why.trim()?'18':'17'; case 'create': return nameUsed()?'22a':over('name','desc')?'22d':ready.create()?'22':'21';
     case 'edit': return over('name','desc')?'22d':editDirty()?'26':'25'; case 'confirm': return '27'; case 'del': return !holders(M.old).length?'32':ready.del()?'24b':'24a';
@@ -385,7 +392,7 @@ function render(){
   const d = document.querySelector('.dlg');
   if(d && d.dataset.k !== kind) d.querySelector('.bd').scrollTop = 0;
   fitModal(); fitRoles();
-  if(d && d.dataset.k !== kind) (d.querySelector('input:not([type=radio]),textarea') || d.querySelector('footer .btn:last-child')).focus();
+  if(d && d.dataset.k !== kind) (d.querySelector('input:not([type=radio]),textarea') || d.querySelector('footer .btn:last-child') || d.querySelector('header button')).focus();
   if(!d && had && back && back.isConnected) back.focus({preventScroll:true});
   tools(); save();
 }
@@ -421,7 +428,7 @@ function toast(t, d, key){
 }
 function untoast(){ clearTimeout(toastT); $('toast').innerHTML = ''; }
 const tip = t => { ui.tip = {id:'t'+Date.now(), t}; };
-const open = o => { back = document.activeElement; M = o; ui.menu = null; ui.key = ''; ui.next = null; untoast(); };
+const open = o => { if(!M) back = document.activeElement; M = o; ui.menu = null; ui.key = ''; ui.next = null; untoast(); };
 const next = (id,t,b,a) => ui.next = {id,t,b,a};
 
 /* ---------- actions ---------- */
@@ -451,8 +458,8 @@ const act = {
   again: v => { const m = by(v); ui.menu = null; inviteOut(m,'Invitation sent',`${full(m)} will get an email with a new link to join this project.`,'7a'); },
   revoke: v => { const m = by(v); ui.menu = null; st.members.splice(st.members.indexOf(m),1); st.invite = m.e; st.guest = {...m}; st.signed = null; toast('Invitation revoked',`${full(m)} can no longer use the link to join this project.`,'6b'); next('rv',`Next, see what ${m.f} sees after opening the old link.`,'Open the old link','openinv'); },
   unlist: v => { const m = by(v); st.members.splice(st.members.indexOf(m),1); st.invite = m.e; st.guest = {...m}; ui.menu = null; },
-  change: v => open({t:'change',e:v,role:''}), remove: v => open({t:'remove',e:v,why:''}),
-  dochange: () => { if(!ready.change()) return missing(); const m = by(M.e); if(needsCode()){ M = {t:'code',for:'person',e:m.e,role:M.role,code:''}; return; } setrole(m, M.role); },
+  details: v => open({t:'details',e:v}), change: v => open({t:'change',e:v,role:'',from:M}), remove: v => open({t:'remove',e:v,why:''}),
+  dochange: () => { if(!ready.change()) return missing(); const m = by(M.e); if(needsCode()){ M = {t:'code',for:'person',e:m.e,role:M.role,code:'',from:M.from}; return; } setrole(m, M.role); },
   doremove: () => { if(!ready.remove()) return missing(); if(needsCode()) M = {t:'code',for:'remove',prev:M,e:M.e,code:''}; else act.removenow(); },
   removenow: () => { const m = by(M.e); st.gone = {...m}; st.other = true; st.members.splice(st.members.indexOf(m),1); M = null; toast('Member removed',`${full(m)} can no longer access this project.`,'19'); next('rm',`Next, see what ${m.f} gets.`,'Open the email','mailgone'); },
   checkcode: () => !ready.code() ? missing() : (st.backup ? (o, ok) => ok() : codeTry)(M, () => {
@@ -465,7 +472,8 @@ const act = {
   edit: v => open({t:'edit',old:v,name:v,desc:role(v).d||'',p:role(v).p.slice()}), del: () => { M.t = 'del'; M.mv = M.mv || {}; M.tried = false; }, mvrole: v => { M.mv[ui.menu.slice(3)] = v; ui.menu = null; }, delcode: () => { if(!ready.del()) return missing(); if(!needsCode() || !movers(M.old).length) return act.dodelete(); Object.assign(M,{t:'code',for:'del',code:'',err:false,tried:false,re:false}); },
   lvl: v => { const [i,l] = v.split(',').map(Number); M.p[i] = l; }, review: () => { if(!ready.edit()) return missing(); M.t = 'confirm'; M.tried = false; }, backedit: () => { M.t = 'edit'; M.tried = false; }, verify: () => { if(!needsCode()) return act.applyrole(); M.t = 'code'; M.for = 'role'; M.code = ''; M.err = false; },
   dodelete: () => { const n = M.old, l = holders(n), c = l.filter(m => m.s === 'Active').length, mv = M.mv; l.forEach(m => { if(mv[m.e] === '-' || m.s === 'Expired'){ st.members.splice(st.members.indexOf(m),1); if(st.invite === m.e) st.guest = {...m}; } else m.role = mv[m.e]; }); st.roles = st.roles.filter(r => r.n !== n); M = null; ui.page = 1; toast('Role deleted',c ? `${plural(c,'person now has a new role','people now have new roles')}. ${n} is no longer available.` : `${n} is no longer available.`,'33'); },
-  close: () => { const b = M.t === 'create' && M.from; M = b || null; ui.menu = null; },
+  /* A pop-up opened from another one goes back to it: Create New Role to its role list, Change role to Member details. */
+  close: () => { M = M.from || null; ui.menu = null; },
   sw: v => { if(v === 'active') st.active = !st.active; else D[v] = !D[v]; }, ct: v => { D.contact = v; }, savedet: () => { st.det = clone(D); tip('Saved. The success message for this page isn’t part of this prototype.'); }, np: v => tip(v+' isn’t part of this prototype.'),
   untoast, off: v => { ui.off = v; ui.tip = null; }, notes: () => { st.notes = !st.notes; },
   asinvited: () => { ui.next = null; untoast(); go('email/invite'); }, asowner: () => { ui.next = null; untoast(); st.me = owner().e; st.project = st.ds; go('members'); },
@@ -506,6 +514,7 @@ function start(id){
     case 'code-recent': st.codeOk = {e:st.me,at:Date.now()}; then = () => { M = {t:'change',e:jes,role:PM}; }; break;
     case 'backup': st.backup = true; to = 'roles'; then = () => { act.edit(CO); act.del(); movers(CO).forEach(m => { M.mv[m.e] = TC; }); act.delcode(); }; break;
     case 'code-wrong': then = () => { M = {t:'code',for:'person',e:jes,role:PM,code:'000000',err:true}; }; break;
+    case 'member-details': then = () => act.details('joseph@oakwellretail.com'); break;
     case 'role-filter': then = () => { ui.menu = 'rf'; }; break;
     case 'remove': then = () => { M = {t:'remove',e:jes,why:''}; }; break;
     case 'removed-other': gone(); to = 'email/removed'; break; case 'removed-none': gone(); st.other = false; to = 'email/removed'; break;

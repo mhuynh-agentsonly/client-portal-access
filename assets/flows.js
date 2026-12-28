@@ -4,6 +4,7 @@ const FLOWS = [
   ['Who sees what', [
     ['owner','Project Owner: can manage members'],
     ['role-filter','Project Members: filter by role'],
+    ['member-details','Project Members: view someone’s details'],
     ['pm','Project Manager: can only view members'],
     ['owner-details','Project Owner: can edit project details'],
     ['view-details','Other roles: can only view project details'],

@@ -344,6 +344,24 @@ const NOTES = {
    "Only the Project Owner sees this menu, on every row except their own."
   ]
  ],
+ "8a": [
+  "Member details",
+  "",
+  [
+   "Opens from View details in the member’s options menu, so only the Project Owner sees it.",
+   "Access comes from the role. It can’t be changed for one person.",
+   "Pages are grouped by what the role can do: Can edit, View only and No access. A group with no pages doesn’t show. A role without a description shows only its name.",
+   "Change role opens on top. Back, X and Escape go back to Member details. After the role is changed, both pop-ups close."
+  ]
+ ],
+ "8b": [
+  "Member details – invitation not accepted",
+  "",
+  [
+   "The label shows Invited or Expired, the same as in the table. The last line says when the invitation expires or expired.",
+   "There’s no Change role button until the person accepts."
+  ]
+ ],
  "9": [
   "Change role – just opened",
   "17769-9400",
