@@ -305,7 +305,7 @@ const typeWord = () => ({del:'delete role',person:'change role',remove:'remove'}
 function diff(a, b){ let u=0,d=0; const x=role(a)?role(a).p:Array(16).fill(0), y=role(b).p; x.forEach((v,i)=>{ if(y[i]>v)u++; if(y[i]<v)d++; }); return u&&d?'mix':u?'up':d?'down':''; }
 
 /* ---------- which Figma screen is this? ---------- */
-const m1 = m => m.s === 'Active' ? '8a' : '8b';
+const m1 = m => ({Active:'8a',Invited:'6c',Expired:'7b'})[m.s];
 function screenKey(){
   if(M) switch(M.t){
     case 'invite': { const e = M.seen && M.email ? mailErr(M.email) : ''; return e ? mailBad(M.email) : over('first','last') ? '2b' : ui.menu==='role'?'3':ready.invite()?'4':'2'; }
