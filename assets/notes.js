@@ -763,7 +763,7 @@ Object.assign(NOTES, {
  ],
  "CO1": [
   "Contacts – Edit Access",
-  "",
+  "hbTD6GpQzFuDqm8cyvqb5D/?node-id=23789-45963",
   [
    "No design change, except for contacts older than 60 days. The layout follows the live site, with made-up data.",
    "The Email & Date search and the chat give example results only.",
@@ -774,7 +774,7 @@ Object.assign(NOTES, {
  ],
  "CO3": [
   "Contact Details – transcript older than 60 days",
-  "",
+  "hbTD6GpQzFuDqm8cyvqb5D/?node-id=23789-45963",
   [
    "Transcripts are kept for 60 days. After that, the message takes the place of the AI chat, including earlier questions and answers (AOP-10459).",
    "Reset chat, the message field and Send are disabled. With View Only they are hidden, as on every contact.",
@@ -784,7 +784,7 @@ Object.assign(NOTES, {
  ],
  "CO2": [
   "Contacts – View Only",
-  "",
+  "hbTD6GpQzFuDqm8cyvqb5D/?node-id=23789-45963",
   [
    "Search and contact details work the same as with Edit Access.",
    "Assumption: hide the question field, so people can read the AI chat but not ask questions. The live site shows the field but locks it.",
