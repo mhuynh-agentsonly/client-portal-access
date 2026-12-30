@@ -22,6 +22,8 @@ const FLOWS = [
     ['view-platform','View only: Platform Experience'],
     ['view-schedule','View only: Schedule'],
     ['view-contacts','View only: Contacts'],
+    ['contact-expired','Contacts: transcript older than 60 days'],
+    ['view-contact-expired','View only: transcript older than 60 days'],
     ['view-pinv','View only: Project Invoices'],
     ['view-ainv','View only: Agent Invoices'],
     ['view-req','View only: Agent Requirements'],

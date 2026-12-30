@@ -765,8 +765,21 @@ Object.assign(NOTES, {
   "Contacts – Edit Access",
   "",
   [
-   "No design change. The layout follows the live site, with made-up data.",
-   "The Email & Date search and the chat give example results only."
+   "No design change, except for contacts older than 60 days. The layout follows the live site, with made-up data.",
+   "The Email & Date search and the chat give example results only.",
+   "New: the chat on Contact Details also has Reset chat. Today only the Ask MAI tab has it.",
+   "Search for CT-0874 to see a contact with an expired transcript.",
+   "Ask MAI covers contacts from the past three days only. For an older contact, it says so and points to Contact Search. It must never use transcripts older than 60 days (AOP-10459)."
+  ]
+ ],
+ "CO3": [
+  "Contact Details – transcript older than 60 days",
+  "",
+  [
+   "Transcripts are kept for 60 days. After that, the message takes the place of the AI chat, including earlier questions and answers (AOP-10459).",
+   "Reset chat, the message field and Send are disabled. With View Only they are hidden, as on every contact.",
+   "Contact details, Star Rating and pay stay visible.",
+   "The system must also reject questions about this contact, not only disable the field."
   ]
  ],
  "CO2": [

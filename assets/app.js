@@ -324,6 +324,7 @@ function screenKey(){
   if(st.project === 3) return '';
   if(denied(p, q)) return '1d';
   if(st.nd && p === 'page/Dashboard') return 'N1';
+  if(p === 'page/Contacts' && q[6] && ui.cd === 2) return 'CO3';
   const mo = p.startsWith('page/') && MORE[p.slice(5)]; if(mo && q[mo[1]]) return mo[2] + (mo[3] && q[mo[1]] === 2 ? '1' : '2');
   if(p === 'page/Agents') return q[7] === 2 ? 'A1' : 'A2'; if(p === 'page/Pay Rates') return q[3] === 2 ? 'P1' : 'P2'; if(p === 'page/Dashboard' && q.every(v => v)) return 'D1';
   return p==='members'?(ui.menu==='rf'||ui.rf?'1h':isOwner()?'1':'1b'):p==='details'?(q[SET]===2?'1f':'1e'):p==='roles'?'20':q.some(v=>!v)?'1c':'';
@@ -494,6 +495,7 @@ function start(id){
   const n = st.notes; st = fresh(); st.notes = n; clean(); protoOpen = false; let to = 'members', then = null; const jes = 'jessica@oakwellretail.com';
   const inv = (first,last,email) => () => { M = {t:'invite',first,last,email,role:PM,seen:true}; };
   if(VIEWFLOW[id]){ viewerRole(); to = 'page/'+VIEWFLOW[id]; }
+  if(/^(view-)?contact-expired$/.test(id)){ if(id[0] === 'v') viewerRole(); else st.me = 'joseph@oakwellretail.com'; to = 'page/Contacts'; then = () => { ui.cq = 'CT-0874'; ui.cr = {q:'CT-0874'}; ui.cd = 2; }; }
   switch(id){
     case 'pm': st.me = 'joseph@oakwellretail.com'; break; case 'owner-details': to = 'details'; break; case 'pm-dashboard': st.me = 'joseph@oakwellretail.com'; to = 'page/Dashboard'; break; case 'pm-agents': st.me = 'joseph@oakwellretail.com'; to = 'page/Agents'; break; case 'pm-pay': st.me = 'joseph@oakwellretail.com'; to = 'page/Pay Rates'; break;
     case 'view-agents': st.me = 'jessica@oakwellretail.com'; to = 'page/Agents'; break; case 'view-pay': st.me = 'jessica@oakwellretail.com'; to = 'page/Pay Rates'; break; case 'view-details': st.me = 'jessica@oakwellretail.com'; to = 'details'; break;
