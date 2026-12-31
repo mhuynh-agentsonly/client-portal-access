@@ -5,6 +5,7 @@ const FLOWS = [
     ['owner','Project Owner: can manage members'],
     ['role-filter','Project Members: filter by role'],
     ['member-details','Project Members: view someone’s details'],
+    ['inactive','Project Members: view an inactive member'],
     ['pm','Project Manager: can only view members'],
     ['owner-details','Project Owner: can edit project details'],
     ['view-details','Other roles: can only view project details'],

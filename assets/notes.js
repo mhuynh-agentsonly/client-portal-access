@@ -11,7 +11,10 @@ const NOTES = {
    "Hover or focus the padlock to see why the Project Owner can’t be changed here. It says to contact Agents Only to hand over the project.",
    "Search looks at names and emails, and updates as the person types.",
    "Assumption: sorted by name, A to Z, when the page opens. Selecting Name switches to Z to A.",
-   "After an invitation is sent, open the page of the table that shows the new person."
+   "After an invitation is sent, open the page of the table that shows the new person.",
+   "Active: joined, and signed in within the last 90 days. Inactive: joined, but hasn’t signed in to Client Portal for 90 days. Invited: hasn’t accepted yet. Expired: didn’t accept within 7 days.",
+   "Inactive changes only the label. The person keeps their access and options menu, and goes back to Active the next time they sign in. Hover or focus the label to see what it means.",
+   "Devs to confirm: Inactive needs the date each client user last signed in."
   ]
  ],
  "1h": [
@@ -370,6 +373,14 @@ const NOTES = {
    "Change role opens on top. Back, X and Escape go back to Member details. After the role is changed, both pop-ups close."
   ]
  ],
+ "8b": [
+  "Member details – inactive member",
+  "",
+  [
+   "The last line shows when the person last signed in to Client Portal. It only shows for inactive people.",
+   "Everything else is the same as for an active member, because the person still has access."
+  ]
+ ],
  "9": [
   "Change role – just opened",
   "17769-9400",
@@ -673,7 +684,7 @@ const NOTES = {
 
 /* What a note is about, where the note alone doesn't say. Screen: {note position: label} */
 const NOTE_ABOUT = {
-  '1':{0:'Manage Roles button',1:'Invite New button'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
+  '1':{0:'Manage Roles button',1:'Invite New button',8:'Status labels',9:'Inactive label',10:'Inactive label'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
   '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Role names',7:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Account with this client'}, '4d':{1:'What to block',2:'Company domains'}, '5c':{0:'Full name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
   '19b':{0:'Project list',1:'This page'}, '19c':{0:'This page',4:'Sign out button'}, '24a':{4:'Expired invitations'}

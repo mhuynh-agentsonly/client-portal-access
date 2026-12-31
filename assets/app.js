@@ -66,8 +66,10 @@ const inList = (l, e) => l.some(m => m.s === 'Active' && m.e.toLowerCase() === S
 const inProj = (n, e) => inList(n === st.ds ? st.members : st.rest.members, e);
 /* Example descriptions. QA has none on purpose, to show a role without one. */
 const ROLE_D = {[PO]:'Full access. Invites people and manages roles.', [PM]:'Runs the project day to day and can edit most pages.', [TC]:'Plans schedules and looks after contacts and agents.', [CO]:'Checks how the project is going, without making changes.'};
+/* Days since the last sign-in, for people who joined but haven't been back for a while. */
+const SEEN = {'dan@oakwellretail.com':112,'sunny@oakwellretail.com':96}, seen = e => SEEN[e] ? days(-SEEN[e]) : undefined;
 function fresh(){
-  const m = (f,l,e,role,s,exp) => ({f,l,e,role,s:s||'Active',exp});
+  const m = (f,l,e,role,s,exp) => ({f,l,e,role,s:s||'Active',exp,seen:seen(e)});
   return {me:'janet@oakwellretail.com', project:1, ds:1, nd:false,
     rest:{members:[m('Janet','Doe','janet@oakwellretail.com',PO)], roles:[{n:PO,d:ROLE_D[PO],p:Array(16).fill(2)}], det:{name:'Project Name 2', desc:'', url:'', ver:false, contact:'Inbound', hiring:false}, active:true, agents:[], pay:emptyPay(), pg:emptyPg(), algs:[], def:0, gone:null, invite:'john@oakwellretail.com', signed:null, link:'', acct:false, nd:true}, invite:'john@oakwellretail.com', link:'', gone:null, signed:null, other:true, acct:false, notes:false, active:true, agents:newAgents(), pay:newPay(), pg:newPg(), algs:newAlgs(), def:0,
     det:{name:'Data Labeling Project', desc:'Lorem ipsum dolor sit amet', url:'https://contacts.example.com/start', ver:false, contact:'Inbound', hiring:true},
@@ -76,6 +78,7 @@ function fresh(){
 }
 let st; try{ st = JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!st || !st.members) st = fresh();
 [st.roles, st.rest && st.rest.roles].forEach(l => (l||[]).forEach(r => { r.d ??= ROLE_D[r.n] || ''; }));
+st.members.forEach(m => { if(m.s === 'Active') m.seen ??= seen(m.e); });
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
 let ui = {sort:'asc', q:'', rf:'', menu:null, page:1, per:10, key:'', next:null, off:''};   // open menu, paging, note key, next step
 let M = null, A = {}, D = null, toastT = null, protoOpen = false, back = null;
@@ -124,7 +127,11 @@ function shell(cur, inner, p){
 }
 const empty = (t, d, b, a, v='') => `<div class="empty"><img src="assets/empty.png" alt=""><h2>${esc(t)}</h2><p>${esc(d)}</p>${b?`<button class="btn s" data-a="${a}" data-v="${esc(v)}">${esc(b)}</button>`:''}</div>`;
 const tabs = (cur, p) => `<h1>Project Settings</h1><div class="box"><div class="tabs" role="tablist">${p[SET]?`<button role="tab" aria-selected="${cur===0}" class="${cur===0?'on':''}" data-a="go" data-v="details">Project Details</button>`:''}${p[MEM]?`<button role="tab" aria-selected="${cur===1}" class="${cur===1?'on':''}" data-a="go" data-v="members">Project Members</button>`:''}</div>`;
-const BD = {Active:'g',Invited:'b',Expired:''};
+const BD = {Active:'g',Inactive:'',Invited:'b',Expired:''};
+/* Inactive: joined, but no sign-in for 90 days. They keep their access, so everything else treats them as Active (m.s). */
+const status = m => m.s === 'Active' && m.e !== st.me && m.seen && Date.now() - m.seen >= 90*864e5 ? 'Inactive' : m.s;
+const INACT = 'Hasn’t signed in for 90 days.<br>Still has access to this project.';
+const badge = (m, tip) => { const s = status(m), b = `<span class="bdg ${BD[s]}">${s}</span>`; return tip && s === 'Inactive' ? `<span class="lock ina" tabindex="0">${b}<span class="tt" role="tooltip">${INACT}</span></span>` : b; };
 
 const byName = (a, b) => full(a).localeCompare(full(b)) * (ui.sort === 'asc' ? 1 : -1);
 /* Search field with a clear button. The button only shows when the field has text. */
@@ -137,7 +144,7 @@ function membersPage(p){
   const rows = all.slice((ui.page-1)*ui.per, ui.page*ui.per);
   return tabs(1,p) + `<div class="hd"><h2>Project Members</h2>${own?'<button class="btn s" data-a="go" data-v="roles">Manage Roles</button><button class="btn p" data-a="invite">Invite New</button>':''}</div>
   <div class="srch"><div class="sbx"><label>${ic('search','#667085')}<input class="in" data-i="U.q" value="${esc(ui.q)}" placeholder="Search by name or email" aria-label="Search by name or email" autocomplete="off"></label>${ui.q?`<button data-a="clearq" aria-label="Clear search">${ic('close','#667085')}</button>`:''}</div>${sel('rf','Role: '+(ui.rf||'All'),'Filter by role',['All',...st.roles.map(r=>r.n)],'rolef')}</div>
-  ${all.length?`<table><thead><tr><th aria-sort="${ui.sort}ending"><button class="srt ${ui.sort}" data-a="sort" aria-label="Name, sorted ${ui.sort==='asc'?'A to Z':'Z to A'}">Name<svg viewBox="0 0 10 14" aria-hidden="true"><path class="u" d="M5 1 9 6H1z"/><path class="d" d="M5 13 1 8h8z"/></svg></button></th><th>Email</th><th>Role</th><th>Status</th>${own?'<th><span class="vh" aria-label="Options"></span></th>':''}</tr></thead><tbody>${rows.map(m => `<tr data-k="${esc(m.e)}"><td><span class="nm"><span class="av">${esc(ini(m))}</span>${esc(full(m))}</span></td><td>${esc(m.e)}</td><td><span class="rl">${esc(m.role)}${m.role===PO?LOCK(own?'You can’t be removed or change your own role. To hand over this project, contact Agents Only.':'The Project Owner can’t be removed from this project.'):''}</span></td><td><span class="bdg ${BD[m.s]}">${m.s}</span></td>${own?`<td class="act" data-pop>${m.role===PO?'':`<button class="dots" data-a="menu" data-v="m:${esc(m.e)}" aria-label="Options for ${esc(full(m))}" aria-haspopup="menu" aria-expanded="${ui.menu==='m:'+m.e}">${ic('dots')}</button>${ui.menu==='m:'+m.e?memberMenu(m):''}`}</td>`:''}</tr>`).join('')}</tbody></table>
+  ${all.length?`<table><thead><tr><th aria-sort="${ui.sort}ending"><button class="srt ${ui.sort}" data-a="sort" aria-label="Name, sorted ${ui.sort==='asc'?'A to Z':'Z to A'}">Name<svg viewBox="0 0 10 14" aria-hidden="true"><path class="u" d="M5 1 9 6H1z"/><path class="d" d="M5 13 1 8h8z"/></svg></button></th><th>Email</th><th>Role</th><th>Status</th>${own?'<th><span class="vh" aria-label="Options"></span></th>':''}</tr></thead><tbody>${rows.map(m => `<tr data-k="${esc(m.e)}"><td><span class="nm"><span class="av">${esc(ini(m))}</span>${esc(full(m))}</span></td><td>${esc(m.e)}</td><td><span class="rl">${esc(m.role)}${m.role===PO?LOCK(own?'You can’t be removed or change your own role. To hand over this project, contact Agents Only.':'The Project Owner can’t be removed from this project.'):''}</span></td><td>${badge(m,1)}</td>${own?`<td class="act" data-pop>${m.role===PO?'':`<button class="dots" data-a="menu" data-v="m:${esc(m.e)}" aria-label="Options for ${esc(full(m))}" aria-haspopup="menu" aria-expanded="${ui.menu==='m:'+m.e}">${ic('dots')}</button>${ui.menu==='m:'+m.e?memberMenu(m):''}`}</td>`:''}</tr>`).join('')}</tbody></table>
   <div class="pg"><button class="sq" data-a="page" data-v="${ui.page-1}" ${ui.page<2?'disabled':''} aria-label="Previous page">${ic('left')}</button><span class="no">${Array.from({length:n},(_,i)=>`<button data-a="page" data-v="${i+1}" class="${ui.page===i+1?'on':''}">${i+1}</button>`).join('')}</span><button class="sq" data-a="page" data-v="${ui.page+1}" ${ui.page>=n?'disabled':''} aria-label="Next page">${ic('right')}</button>${sel('per', ui.per+'/page','Rows',['10/page','25/page','50/page'],'per','sm')}</div>`:`<div class="none" role="status"><b>No members found</b>${ui.rf&&ui.q.trim()?'Try another search, or choose another role.':ui.rf?'No one has this role yet. Choose another role.':'Check the spelling, or search for another name or email.'}</div>`}</div>`;
 }
 const mi = (a,v,i,t) => `<button role="menuitem" data-a="${a}" data-v="${esc(v)}">${i16(i)}${t}</button>`;
@@ -270,9 +277,9 @@ function modal(){
   }
   if(M.t === 'details'){
     const r = role(m.role), l = v => PAGES.filter((_,i) => r.p[i] === v).join(', '), row = (v, i, t) => l(v) ? `<div${v?'':' class="no"'}><dt>${i16(i)}${t}</dt><dd>${l(v)}</dd></div>` : '';
-    return dlg('Member details',`<div class="pp1"><span class="av">${esc(ini(m))}</span><div><b>${esc(full(m))}<span class="bdg ${BD[m.s]}">${m.s}</span></b><span>${esc(m.e)}</span></div></div>
+    return dlg('Member details',`<div class="pp1"><span class="av">${esc(ini(m))}</span><div><b>${esc(full(m))}${badge(m)}</b><span>${esc(m.e)}</span></div></div>
     <section class="uac" aria-label="Role and access"><div class="uah"><div><b><span class="vh">Role: </span>${esc(r.n)}</b>${r.d?`<p>${esc(r.d)}</p>`:''}</div>${m.s==='Active'?`<button type="button" class="btn s" data-a="change" data-v="${esc(m.e)}">Change role</button>`:''}</div><dl>${row(2,'edit','Can edit')}${row(1,'eye','View only')}${row(0,'slash','No access')}</dl></section>
-    ${m.s==='Active'?'':`<p class="by1">The invitation ${m.s==='Invited'?'expires':'expired'} on ${new Date(m.exp).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.</p>`}`,'');
+    ${status(m)==='Inactive'?`<p class="by1">Last signed in on ${fmt(m.seen)}.</p>`:m.s==='Active'?'':`<p class="by1">The invitation ${m.s==='Invited'?'expires':'expired'} on ${new Date(m.exp).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.</p>`}`,'');
   }
   if(M.t === 'change'){
     let a = '';
@@ -311,7 +318,7 @@ const typeWord = () => ({del:'delete role',person:'change role',remove:'remove'}
 function diff(a, b){ let u=0,d=0; const x=role(a)?role(a).p:Array(16).fill(0), y=role(b).p; x.forEach((v,i)=>{ if(y[i]>v)u++; if(y[i]<v)d++; }); return u&&d?'mix':u?'up':d?'down':''; }
 
 /* ---------- which Figma screen is this? ---------- */
-const m1 = m => ({Active:'8a',Invited:'6c',Expired:'7b'})[m.s];
+const m1 = m => ({Active:'8a',Inactive:'8b',Invited:'6c',Expired:'7b'})[status(m)];
 function screenKey(){
   if(M) switch(M.t){
     case 'invite': { const e = M.seen && M.email ? mailErr(M.email) : ''; return e ? mailBad(M.email) : over('first','last') ? '2b' : ui.menu==='role'?'3':ready.invite()?'4':'2'; }
@@ -527,6 +534,7 @@ function start(id){
     case 'backup': st.backup = true; to = 'roles'; then = () => { act.edit(CO); act.del(); movers(CO).forEach(m => { M.mv[m.e] = TC; }); act.delcode(); }; break;
     case 'code-wrong': then = () => { M = {t:'code',for:'person',e:jes,role:PM,code:'000000',err:true}; }; break;
     case 'member-details': then = () => act.details('joseph@oakwellretail.com'); break;
+    case 'inactive': then = () => act.details('dan@oakwellretail.com'); break;
     case 'role-filter': then = () => { ui.menu = 'rf'; }; break;
     case 'remove': then = () => { M = {t:'remove',e:jes,why:''}; }; break;
     case 'removed-other': gone(); to = 'email/removed'; break; case 'removed-none': gone(); st.other = false; to = 'email/removed'; break;
