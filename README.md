@@ -17,6 +17,7 @@ Clickable prototype of who can see, invite and manage people in a Client Portal 
 
 ## How to use it
 
+- **Edit / View only** (bottom right) shows the same page with edit access or view-only access.
 - **Design notes** (bottom right) shows the rules and assumptions for the current screen, with a link to Figma.
 - **Prototype** (bottom right) lets you sign in as someone else, go back to the list of flows or start over. These buttons aren't part of the design.
 - For email codes, any 6 digits work. Enter 000000 to see the error.

@@ -89,13 +89,17 @@ const fmt = t => new Date(t).toLocaleDateString('en-US',{month:'long',day:'numer
 const owner = () => st.members.find(m => m.role === PO);
 const active = () => { const m = by(st.me); return m && m.s === 'Active' ? m : null; };
 const person = () => active() || (st.gone && st.gone.e === st.me ? st.gone : by(st.me)) || (st.signed && st.signed.e === st.me ? st.signed : null) || (st.invite === st.me ? guest() : null) || {f:st.me.split('@')[0], l:'', e:st.me, role:''};
+/* The Edit / View only switch at the bottom right. st.peek shows the project the way a role with View Only on every page sees it.
+   It belongs to one person, so signing in as someone else turns it off. It's only for the prototype. */
+const peeking = () => !!st.peek && st.peek === st.me && st.project !== 3 && !!active();
 function perms(){
   if(st.project === 3) return (role(st.gone && st.gone.role) || role(CO) || {p:CO_P}).p;
+  if(peeking()) return Array(16).fill(1);
   const m = active(); return m ? (role(m.role)||{p:Array(16).fill(0)}).p : null;
 }
 /* The person's role in the open project, shown under their name. Empty if they have no access to it. */
-const myRole = () => st.project === 3 ? (role(st.gone && st.gone.role) ? st.gone.role : 'Client Observer') : active() ? active().role : '';
-const isOwner = () => st.project !== 3 && !!active() && active().role === PO;
+const myRole = () => st.project === 3 ? (role(st.gone && st.gone.role) ? st.gone.role : 'Client Observer') : peeking() ? 'Viewer' : active() ? active().role : '';
+const isOwner = () => st.project !== 3 && !peeking() && !!active() && active().role === PO;
 const canNav = (n, p) => n[1] === SET ? p[SET] || p[MEM] : p[n[1]];
 const first = p => (NAV.find(n => n && canNav(n, p)) || [null])[0];
 
@@ -123,6 +127,8 @@ const tabs = (cur, p) => `<h1>Project Settings</h1><div class="box"><div class="
 const BD = {Active:'g',Invited:'b',Expired:''};
 
 const byName = (a, b) => full(a).localeCompare(full(b)) * (ui.sort === 'asc' ? 1 : -1);
+/* Search field with a clear button. The button only shows when the field has text. */
+const SX = (input, key, v) => `<span class="sx">${input}${v?`<button type="button" class="sxb" data-a="clr" data-v="${key}" aria-label="Clear search">${ic('close','#667085')}</button>`:''}</span>`;
 /* The rows to show: matches for the search, sorted by name. */
 /* The role filter works together with the search. It goes back to All if the role is deleted. */
 const shown = () => { const q = ui.q.trim().toLowerCase(); if(ui.rf && !role(ui.rf)) ui.rf = ''; return st.members.filter(m => (!ui.rf || m.role === ui.rf) && (!q || full(m).toLowerCase().includes(q) || m.e.toLowerCase().includes(q))).sort(byName); };
@@ -358,7 +364,7 @@ function hint(){
   if(!M && ui.next) return ui.next;
   if(ui.tip) return ui.tip;
   if(!M && p === 'page/Contacts' && !st.nd && !ui.tb && !ui.cr) return f('ct','Any search works here.','Search an example','ctex');
-  if(!M && role('Viewer') && p.startsWith('page/')){ const r = (active()||{}).role, n = p.slice(5), same = n === 'Dashboard' || (MORE[n] && !MORE[n][3]); if(r === 'Viewer' && same) return f('ax','This page has nothing to edit. Only the label is different.','See the Edit Access version','axswap'); if(r === 'Viewer') return f('ax','This is the view-only version.','See the Edit Access version','axswap'); if(r === PM) return f('ax','This is the Edit Access version.','See the view-only version','axswap'); }
+  if(!M && p.startsWith('page/') && myRole() === 'Viewer'){ const n = p.slice(5); if(n === 'Dashboard' || (MORE[n] && !MORE[n][3])) return f('ax','This page has nothing to edit. Only the label is different.'); }
   return null;
 }
 /* Pop-ups: the header and buttons stay in place and only the middle scrolls.
@@ -407,9 +413,10 @@ function tools(){
   const pick = (id, l, v, opts) => `<label class="grp"><span class="sl">${esc(l)}</span><select data-s="${id}">${opts.map(o=>`<option value="${o[0]}" ${o[0]===v?'selected':''}>${o[1]}</option>`).join('')}</select></label>`;
   /* One person per role, because people with the same role see the same thing. */
   const act1 = st.members.filter(m=>m.s==='Active'), ppl = st.roles.map(r => act1.find(m=>m.role===r.n && m.e===st.me) || act1.find(m=>m.role===r.n)).filter(Boolean).concat(st.gone && !by(st.gone.e) ? [{...st.gone, role:'removed'}] : []), me = ppl.some(m=>m.e===st.me);
-  morph($('strip'), `<div class="proto ${protoOpen?'open':''}"><div class="pmenu" role="group" aria-label="Prototype settings"><label class="grp"><span class="sl">${g||rem?'Viewing as':'Signed in as'}</span><select data-s="me">${g?`<option value="" selected>Invited person (${esc(full(guest()))})</option>`:out?'<option value="" selected>Nobody, signed out</option>':me||rem?'':`<option value="" selected>${person().l ? `Invited person (${esc(full(person()))})` : 'Someone else'}</option>`}${ppl.map(m=>`<option value="${esc(m.e)}" ${!g&&!out&&m.e===(rem?st.gone.e:st.me)?'selected':''}>${m.role==='removed'?'Removed person':esc(m.role)} (${esc(full(m))})</option>`).join('')}</select></label>${g?(ls==='accepted'?'':pick('acct',guest().f+'’s Client Portal account',st.signed?'in':st.acct?'yes':'no',[['no','No Client Portal account'],['yes','Account with this client, signed out'],['in','Account with this client, signed in']]))+pick('link','Invitation link',ls,[['ok','Works'],['expired','Expired'],['revoked','Revoked'],...(ls==='accepted'?[['accepted','Already accepted']]:[])]):''}${oth?pick('other',oth.f+'’s other projects',st.other?'yes':'no',[['yes','Has another project'],['no','No other projects']]):''}${!g&&!rem&&!out&&isOwner()?pick('code','Email code',st.backup?'type':trusted()?'yes':'no',[['no','Not entered yet'],['yes','Entered in the last 2 hours'],['type','Can’t be sent: type to confirm']]):''}
+  const pq = perms(), sw = pq && st.project !== 3 && /^(page\/|members$|details$)/.test(at) && !denied(at, pq), vo = sw && viewOnly(at.startsWith('page/') ? at.slice(5) : 'Project Settings', pq);
+  morph($('strip'), `<div class="proto ${protoOpen?'open':''}"><div class="pmenu" role="group" aria-label="Prototype settings"><label class="grp"><span class="sl">${g||rem?'Viewing as':'Signed in as'}</span><select data-s="me">${g?`<option value="" selected>Invited person (${esc(full(guest()))})</option>`:out?'<option value="" selected>Nobody, signed out</option>':me||rem?'':`<option value="" selected>${person().l ? `Invited person (${esc(full(person()))})` : 'Someone else'}</option>`}${ppl.map(m=>`<option value="${esc(m.e)}" ${!g&&!out&&!peeking()&&m.e===(rem?st.gone.e:st.me)?'selected':''}>${m.role==='removed'?'Removed person':esc(m.role)} (${esc(full(m))})</option>`).join('')}<option value="*" ${!g&&!out&&!rem&&peeking()?'selected':''}>View only on every page (example)</option></select></label>${g?(ls==='accepted'?'':pick('acct',guest().f+'’s Client Portal account',st.signed?'in':st.acct?'yes':'no',[['no','No Client Portal account'],['yes','Account with this client, signed out'],['in','Account with this client, signed in']]))+pick('link','Invitation link',ls,[['ok','Works'],['expired','Expired'],['revoked','Revoked'],...(ls==='accepted'?[['accepted','Already accepted']]:[])]):''}${oth?pick('other',oth.f+'’s other projects',st.other?'yes':'no',[['yes','Has another project'],['no','No other projects']]):''}${!g&&!rem&&!out&&isOwner()?pick('code','Email code',st.backup?'type':trusted()?'yes':'no',[['no','Not entered yet'],['yes','Entered in the last 2 hours'],['type','Can’t be sent: type to confirm']]):''}
   <div class="pend"><a class="pb" href="index.html">All flows</a><button class="pb" data-a="reset">Start over</button></div></div>
-  <div class="pp"><button class="ppill" data-a="notes" aria-pressed="${st.notes}">${st.notes?'Hide notes':'Design notes'}</button><button class="ppill" data-pill aria-expanded="${protoOpen}">Prototype</button></div></div>`);
+  <div class="pp">${sw?`<div class="ppill see" role="group" aria-label="See this page with">${[['edit','Edit'],['view','View only']].map(([v,l])=>`<button data-a="seeas" data-v="${v}" aria-pressed="${(v==='view')===vo}">${l}</button>`).join('')}</div>`:''}<button class="ppill" data-a="notes" aria-pressed="${st.notes}">${st.notes?'Hide notes':'Design notes'}</button><button class="ppill" data-pill aria-expanded="${protoOpen}">Prototype</button></div></div>`);
   $('strip').querySelectorAll('select').forEach(x => { const c = x.querySelector('option[selected]'); if(c && x.value !== c.value) x.value = c.value; });
   morph($('notesbox'), st.notes ? `<aside id="notes" aria-label="Design notes"><button class="x" data-a="notes" aria-label="Hide notes">✕</button>${n?`<small>Screen ${k}</small><h2>${esc(n[0])}</h2>${n[1]?`<a href="https://www.figma.com/design/${n[1].includes('/')?n[1]:'cTUxPtSg0v6qWErPceq6NF/?node-id='+n[1]}" target="_blank" rel="noopener">Open in Figma</a>`:'<span>Not in Figma yet</span>'}${n[2].length?`<ul>${n[2].map((t,i)=>{const about=(NOTE_ABOUT[k]||{})[i], tag=(t.match(/^(Assumption|Design decision): /)||[])[1]; if(tag) t=t.slice(tag.length+2); return `<li>${tag?`<em class="${tag==='Assumption'?'':'dd'}">${tag}</em>`:''}${about?`<b>${about}</b>`:''}${esc(tag?t[0].toUpperCase()+t.slice(1):t)}</li>`;}).join('')}</ul>`:'<p>No notes for this screen.</p>'}`:'<small>Design notes</small><h2>No notes for this screen</h2><p>This is an existing page, or isn’t in the Figma flow.</p>'}</aside>` : '');
 }
@@ -441,9 +448,12 @@ function inviteOut(m, t, d, key){ m.s = 'Invited'; m.exp = days(7); st.invite = 
 const act = {
   ...pageActs,
   go: v => go(v), nav: v => go(v === 'Project Settings' ? (perms()[MEM] ? 'members' : 'details') : 'page/'+v),
-  menu: v => { ui.menu = ui.menu === v ? null : v; }, page: v => { ui.page = +v; }, sort: () => { ui.sort = ui.sort === 'asc' ? 'desc' : 'asc'; ui.page = 1; }, rolef: v => { ui.rf = v === 'All' ? '' : v; ui.page = 1; ui.menu = null; setTimeout(() => { const b = document.querySelector('.srch .sel>button'); if(b) b.focus({preventScroll:true}); }, 0); }, clearq: () => { ui.q = ''; ui.page = 1; document.querySelector('.srch input').focus(); }, per: v => { ui.per = parseInt(v); ui.page = 1; ui.menu = null; },
+  menu: v => { ui.menu = ui.menu === v ? null : v; }, page: v => { ui.page = +v; }, sort: () => { ui.sort = ui.sort === 'asc' ? 'desc' : 'asc'; ui.page = 1; }, rolef: v => { ui.rf = v === 'All' ? '' : v; ui.page = 1; ui.menu = null; setTimeout(() => { const b = document.querySelector('.srch .sel>button'); if(b) b.focus({preventScroll:true}); }, 0); }, clr: k => { ui[k] = ''; ui.page = 1; document.querySelector(`[data-i="U.${k}"]`).focus(); }, clearq: () => { ui.q = ''; ui.page = 1; document.querySelector('.srch input').focus(); }, per: v => { ui.per = parseInt(v); ui.page = 1; ui.menu = null; },
   proj: v => { const n = +v.slice(-1); clean(); if(n === 3) st.project = 3; else load(n); const p = perms(); go(p ? 'page/'+first(p) : 'members'); },
-  signout: () => { st.loginAs = st.me; st.project = st.ds; A = {}; go('login'); }, login: () => { const m = by(st.invite); st.loginAs = m ? m.e : st.invite; go('login'); },
+  /* Edit keeps the same person if they can edit this page. If not, it signs in as the Project Manager, or the Project Owner. */
+  seeas: v => { const at = path(), n = NAV.find(x => x && x[0] === at.slice(5)), ok = m => !!m && m.s === 'Active' && (at === 'members' ? m.role === PO : (role(m.role)||{p:[]}).p[at === 'details' ? SET : n[1]] === 2);
+    keepPlace(clean); if(v === 'view'){ if(!viewOnly(n ? n[0] : 'Project Settings', perms())) st.peek = st.me; } else { st.peek = ''; if(!ok(active())) st.me = (st.members.filter(m => m.role === PM).find(ok) || owner()).e; } },
+  signout: () => { st.peek = ''; st.loginAs = st.me; st.project = st.ds; A = {}; go('login'); }, login: () => { const m = by(st.invite); st.loginAs = m ? m.e : st.invite; go('login'); },
   lemail: () => { A.tried = true; if(okMail(A.email)){ st.loginAs = A.email.trim(); go('login/password'); } }, dologin: () => { A.tried = true; if(A.pw) go('login/code'); },
   myprojects: () => { st.link = ''; if(st.signed){ st.me = st.signed.e; st.project = st.other ? 3 : st.ds; } const p = perms(); go(p ? 'page/'+first(p) : 'members'); }, switch: () => { st.link = ''; go('invite'); },
   openinv: () => { ui.next = null; untoast(); go('invite'); }, accept: () => go(st.acct || st.signed ? 'invite/login' : 'invite/create'),
@@ -477,7 +487,7 @@ const act = {
   close: () => { M = M.from || null; ui.menu = null; },
   sw: v => { if(v === 'active') st.active = !st.active; else D[v] = !D[v]; }, ct: v => { D.contact = v; }, savedet: () => { st.det = clone(D); tip('Saved. The success message for this page isn’t part of this prototype.'); }, np: v => tip(v+' isn’t part of this prototype.'),
   untoast, off: v => { ui.off = v; ui.tip = null; }, notes: () => { st.notes = !st.notes; },
-  asinvited: () => { ui.next = null; untoast(); go('email/invite'); }, asowner: () => { ui.next = null; untoast(); st.me = owner().e; st.project = st.ds; go('members'); },
+  asinvited: () => { ui.next = null; untoast(); go('email/invite'); }, asowner: () => { ui.next = null; untoast(); st.peek = ''; st.me = owner().e; st.project = st.ds; go('members'); },
   mailgone: () => { ui.next = null; untoast(); go('email/removed'); }, asgone: () => { st.me = st.gone.e; st.project = st.ds; go('page/Dashboard'); },
   reset: () => { const n = st.notes; st = fresh(); st.notes = n; protoOpen = false; clean(); go('members'); },
   filltype: () => { M.code = typeWord(); },
@@ -557,7 +567,7 @@ document.addEventListener('pointerup', () => { setTimeout(() => { down = false; 
 const later = f => { if(down) setTimeout(() => later(f), 30); else f(); };
 document.addEventListener('focusout', e => { const k = e.target.dataset.i; if(k === 'M.email') later(() => { if(M && M.t === 'invite' && !M.seen){ M.seen = true; render(); } }); if(k === 'A.pw') later(() => { if(A.f){ A.f = ''; render(); } }); });
 document.addEventListener('focusin', e => { if(e.target.dataset.i === 'A.pw' && path() === 'invite/create' && A.f !== 'pw'){ A.f = 'pw'; setTimeout(render,0); } });
-document.addEventListener('change', e => { if(e.target.dataset.s === 'code'){ st.backup = e.target.value === 'type'; if(M && M.t === 'code'){ M.code = ''; M.err = M.tried = false; } st.codeOk = e.target.value === 'yes' ? {e:st.me,at:Date.now()} : null; return render(); } if(['acct','link','other'].includes(e.target.dataset.s)) return tryInvite(e.target.dataset.s, e.target.value); if(e.target.dataset.s === 'me' && e.target.value){ st.me = e.target.value; st.project = st.ds; protoOpen = false; const at = path(), p = perms(); if(p && /^(page\/|members$|details$)/.test(at)){ if(!denied(at, p)){ keepPlace(clean); return render(); } if(!at.startsWith('page/') && p[SET]){ clean(); go('details'); return render(); } } clean(); go(p && !p[MEM] ? 'page/'+first(p) : 'members'); render(); } });
+document.addEventListener('change', e => { if(e.target.dataset.s === 'code'){ st.backup = e.target.value === 'type'; if(M && M.t === 'code'){ M.code = ''; M.err = M.tried = false; } st.codeOk = e.target.value === 'yes' ? {e:st.me,at:Date.now()} : null; return render(); } if(['acct','link','other'].includes(e.target.dataset.s)) return tryInvite(e.target.dataset.s, e.target.value); if(e.target.dataset.s === 'me' && e.target.value){ if(e.target.value === '*'){ if(!active()) st.me = owner().e; st.peek = st.me; } else { st.me = e.target.value; st.peek = ''; } st.project = st.ds; protoOpen = false; const at = path(), p = perms(); if(p && /^(page\/|members$|details$)/.test(at)){ if(!denied(at, p)){ keepPlace(clean); return render(); } if(!at.startsWith('page/') && p[SET]){ clean(); go('details'); return render(); } } clean(); go(p && !p[MEM] ? 'page/'+first(p) : 'members'); render(); } });
 document.addEventListener('keydown', e => {
   if(e.key === 'Escape'){ if(protoOpen){ protoOpen = false; return tools(); } if(ui.menu){ ui.menu = null; return render(); } if(M){ act.close(); render(); } return; }
   if(e.key === 'Enter' && e.target.matches('.dlg input:not([type=radio])')){ e.preventDefault(); const b = document.querySelector('.dlg footer .btn:last-child'); if(M && M.t === 'invite') M.seen = true; if(!b.disabled) b.click(); else render(); return; }
