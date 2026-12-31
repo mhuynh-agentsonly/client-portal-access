@@ -56,7 +56,7 @@ const TC = 'Team Coordinator', CO = 'Client Observer', CO_P = [1,1,1,1,0,1,0,1,0
 /* Project Name 1 has data. Project Name 2 is brand new: only the Project Owner, no other roles and no data (nd).
    st holds the open project's data and st.rest holds the other one. Project Name 3 is only for a removed or
    invited person who also belongs to another project. Its pages are placeholders. */
-const DATA = ['members','roles','det','active','agents','pay','pg','algs','def','gone','invite','guest','signed','link','acct','nd'];
+const DATA = ['members','roles','det','active','agents','pay','pg','algs','def','gone','invite','guest','signed','link','acct','nd','moved'];
 function load(n){ ui.rf = '';
   if(n !== st.ds){ const cur = {}, nx = st.rest; DATA.forEach(k => { cur[k] = st[k]; st[k] = nx[k]; }); st.rest = cur; st.ds = n; }
   st.project = n;
@@ -82,6 +82,8 @@ st.members.forEach(m => { if(m.s === 'Active') m.seen ??= seen(m.e); });
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
 let ui = {sort:'asc', q:'', rf:'', menu:null, page:1, per:10, key:'', next:null, off:''};   // open menu, paging, note key, next step
 let M = null, A = {}, D = null, toastT = null, protoOpen = false, back = null;
+/* The code step someone left to look at the email. Going back opens it again. */
+let keep = null;
 
 const by = e => st.members.find(m => m.e.toLowerCase() === String(e).trim().toLowerCase());
 const role = n => st.roles.find(r => r.n === n);
@@ -109,7 +111,9 @@ const first = p => (NAV.find(n => n && canNav(n, p)) || [null])[0];
 /* ---------- pages (the part of the address after #) ---------- */
 const path = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'members';
 function go(p){ ui.menu = null; ui.key = ''; if(path() === p) render(); else location.hash = '/' + encodeURI(p); }
-addEventListener('hashchange', () => { ui.menu = null; M = null; A = {}; D = null; pageUiReset(); scrollTo(0,0); render(); });
+addEventListener('hashchange', () => { ui.menu = null; M = null; A = {}; D = null;
+  if(path() !== 'email/code'){ if(keep && keep.at === path()){ M = keep.M; if(keep.fill) Object.assign(M || A, {code:'481920',err:false,tried:false}); } keep = null; }
+  pageUiReset(); scrollTo(0,0); render(); });
 
 const sel = (id, val, ph, opts, act, cls='', top='', end='') => `<div class="sel ${cls}" data-pop><button type="button" class="${val?'':'ph'}" data-a="menu" data-v="${id}" aria-haspopup="listbox" aria-expanded="${ui.menu===id}" ${cls==='sm'?'aria-label="Rows per page"':`aria-label="${esc(ph)}: ${esc(val||'none')}"`}><span class="slv">${esc(val||ph)}</span>${ic('down')}</button>${ui.menu===id?`<div class="pop ${cls==='sm'?'':'w'}" role="listbox">${top}${opts.map(o=>`<button type="button" role="option" aria-selected="${o===val||val==='Role: '+o}" data-a="${act}" data-v="${esc(o)}">${/^(role$|mv:)/.test(id)&&role(o)&&role(o).d?`<span class="ol">${esc(o)}<small>${esc(role(o).d)}</small></span>`:esc(o)}</button>`).join('')}${end}</div>`:''}</div>`;
 
@@ -208,9 +212,20 @@ function loginPage(){
 const mail = (t, b, foot='') => `<div class="app"><main class="mail"><article><img src="assets/logo.png" alt="Agents Only"><h1>${esc(t)}</h1>${b}<p class="cl">Cheers,\nYour Agents Only team</p>${foot}</article></main></div>`;
 function mailInvite(){
   const m = guest(), o = full(owner()), u = 'https://clients.example.com/invitation/example-link';
-  return mail(o+' invited you to '+PN(),`<p>Hi ${esc(m.f)},</p><p>${esc(o)} invited you to join ${PN()} in the Client Portal as ${esc(an(m.role))}.</p><p>Accept the invitation by ${fmt(m.exp)}. The link only works for ${esc(m.e)}.</p><p>If you weren’t expecting this email, you can ignore it.</p><button class="btn p" data-a="openinv">View invitation</button>`,`<div class="fo">If the button doesn’t work, paste this link to your browser:<br><button class="lk" data-a="openinv">${u}</button></div>`);
+  return mail(o+' invited you to '+PN(),`<p>Hi ${esc(m.f)},</p><p>${esc(o)} invited you to join ${PN()} in the Client Portal as ${esc(an(m.role))}.</p><p>Accept the invitation by ${fmt(m.exp)}. The link only works for ${esc(m.e)}.</p><p>If you weren’t expecting this email, you can ignore it.</p><button class="btn p" data-a="openinv">View invitation</button>`,`<div class="fo">If the button doesn’t work, paste this link into your browser:<br><button class="lk" data-a="openinv">${u}</button></div>`);
 }
 const mailRemoved = () => mail('You were removed from '+PN(),`<p>Hi ${esc((st.gone||{f:'Jessica'}).f)},</p><p>You can no longer open this project in the Client Portal. Your Agents Only account and any other projects haven’t changed.</p><p>If you think this is a mistake, contact the Project Owner.</p>`);
+/* Sent to the person whose role changed, including when their old role is deleted. st.moved keeps who it was and both roles. */
+const movedTo = (m, was) => ({f:m.f,l:m.l,e:m.e,was,now:m.role,p:role(m.role).p.slice()});
+function mailRole(){
+  const m = st.moved || movedTo({f:'Jessica',l:'Chow',e:'jessica@oakwellretail.com',role:PM}, CO), l = v => PAGES.filter((_,i) => m.p[i] === v).join(', '), row = (t, v) => l(v) ? `<div><b>${t}</b>${l(v)}</div>` : '';
+  return mail('Your role in '+PN()+' has changed',`<p>Hi ${esc(m.f)},</p><p>Your role is now ${esc(m.now)}. Before, it was ${esc(m.was)}.</p><div class="acs">${row('You can edit',2)}${row('You can view',1)}</div><p>If you think this is a mistake, contact the Project Owner.</p><button class="btn p" data-a="asmoved">Open Client Portal</button>`);
+}
+/* st.mailed: k is 'in' for signing in or 'change' for confirming a change, n is the person, at is the page with the code step. */
+function mailCode(){
+  const c = st.mailed || {k:'in',n:'John Doe',at:'login/code'}, chg = c.k === 'change', hi = c.n.split(' ')[0];
+  return mail(chg ? 'Confirm it’s you' : 'Your verification code',`<p>Hi${hi ? ' '+esc(hi) : ''},</p><p>${chg ? `Enter this code to confirm a change to members or roles in ${PN()}.` : 'Enter this code to sign in to the Client Portal.'}</p><div class="cod">481920</div><p>The code expires in 5 minutes. If you ask for a new code, this one stops working.</p><p>If this wasn’t you, don’t share the code. ${chg ? 'Someone may be using your account, so change your password and contact Agents Only.' : 'Someone may know your password, so change it.'}</p>`);
+}
 
 /* ---------- pop-ups ---------- */
 const okMail = s => /^[^\s@]+@([a-z0-9-]+\.)+[a-z]{2,}$/i.test((s||'').trim());
@@ -328,7 +343,7 @@ function screenKey(){
     case 'edit': return over('name','desc')?'22d':editDirty()?'26':'25'; case 'confirm': return '27'; case 'del': return !holders(M.old).length?'32':ready.del()?'24b':'24a';
   }
   const p = path(), q = perms();
-  if(p === 'email/invite') return '5a'; if(p === 'email/removed') return '19a';
+  if(p === 'email/invite') return '5a'; if(p === 'email/removed') return '19a'; if(p === 'email/role') return '12a'; if(p === 'email/code') return st.mailed && st.mailed.k === 'change' ? '14a' : '5d2';
   if(p.startsWith('invite')){ const s = linkState(); return {expired:st.signed?'5k':'5g',revoked:st.signed?'5l':'5h',other:'5i',accepted:'5j'}[s] || {create:'5c',login:'5f',password:'5f2',code:'5d'}[p.split('/')[1]] || '5b'; }
   if(p.startsWith('login')) return p === 'login/code' ? '5d' : '';
   if(!q) return st.gone && st.gone.e === st.me && st.other ? '19b' : '19c';
@@ -347,7 +362,7 @@ const denied = (p, q) => p==='roles' ? !isOwner() : p==='members' ? !q[MEM] : p=
 /* ---------- draw everything ---------- */
 function view(){
   const p = path(), q = perms();
-  if(p === 'email/invite') return mailInvite(); if(p === 'email/removed') return mailRemoved();
+  if(p === 'email/invite') return mailInvite(); if(p === 'email/removed') return mailRemoved(); if(p === 'email/role') return mailRole(); if(p === 'email/code') return mailCode();
   if(p.startsWith('invite')) return invitePage(p.split('/')[1]);
   if(p === 'login') return loginPage(); if(p === 'login/password') return pwPage('dologin'); if(p === 'login/code') return codePage(st.loginAs);
   if(!q) return shell('', st.gone && st.gone.e === st.me && st.other ? empty('You no longer have access to this project','You can still open your other projects. If you think this is a mistake, contact the Project Owner.') : empty('You don’t have access to any projects','If you think this is a mistake, contact the person who invited you.','Sign out','signout'), null);
@@ -358,15 +373,16 @@ function view(){
   return shell(n, `<h1>${esc(n)}</h1><div class="box ph-page">Placeholder: the current ${esc(n)} page, no design change</div>`, q);
 }
 function hint(){
-  const p = path(), k = screenKey(), f = (id,t,b,a) => ({id,t,b,a});
+  const p = path(), k = screenKey(), f = (id,t,b,a,b2,a2) => ({id,t,b,a,b2,a2});
   if(M && M.t==='code' && st.backup) return ready.code() ? null : f('tw','Type the words shown in bold.','Fill it in','filltype');
-  if(M && M.t==='code' || p==='invite/code' || p==='login/code') return f('code','Any 6 digits work. Enter 000000 to see the error.','Fill in a code','fillcode');
+  if(M && M.t==='code' || p==='invite/code' || p==='login/code') return f('code','Any 6 digits work. Enter 000000 to see the error.','Fill in a code','fillcode','See the email','mailcode');
   if(M && M.t==='invite' && k==='2') return f('fi','Type your own details, or use an example.','Fill in an example','fill');
   if(M && M.t==='create' && k==='21') return f('fc','Name the role and give it access, or use an example.','Fill in an example','fill');
   if(p==='invite/create' && !A.pw && linkState()==='ok') return f('fa','Any password that follows the rules works.','Fill in a password','fill');
   if(p==='login' && !A.email) return f('fe','Any email works.','Fill in an example','fill');
   if(/^(invite|login)\/password$/.test(p) && !A.pw && (p==='login/password' || linkState()==='ok')) return f('fl','Any password works.','Fill in an example','fill');
   if(M && trusted() && (/^(change|remove|confirm)$/.test(M.t) || M.t==='del' && movers(M.old).length)) return f('tr','You entered an email code less than 2 hours ago, so this won’t ask for one.','Ask for a code again','askagain');
+  if(!M && p==='email/code') return !keep && st.mailed && st.mailed.k === 'change' ? f('ec','This is the email with the code.','Go back','entercode') : f('ec','Next, enter this code.','Go back and enter it','entercode');
   if(!M && p==='email/removed') return f('gr',`Next, see what ${st.gone.f} sees in the Client Portal.`,'Open the Client Portal','asgone');
   if(!M && ui.next) return ui.next;
   if(ui.tip) return ui.tip;
@@ -412,16 +428,18 @@ function render(){
 }
 function tools(){
   const h = hint(), k = screenKey(), n = NOTES[k];
-  morph($('hint'), h && ui.off !== h.id ? `<div class="pnote" data-k="${h.id}"><button class="x" data-a="off" data-v="${h.id}" aria-label="Hide this tip">✕</button><b>Prototype</b>${esc(h.t)}${h.b?`<br><button data-a="${h.a}">${esc(h.b)}</button>`:''}</div>` : '');
+  morph($('hint'), h && ui.off !== h.id ? `<div class="pnote" data-k="${h.id}"><button class="x" data-a="off" data-v="${h.id}" aria-label="Hide this tip">✕</button><b>Prototype</b>${esc(h.t)}${h.b?`<br><button data-a="${h.a}">${esc(h.b)}</button>${h.b2?`<button class="alt" data-a="${h.a2}">${esc(h.b2)}</button>`:''}`:''}</div>` : '');
   /* On emails, invitation pages and sign-in pages, the person looking isn't the last person signed in. */
   const at = path(), ls = linkState(), g = at === 'email/invite' || (at.startsWith('invite') && ls !== 'other'), rem = at === 'email/removed' && !!st.gone, out = at.startsWith('login');
+  /* The other emails go to one person, so only that person is listed. */
+  const one = at === 'email/role' ? `Person with a new role (${st.moved ? full(st.moved) : 'Jessica Chow'})` : at === 'email/code' ? (st.mailed && st.mailed.k === 'change' ? `Project Owner (${st.mailed.n})` : `Person signing in${st.mailed && st.mailed.n ? ` (${st.mailed.n})` : ''}`) : '';
   /* Whose other projects can be switched on or off: a removed person, or an invited person who is signed in. */
-  const oth = rem ? st.gone : g ? (ls === 'accepted' ? null : st.signed) : out || active() ? null : isGone() ? st.gone : st.signed && st.signed.e === st.me ? st.signed : null;
+  const oth = one ? null : rem ? st.gone : g ? (ls === 'accepted' ? null : st.signed) : out || active() ? null : isGone() ? st.gone : st.signed && st.signed.e === st.me ? st.signed : null;
   const pick = (id, l, v, opts) => `<label class="grp"><span class="sl">${esc(l)}</span><select data-s="${id}">${opts.map(o=>`<option value="${o[0]}" ${o[0]===v?'selected':''}>${o[1]}</option>`).join('')}</select></label>`;
   /* One person per role, because people with the same role see the same thing. */
   const act1 = st.members.filter(m=>m.s==='Active'), ppl = st.roles.map(r => act1.find(m=>m.role===r.n && m.e===st.me) || act1.find(m=>m.role===r.n)).filter(Boolean).concat(st.gone && !by(st.gone.e) ? [{...st.gone, role:'removed'}] : []), me = ppl.some(m=>m.e===st.me);
   const pq = perms(), sw = pq && st.project !== 3 && /^(page\/|members$|details$)/.test(at) && !denied(at, pq), vo = sw && viewOnly(at.startsWith('page/') ? at.slice(5) : 'Project Settings', pq);
-  morph($('strip'), `<div class="proto ${protoOpen?'open':''}"><div class="pmenu" role="group" aria-label="Prototype settings"><label class="grp"><span class="sl">${g||rem?'Viewing as':'Signed in as'}</span><select data-s="me">${g?`<option value="" selected>Invited person (${esc(full(guest()))})</option>`:out?'<option value="" selected>Nobody, signed out</option>':me||rem?'':`<option value="" selected>${person().l ? `Invited person (${esc(full(person()))})` : 'Someone else'}</option>`}${ppl.map(m=>`<option value="${esc(m.e)}" ${!g&&!out&&!peeking()&&m.e===(rem?st.gone.e:st.me)?'selected':''}>${m.role==='removed'?'Removed person':esc(m.role)} (${esc(full(m))})</option>`).join('')}<option value="*" ${!g&&!out&&!rem&&peeking()?'selected':''}>View only on every page (example)</option></select></label>${g?(ls==='accepted'?'':pick('acct',guest().f+'’s Client Portal account',st.signed?'in':st.acct?'yes':'no',[['no','No Client Portal account'],['yes','Account with this client, signed out'],['in','Account with this client, signed in']]))+pick('link','Invitation link',ls,[['ok','Works'],['expired','Expired'],['revoked','Revoked'],...(ls==='accepted'?[['accepted','Already accepted']]:[])]):''}${oth?pick('other',oth.f+'’s other projects',st.other?'yes':'no',[['yes','Has another project'],['no','No other projects']]):''}${!g&&!rem&&!out&&isOwner()?pick('code','Email code',st.backup?'type':trusted()?'yes':'no',[['no','Not entered yet'],['yes','Entered in the last 2 hours'],['type','Can’t be sent: type to confirm']]):''}
+  morph($('strip'), `<div class="proto ${protoOpen?'open':''}"><div class="pmenu" role="group" aria-label="Prototype settings"><label class="grp"><span class="sl">${g||rem||one?'Viewing as':'Signed in as'}</span><select data-s="me">${one?`<option value="" selected>${esc(one)}</option>`:g?`<option value="" selected>Invited person (${esc(full(guest()))})</option>`:out?'<option value="" selected>Nobody, signed out</option>':me||rem?'':`<option value="" selected>${person().l ? `Invited person (${esc(full(person()))})` : 'Someone else'}</option>`}${ppl.map(m=>`<option value="${esc(m.e)}" ${!one&&!g&&!out&&!peeking()&&m.e===(rem?st.gone.e:st.me)?'selected':''}>${m.role==='removed'?'Removed person':esc(m.role)} (${esc(full(m))})</option>`).join('')}<option value="*" ${!one&&!g&&!out&&!rem&&peeking()?'selected':''}>View only on every page (example)</option></select></label>${g?(ls==='accepted'?'':pick('acct',guest().f+'’s Client Portal account',st.signed?'in':st.acct?'yes':'no',[['no','No Client Portal account'],['yes','Account with this client, signed out'],['in','Account with this client, signed in']]))+pick('link','Invitation link',ls,[['ok','Works'],['expired','Expired'],['revoked','Revoked'],...(ls==='accepted'?[['accepted','Already accepted']]:[])]):''}${oth?pick('other',oth.f+'’s other projects',st.other?'yes':'no',[['yes','Has another project'],['no','No other projects']]):''}${!one&&!g&&!rem&&!out&&isOwner()?pick('code','Email code',st.backup?'type':trusted()?'yes':'no',[['no','Not entered yet'],['yes','Entered in the last 2 hours'],['type','Can’t be sent: type to confirm']]):''}
   <div class="pend"><a class="pb" href="index.html">All flows</a><button class="pb" data-a="reset">Start over</button></div></div>
   <div class="pp">${sw?`<div class="ppill see" role="group" aria-label="See this page with">${[['edit','Edit'],['view','View only']].map(([v,l])=>`<button data-a="seeas" data-v="${v}" aria-pressed="${(v==='view')===vo}">${l}</button>`).join('')}</div>`:''}<button class="ppill" data-a="notes" aria-pressed="${st.notes}">${st.notes?'Hide notes':'Design notes'}</button><button class="ppill" data-pill aria-expanded="${protoOpen}">Prototype</button></div></div>`);
   $('strip').querySelectorAll('select').forEach(x => { const c = x.querySelector('option[selected]'); if(c && x.value !== c.value) x.value = c.value; });
@@ -449,7 +467,9 @@ const next = (id,t,b,a) => ui.next = {id,t,b,a};
 /* ---------- actions ---------- */
 function join(m){ m.s = 'Active'; m.exp = undefined; st.me = m.e; st.project = st.ds; st.link = ''; if(A.name && A.name.trim()){ const w = A.name.trim().split(/\s+/); m.f = w.shift(); m.l = w.join(' '); }
   const f = first(role(m.role).p); go(f ? 'page/'+f : 'members'); toast('You joined '+PN(), `Your role is ${m.role}.`, '5e'); next('own','Next, see the new status as the Project Owner.','Back to the Project Owner','asowner'); setTimeout(()=>{ ui.key='5e'; render(); },0); }
-const setrole = (m, r) => { m.role = r; M = null; toast('Role changed',`${full(m)} is now ${an(r)}.`,'12'); };
+const setrole = (m, r) => { const was = m.role; m.role = r; st.moved = movedTo(m, was); M = null; toast('Role changed',`${full(m)} is now ${an(r)}.`,'12'); next('mr',`Next, see what ${m.f} gets.`,'Open the email','mailrole'); };
+/* The name of whoever is signing in, if the prototype knows them. */
+const nameOf = e => { const m = by(e) || st.rest.members.find(m => m.e === e) || (st.gone && st.gone.e === e ? st.gone : st.invite === e ? guest() : null); return m ? full(m) : ''; };
 function codeTry(o, ok){ if(!/^\d{6}$/.test(o.code||'') || o.code === '000000'){ o.err = true; o.n = (o.n||0)+1; } else ok(); }
 function inviteOut(m, t, d, key){ m.s = 'Invited'; m.exp = days(7); st.invite = m.e; st.link = ''; st.signed = null; st.other = true; ui.q = ''; ui.rf = ''; ui.page = Math.floor(shown().indexOf(m)/ui.per)+1; toast(t, d, key); next('ma',`Next, see what ${m.f} gets.`,'Open the invitation email','asinvited'); }
 const act = {
@@ -489,19 +509,23 @@ const act = {
   docreate: () => { if(!ready.create()) return missing(); const n = M.name.trim().replace(/\s+/g,' '), b = M.from; st.roles.push({n,d:(M.desc||'').trim(),p:M.p}); M = b || null; if(b && b.t === 'del') b.mv[b.at] = n; else if(b) b.role = n; toast('Role created',`You can now give ${n} to members.`,'23'); if(!b) setTimeout(()=>{ const t = $('rt'); if(t) t.scrollTo({left:t.scrollWidth,behavior:'smooth'}); },60); },
   edit: v => open({t:'edit',old:v,name:v,desc:role(v).d||'',p:role(v).p.slice()}), del: () => { M.t = 'del'; M.mv = M.mv || {}; M.tried = false; }, mvrole: v => { M.mv[ui.menu.slice(3)] = v; ui.menu = null; }, delcode: () => { if(!ready.del()) return missing(); if(!needsCode() || !movers(M.old).length) return act.dodelete(); Object.assign(M,{t:'code',for:'del',code:'',err:false,tried:false,re:false}); },
   lvl: v => { const [i,l] = v.split(',').map(Number); M.p[i] = l; }, review: () => { if(!ready.edit()) return missing(); M.t = 'confirm'; M.tried = false; }, backedit: () => { M.t = 'edit'; M.tried = false; }, verify: () => { if(!needsCode()) return act.applyrole(); M.t = 'code'; M.for = 'role'; M.code = ''; M.err = false; },
-  dodelete: () => { const n = M.old, l = holders(n), c = l.filter(m => m.s === 'Active').length, mv = M.mv; l.forEach(m => { if(mv[m.e] === '-' || m.s === 'Expired'){ st.members.splice(st.members.indexOf(m),1); if(st.invite === m.e) st.guest = {...m}; } else m.role = mv[m.e]; }); st.roles = st.roles.filter(r => r.n !== n); M = null; ui.page = 1; toast('Role deleted',c ? `${plural(c,'person now has a new role','people now have new roles')}. ${n} is no longer available.` : `${n} is no longer available.`,'33'); },
+  dodelete: () => { const n = M.old, l = holders(n), c = l.filter(m => m.s === 'Active').length, mv = M.mv; l.forEach(m => { if(mv[m.e] === '-' || m.s === 'Expired'){ st.members.splice(st.members.indexOf(m),1); if(st.invite === m.e) st.guest = {...m}; } else m.role = mv[m.e]; }); st.roles = st.roles.filter(r => r.n !== n); const g1 = l.find(m => m.s === 'Active' && m.role !== n && by(m.e)); if(g1) st.moved = movedTo(g1, n); M = null; ui.page = 1; toast('Role deleted',c ? `${plural(c,'person now has a new role','people now have new roles')}. ${n} is no longer available.` : `${n} is no longer available.`,'33'); if(g1) next('mr',`Next, see what ${g1.f} gets.`,'Open the email','mailrole'); },
   /* A pop-up opened from another one goes back to it: Create New Role to its role list, Change role to Member details. */
   close: () => { M = M.from || null; ui.menu = null; },
   sw: v => { if(v === 'active') st.active = !st.active; else D[v] = !D[v]; }, ct: v => { D.contact = v; }, savedet: () => { st.det = clone(D); tip('Saved. The success message for this page isn’t part of this prototype.'); }, np: v => tip(v+' isn’t part of this prototype.'),
   untoast, off: v => { ui.off = v; ui.tip = null; }, notes: () => { st.notes = !st.notes; },
   asinvited: () => { ui.next = null; untoast(); go('email/invite'); }, asowner: () => { ui.next = null; untoast(); st.peek = ''; st.me = owner().e; st.project = st.ds; go('members'); },
+  mailrole: () => { ui.next = null; untoast(); go('email/role'); },
+  asmoved: () => { const m = st.moved && by(st.moved.e); if(!m) return act.asowner(); st.peek = ''; st.me = m.e; st.project = st.ds; const f = first(perms()); go(f ? 'page/'+f : 'members'); next('own','Next, go back to the Project Owner.','Back to the Project Owner','asowner'); },
+  mailcode: () => { const at = path(), chg = !!M; keep = {at, M}; st.mailed = {k:chg?'change':'in', at, n:chg ? full(person()) : at === 'login/code' ? nameOf(st.loginAs) : st.newName || full(guest())}; ui.next = null; untoast(); go('email/code'); },
+  entercode: () => { const c = st.mailed || {k:'in',at:'login'}; if(c.k === 'in') keep = {at:c.at,M:null}; if(keep) keep.fill = true; go(c.at); },
   mailgone: () => { ui.next = null; untoast(); go('email/removed'); }, asgone: () => { st.me = st.gone.e; st.project = st.ds; go('page/Dashboard'); },
   reset: () => { const n = st.notes; st = fresh(); st.notes = n; protoOpen = false; clean(); go('members'); },
   filltype: () => { M.code = typeWord(); },
   fillcode: () => { (M || A).code = '481920'; (M || A).err = false; },
   fill: () => { if(M && M.t === 'invite') Object.assign(M,{first:'John',last:'Doe',email:by('john@oakwellretail.com')?'maria@oakwellretail.com':'john@oakwellretail.com',role:role(PM)?PM:''}, by('john@oakwellretail.com')?{first:'Maria',last:'Garcia'}:{}); else if(M){ const x = role('Team Lead'); M.name = x ? 'Trainer' : 'Team Lead'; M.desc = x ? 'Creates and updates training for the chat team.' : LEAD_D; M.p = [1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]; } else { if(path() === 'login') A.email = 'janet@oakwellretail.com'; else A.pw = A.pw2 = 'Welcome2026!'; } }
 };
-function clean(){ pageUiReset(); M = null; A = {}; D = null; back = null; untoast(); Object.assign(ui,{sort:'asc',q:'',rf:'',menu:null,page:1,key:'',next:null,off:'',tip:null}); }
+function clean(){ pageUiReset(); M = null; keep = null; A = {}; D = null; back = null; untoast(); Object.assign(ui,{sort:'asc',q:'',rf:'',menu:null,page:1,key:'',next:null,off:'',tip:null}); }
 const john = s => { const m = {f:'John',l:'Doe',e:'john@oakwellretail.com',role:PM,s,exp:days(s==='Expired'?-1:7)}; st.members.splice(6,0,m); st.invite = m.e; return m; };
 const LEAD_D = 'Runs shifts and reviews star ratings for the chat team.';
 const lead = () => st.roles.push({n:'Team Lead',d:LEAD_D,p:[1,1,2,0,0,2,0,1,0,0,0,0,0,1,0,0]});
@@ -532,6 +556,9 @@ function start(id){
     case 'change-less': then = () => { M = {t:'change',e:jes,role:'QA'}; }; break;
     case 'code-recent': st.codeOk = {e:st.me,at:Date.now()}; then = () => { M = {t:'change',e:jes,role:PM}; }; break;
     case 'backup': st.backup = true; to = 'roles'; then = () => { act.edit(CO); act.del(); movers(CO).forEach(m => { M.mv[m.e] = TC; }); act.delcode(); }; break;
+    case 'email-role': { const m = by(jes); m.role = PM; st.moved = movedTo(m, CO); to = 'email/role'; } break;
+    case 'email-code': st.mailed = {k:'change',at:'members',n:'Janet Doe'}; keep = {at:'members',M:{t:'code',for:'person',e:jes,role:PM,code:''}}; to = 'email/code'; break;
+    case 'email-signin': john('Invited'); st.newName = 'John Doe'; st.mailed = {k:'in',at:'invite/code',n:'John Doe'}; to = 'email/code'; break;
     case 'code-wrong': then = () => { M = {t:'code',for:'person',e:jes,role:PM,code:'000000',err:true}; }; break;
     case 'member-details': then = () => act.details('joseph@oakwellretail.com'); break;
     case 'inactive': then = () => act.details('dan@oakwellretail.com'); break;

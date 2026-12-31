@@ -47,7 +47,8 @@ const FLOWS = [
   ['Accept the invitation', [
     ['join-new','New to Agents Only'],
     ['join-account','Already has an account with this client'],
-    ['join-signed','Already signed in: signs in again']], '04'],
+    ['join-signed','Already signed in: signs in again'],
+    ['email-signin','Email: verification code']], '04'],
   ['Link problems', [
     ['link-other','Signed in with a different email'],
     ['link-expired','Expired link'],
@@ -65,7 +66,9 @@ const FLOWS = [
     ['change-role','Change a role and confirm with a code'],
     ['change-less','Access decreases'],
     ['code-recent','Code entered in the last 2 hours'],
-    ['code-wrong','Error: wrong email code']], '08'],
+    ['code-wrong','Error: wrong email code'],
+    ['email-code','Email: code to confirm a change'],
+    ['email-role','Email: role changed']], '08'],
   ['Edit a role', [
     ['edit-role','Edit a role and confirm with a code']], '09'],
   ['Remove and delete', [

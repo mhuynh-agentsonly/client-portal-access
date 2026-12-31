@@ -284,6 +284,13 @@ const NOTES = {
    "Design decision: accepting an invitation always needs a password and an email code, even on a remembered device. A normal login works as it does today: it keeps the “Remember this device for 30 days” checkbox, and ticking it skips the code on that device for 30 days."
   ]
  ],
+ "5d2": [
+  "Email – verification code",
+  "17945-132531",
+  [
+   "Also used for normal login. It replaces the plain text email people get today."
+  ]
+ ],
  "5e": [
   "Joined the project",
   "17793-33783",
@@ -415,6 +422,14 @@ const NOTES = {
    "The new role works straight away, even if the person is signed in. Record who changed it, when, and both roles."
   ]
  ],
+ "12a": [
+  "Email – role changed",
+  "17945-132399",
+  [
+   "Assumption: sent when someone gets a new role, including when their old role is deleted.",
+   "List the pages of the new role. Leave out a row if it has no pages."
+  ]
+ ],
  "11a": [
   "Change role – access decreases",
   "17769-11569",
@@ -433,6 +448,13 @@ const NOTES = {
    "Assumption: the code works for 5 minutes, the same as login. Resend code sends a new code and stops the old one.",
    "When removing someone, Back returns to the last pop-up and keeps the details.",
    "The button is always enabled. If the code isn’t 6 digits, show “Enter the 6-digit code.”"
+  ]
+ ],
+ "14a": [
+  "Email – code to confirm a change",
+  "17945-132469",
+  [
+   "The same email is used before changing or removing a member, and before editing or deleting a role."
   ]
  ],
  "15": [
@@ -687,6 +709,7 @@ const NOTE_ABOUT = {
   '1':{0:'Manage Roles button',1:'Invite New button',8:'Status labels',9:'Inactive label',10:'Inactive label'}, '1e':{0:'Active label',1:'This page', 5:'View only label'},
   '3':{0:'Role list'}, '20':{2:'Prototype only',3:'Table height',4:'Scrolling sideways',5:'Members row',6:'Role names',7:'Pencil and padlock'}, '25':{1:'Delete role button'}, '10':{0:'New role list'}, '1f':{0:'This page'}, '4':{1:'Email code',2:'Account with this client'}, '4d':{1:'What to block',2:'Company domains'}, '5c':{0:'Full name',1:'Email'}, '5f':{0:'Email'},
   '5e':{0:'Side menu',1:'Success message'}, '5i':{1:'Switch account button'},
+  '12a':{0:'This email',1:'Page list'},
   '19b':{0:'Project list',1:'This page'}, '19c':{0:'This page',4:'Sign out button'}, '24a':{4:'Expired invitations'}
 };
 
