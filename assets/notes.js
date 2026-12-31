@@ -375,7 +375,7 @@ const NOTES = {
  ],
  "8b": [
   "Member details – inactive member",
-  "",
+  "17937-185971",
   [
    "The last line shows when the person last signed in to Client Portal. It only shows for inactive people.",
    "Everything else is the same as for an active member, because the person still has access."
